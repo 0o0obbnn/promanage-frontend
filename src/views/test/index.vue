@@ -259,7 +259,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useTestStore } from '@/stores/modules/test'
 import { storeToRefs } from 'pinia'
 import {
@@ -447,7 +447,7 @@ const handleReset = () => {
   loadData()
 }
 
-const handleTableChange: TableProps['onChange'] = (pag, filters, sorter: any) => {
+const handleTableChange: TableProps['onChange'] = (pag, _filters, sorter: any) => {
   testStore.setTestCasePagination(pag.current || 1, pag.pageSize)
   if (sorter.field) {
     testStore.setTestCaseQueryParams({

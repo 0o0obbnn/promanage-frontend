@@ -99,7 +99,7 @@ const getActivityIcon = (type: string) => {
     task_complete: CheckCircleOutlined,
     default: ClockCircleOutlined
   }
-  return iconMap[type] || iconMap.default
+  return iconMap[type] ?? ClockCircleOutlined
 }
 
 /**
@@ -114,7 +114,7 @@ const getActivityColor = (type: string): string => {
     task_complete: 'green',
     default: 'gray'
   }
-  return colorMap[type] || colorMap.default
+  return colorMap[type] ?? 'gray'
 }
 
 /**
@@ -135,7 +135,7 @@ const getActivityText = (type: string): string => {
     comment_add: '添加了评论',
     default: '执行了操作'
   }
-  return textMap[type] || textMap.default
+  return textMap[type] ?? '执行了操作'
 }
 
 /**
@@ -210,4 +210,3 @@ const formatTime = (date: string): string => {
   margin-left: 24px;
 }
 </style>
-

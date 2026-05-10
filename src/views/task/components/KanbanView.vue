@@ -51,14 +51,14 @@
                 </div>
 
                 <a-tag
-                  v-if="task.priority === 'urgent'"
+                  v-if="String(task.priority).toUpperCase() === 'URGENT'"
                   color="red"
                   size="small"
                 >
                   紧急
                 </a-tag>
                 <a-tag
-                  v-else-if="task.priority === 'high'"
+                  v-else-if="String(task.priority).toUpperCase() === 'HIGH'"
                   color="orange"
                   size="small"
                 >
@@ -138,8 +138,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTaskStore } from '@/stores/modules/task'
-import { TaskStatus } from '@/types/task'
-import type { Task } from '@/types/task'
+import type { Task, TaskStatus } from '@/types/task'
 import {
   MoreOutlined,
   PlusOutlined,
@@ -161,6 +160,10 @@ const emit = defineEmits<{
 }>()
 
 const taskStore = useTaskStore()
+
+const TaskStatusValue = {
+  DONE: 'done' as TaskStatus
+}
 
 const kanbanColumns = computed(() => taskStore.kanbanColumns)
 
@@ -190,7 +193,7 @@ const handleAddTask = (status: TaskStatus) => {
 }
 
 const handleTaskComplete = async (task: Task) => {
-  const newStatus = task.completed ? TaskStatus.DONE : task.status
+  const newStatus = task.completed ? TaskStatusValue.DONE : task.status
   await taskStore.updateTaskStatus(task.id, newStatus)
 }
 

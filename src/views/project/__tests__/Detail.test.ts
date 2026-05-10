@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
 import Detail from '../Detail.vue'
 import { useProjectStore } from '@/stores/modules/project'
 import type { ProjectDetail } from '@/types/project'
@@ -71,6 +72,13 @@ vi.mock('../components/ProjectFormModal.vue', () => ({
   default: {
     name: 'ProjectFormModal',
     template: '<div class="project-form-modal">ProjectFormModal</div>'
+  }
+}))
+
+vi.mock('../components/ProjectChartsCard.vue', () => ({
+  default: {
+    name: 'ProjectChartsCard',
+    template: '<div class="project-charts-card">ProjectChartsCard</div>'
   }
 }))
 
@@ -199,6 +207,7 @@ describe('Project Detail Page', () => {
     })
 
     // Initially should show loading
+    await nextTick()
     expect(wrapper.find('.project-detail__loading').exists()).toBe(true)
   })
 

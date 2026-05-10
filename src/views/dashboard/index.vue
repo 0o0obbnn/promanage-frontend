@@ -474,7 +474,7 @@ const datePresets = [
   { label: '最近30天', value: [dayjs().subtract(30, 'day'), dayjs()] as [Dayjs, Dayjs] },
   { label: '最近90天', value: [dayjs().subtract(90, 'day'), dayjs()] as [Dayjs, Dayjs] },
   { label: '本月', value: [dayjs().startOf('month'), dayjs()] as [Dayjs, Dayjs] },
-  { label: '本季度', value: [dayjs().startOf('quarter'), dayjs()] as [Dayjs, Dayjs] }
+  { label: '本季度', value: [dayjs().startOf('quarter' as any), dayjs()] as [Dayjs, Dayjs] }
 ]
 
 // Methods

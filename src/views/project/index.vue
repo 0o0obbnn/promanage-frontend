@@ -202,7 +202,7 @@
         v-model:page-size="pagination.pageSize"
         :total="pagination.total"
         :show-size-changer="true"
-        :show-total="(total) => `共 ${total} 条`"
+        :show-total="(total: number) => `共 ${total} 条`"
         :page-size-options="['12', '24', '48', '96']"
         @change="handlePageChange"
         @show-size-change="handlePageSizeChange"
@@ -219,7 +219,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
+import { ref, onMounted, defineAsyncComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import { Modal, message } from 'ant-design-vue'
 import { storeToRefs } from 'pinia'
@@ -313,7 +313,7 @@ const fetchProjects = async () => {
     keyword: searchKeyword.value,
     status: filterStatus.value,
     priority: filterPriority.value,
-    sort: sortField.value,
+    sort: sortField.value as any,
     order: sortOrder.value
   })
 }
@@ -337,7 +337,7 @@ const handlePageChange = (page: number) => {
   fetchProjects()
 }
 
-const handlePageSizeChange = (current: number, size: number) => {
+const handlePageSizeChange = (_current: number, size: number) => {
   projectStore.setPagination(1, size)
   fetchProjects()
 }

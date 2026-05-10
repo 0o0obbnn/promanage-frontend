@@ -2,7 +2,7 @@
   <div class="document-editor-page">
     <a-spin :spinning="loading">
       <div class="editor-container">
-        <!-- 顶部工具栏 -->\
+        <!-- 顶部工具栏 -->
         <div class="editor-toolbar">
           <div class="toolbar-left">
             <a-button type="text" @click="goBack">
@@ -126,7 +126,7 @@ const loadEditor = async (type: 'richtext' | 'markdown') => {
       Editor.value = editorModule.default
     } else if (type === 'markdown' && !MdEditor.value) {
       const editorModule = await import('md-editor-v3')
-      MdEditor.value = editorModule.default
+      MdEditor.value = (editorModule as any).default || (editorModule as any).MdEditor
       await import('md-editor-v3/lib/style.css')
     }
     editorLoaded.value = true
@@ -212,6 +212,7 @@ const handleEditorModeChange = async (e: any) => {
   const mode = e.target.value
   editorMode.value = mode
   await loadEditor(mode)
+  message.info(`已切换到${mode === 'richtext' ? '富文本' : 'Markdown'}模式`)
 }
 
 // 内容变化处理
@@ -310,10 +311,34 @@ const handleTitleBlur = () => {
   autoSave()
 }
 
-// 编辑器模式切换
-const handleEditorModeChange = () => {
-  // 可以添加内容格式转换逻辑
-  message.info(`已切换到${editorMode.value === 'richtext' ? '富文本' : 'Markdown'}模式`)
+// 获取文档详情
+const fetchDocument = async () => {
+  const id = Number(route.params.id)
+  if (!Number.isFinite(id)) return
+
+  documentId.value = id
+  loading.value = true
+
+  try {
+    const document = await documentStore.fetchDocumentDetail(id)
+    const editableDocument = document as any
+
+    documentTitle.value = editableDocument.title || editableDocument.name || ''
+    content.value = editableDocument.content || ''
+    editorMode.value = editableDocument.contentType === 'markdown' ? 'markdown' : 'richtext'
+
+    const numericVersion = Number(editableDocument.version)
+    if (Number.isFinite(numericVersion)) {
+      serverVersion.value = numericVersion
+      localVersion.value = numericVersion
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+const initAutoSave = () => {
+  window.addEventListener('beforeunload', handleBeforeUnload)
 }
 
 // 使用服务器版本

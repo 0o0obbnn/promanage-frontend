@@ -171,8 +171,12 @@ import NotificationIcon from './NotificationIcon.vue'
 import { useNotificationStore } from '@/stores/modules/notification'
 import type { Notification, NotificationType } from '@/types/notification'
 
-dayjs.extend(relativeTime)
-dayjs.locale('zh-cn')
+if (typeof dayjs.extend === 'function') {
+  dayjs.extend(relativeTime)
+}
+if (typeof dayjs.locale === 'function') {
+  dayjs.locale('zh-cn')
+}
 
 /**
  * 使用notification store
@@ -486,4 +490,3 @@ onMounted(() => {
   }
 }
 </style>
-

@@ -270,7 +270,7 @@ npm run test -- --clearCache
 
 ### 项目文档
 - [前端开发计划](FRONTEND_DEVELOPMENT_PLAN.md)
-- [任务3.4和3.5实现文档](TASK_3.4_3.5_IMPLEMENTATION.md)
+- [任务3.4和3.5实现文档](../tasks/TASK_3.4_3.5_IMPLEMENTATION.md)
 - [UI/UX设计文档](../ProManage_UI_UX_Design_Document.md)
 
 ---
@@ -293,4 +293,3 @@ npm run test -- --clearCache
 
 **最后更新**: 2025-10-05  
 **版本**: v1.0.0
-

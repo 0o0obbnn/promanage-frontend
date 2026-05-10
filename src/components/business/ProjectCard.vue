@@ -5,20 +5,18 @@
     @click="handleClick"
   >
     <!-- 项目头部 -->
-    <template #title>
-      <div class="project-card__header">
-        <div class="project-card__icon" :style="{ backgroundColor: project.color || '#1890ff' }">
-          <component :is="iconComponent" v-if="iconComponent" />
-          <FolderOutlined v-else />
-        </div>
-        <div class="project-card__title">
-          <a-tooltip :title="project.name">
-            <h3 class="project-card__name">{{ project.name }}</h3>
-          </a-tooltip>
-          <span class="project-card__code">{{ project.code }}</span>
-        </div>
+    <div class="project-card__header">
+      <div class="project-card__icon" :style="{ backgroundColor: project.color || '#1890ff' }">
+        <component :is="iconComponent" v-if="iconComponent" />
+        <FolderOutlined v-else />
       </div>
-    </template>
+      <div class="project-card__title">
+        <a-tooltip :title="project.name">
+          <h3 class="project-card__name">{{ project.name }}</h3>
+        </a-tooltip>
+        <span class="project-card__code">{{ project.code }}</span>
+      </div>
+    </div>
 
     <!-- 项目操作 -->
     <template #extra>
@@ -407,4 +405,3 @@ const handleMenuClick = ({ key }: { key: string }) => {
   }
 }
 </style>
-

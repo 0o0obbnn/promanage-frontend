@@ -33,11 +33,11 @@
           </div>
 
           <a-space size="middle" wrap>
-            <a-tag :color="getStatusColor(task.status)">
-              {{ getStatusText(task.status) }}
+            <a-tag :color="getStatusColor(task.status as string)">
+              {{ getStatusText(task.status as string) }}
             </a-tag>
-            <a-tag :color="getPriorityColor(task.priority)">
-              {{ getPriorityText(task.priority) }}
+            <a-tag :color="getPriorityColor(task.priority as string)">
+              {{ getPriorityText(task.priority as string) }}
             </a-tag>
             <span v-if="task.projectName" class="meta-item">
               <ProjectOutlined /> {{ task.projectName }}
@@ -414,7 +414,7 @@ const handleAddSubTask = async () => {
   await taskStore.fetchTaskDetail(props.taskId)
 }
 
-const handleEditSubTask = (subtask: SubTask) => {
+const handleEditSubTask = (_subtask: SubTask) => {
   // TODO: Implement edit subtask
   message.info('编辑子任务功能开发中')
 }
@@ -436,12 +436,12 @@ const handleBeforeUpload: UploadProps['beforeUpload'] = () => {
   return false
 }
 
-const handleUploadAttachment = async ({ file }: any) => {
+const handleUploadAttachment = async ({ file: _file }: any) => {
   // TODO: Implement upload attachment
   message.info('上传附件功能开发中')
 }
 
-const handleDeleteAttachment = (attachment: TaskAttachment) => {
+const handleDeleteAttachment = (_attachment: TaskAttachment) => {
   Modal.confirm({
     title: '确认删除',
     content: '确定要删除这个附件吗？',
@@ -611,9 +611,6 @@ const formatFileSize = (size: number) => {
 
   .overdue {
     color: #ff4d4f;
-  }
-}
-</style>    color: #ff4d4f;
   }
 }
 </style>

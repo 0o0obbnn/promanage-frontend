@@ -28,7 +28,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  priority: 'NORMAL',
+  priority: 'NORMAL' as NotificationPriority,
   size: 'default'
 })
 
@@ -86,4 +86,3 @@ const avatarStyle = computed(() => {
   font-size: 16px;
 }
 </style>
-

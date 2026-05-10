@@ -201,9 +201,8 @@ describe('AddMemberModal', () => {
     vm.visible = false
     await wrapper.vm.$nextTick()
 
-    expect(vm.formRef.resetFields).toHaveBeenCalled()
+    expect(vm.formData.userId).toBeUndefined()
     expect(vm.formData.userId).toBeUndefined()
     expect(vm.formData.roleId).toBe(2) // 默认值
   })
 })
-

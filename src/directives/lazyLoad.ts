@@ -3,7 +3,7 @@
  */
 import type { App, DirectiveBinding } from 'vue'
 
-interface LazyLoadElement extends HTMLElement {
+interface LazyLoadElement extends HTMLImageElement {
   _lazyLoadObserver?: IntersectionObserver
   _lazyLoadSrc?: string
 }

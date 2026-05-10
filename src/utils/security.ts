@@ -4,6 +4,7 @@
  */
 
 import DOMPurify from 'dompurify'
+import type { Config as DOMPurifyConfig } from 'dompurify'
 
 /**
  * 清理HTML内容，防止XSS攻击
@@ -11,20 +12,20 @@ import DOMPurify from 'dompurify'
  * @param options 清理选项
  * @returns 清理后的安全HTML
  */
-export function sanitizeHtml(html: string, options?: DOMPurify.Config): string {
+export function sanitizeHtml(html: string, options?: DOMPurifyConfig): string {
   if (!html || typeof html !== 'string') {
     return ''
   }
 
   // 默认配置：只允许基本的文本格式
-  const defaultOptions: DOMPurify.Config = {
+  const defaultOptions: DOMPurifyConfig = {
     ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'p', 'br', 'ul', 'ol', 'li'],
     ALLOWED_ATTR: [],
     KEEP_CONTENT: true,
     ...options
   }
 
-  return DOMPurify.sanitize(html, defaultOptions)
+  return String(DOMPurify.sanitize(html, defaultOptions))
 }
 
 /**
@@ -37,10 +38,10 @@ export function sanitizeText(text: string): string {
     return ''
   }
 
-  return DOMPurify.sanitize(text, { 
+  return String(DOMPurify.sanitize(text, { 
     ALLOWED_TAGS: [],
     KEEP_CONTENT: true 
-  })
+  }))
 }
 
 /**
@@ -87,7 +88,7 @@ export function escapeHtml(text: string): string {
     '/': '&#x2F;'
   }
 
-  return text.replace(/[&<>"'/]/g, (match) => htmlEscapes[match])
+  return text.replace(/[&<>"'/]/g, (match) => htmlEscapes[match] ?? match)
 }
 
 /**
@@ -100,8 +101,17 @@ export function isSafeUrl(url: string): boolean {
     return false
   }
 
+  const trimmedUrl = url.trim()
+  if (!trimmedUrl) {
+    return false
+  }
+
   try {
-    const urlObj = new URL(url, window.location.origin)
+    if (!/^https?:\/\//i.test(trimmedUrl) && !trimmedUrl.startsWith('/')) {
+      return false
+    }
+
+    const urlObj = new URL(trimmedUrl, window.location.origin)
     
     // 只允许http和https协议
     if (!['http:', 'https:'].includes(urlObj.protocol)) {
@@ -109,9 +119,10 @@ export function isSafeUrl(url: string): boolean {
     }
 
     // 检查是否包含javascript:等危险协议
-    if (url.toLowerCase().includes('javascript:') || 
-        url.toLowerCase().includes('data:') ||
-        url.toLowerCase().includes('vbscript:')) {
+    const normalizedUrl = trimmedUrl.toLowerCase()
+    if (normalizedUrl.includes('javascript:') ||
+        normalizedUrl.includes('data:') ||
+        normalizedUrl.includes('vbscript:')) {
       return false
     }
 
@@ -193,7 +204,7 @@ export function generateSecureRandom(length: number = 32): string {
     window.crypto.getRandomValues(array)
     
     for (let i = 0; i < length; i++) {
-      result += chars[array[i] % chars.length]
+      result += chars[(array[i] ?? 0) % chars.length]
     }
   } else {
     // 降级到Math.random
@@ -213,6 +224,10 @@ export function generateSecureRandom(length: number = 32): string {
  */
 export function isSafeFileType(fileName: string, allowedTypes: string[] = []): boolean {
   if (!fileName || typeof fileName !== 'string') {
+    return false
+  }
+
+  if (!fileName.includes('.')) {
     return false
   }
 
@@ -272,6 +287,6 @@ export const CSP = {
    * 验证nonce值
    */
   validateNonce: (nonce: string): boolean => {
-    return /^[A-Za-z0-9+/]{16,}$/.test(nonce)
+    return /^[A-Za-z0-9+/=]{16,}$/.test(nonce)
   }
 }

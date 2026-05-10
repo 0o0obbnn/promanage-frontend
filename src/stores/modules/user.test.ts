@@ -3,6 +3,7 @@ import { setActivePinia, createPinia } from 'pinia'
 import { useUserStore } from './user'
 import * as authApi from '@/api/modules/auth'
 import * as authUtils from '@/utils/auth'
+import { SecureStorage } from '@/utils/storage'
 
 // Mock auth API
 vi.mock('@/api/modules/auth', () => ({
@@ -27,16 +28,25 @@ vi.mock('@/utils/auth', () => ({
   clearAuth: vi.fn()
 }))
 
-// Mock localStorage
-const localStorageMock = {
-  getItem: vi.fn(),
-  setItem: vi.fn(),
-  removeItem: vi.fn(),
-  clear: vi.fn()
-}
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock
-})
+// Shared in-memory store for SecureStorage mock so tests can inspect it directly.
+const secureStore = vi.hoisted(() => ({} as Record<string, string>))
+
+vi.mock('@/utils/storage', () => ({
+  SecureStorage: {
+    setItem: vi.fn((key: string, value: string) => {
+      secureStore[key] = value
+    }),
+    getItem: vi.fn((key: string) => {
+      return secureStore[key] ?? null
+    }),
+    removeItem: vi.fn((key: string) => {
+      delete secureStore[key]
+    }),
+    clear: vi.fn(() => {
+      Object.keys(secureStore).forEach(k => delete secureStore[k])
+    })
+  }
+}))
 
 describe('UserStore', () => {
   let userStore: any
@@ -46,10 +56,11 @@ describe('UserStore', () => {
     setActivePinia(createPinia())
     userStore = useUserStore()
     vi.clearAllMocks()
+    Object.keys(secureStore).forEach(k => delete secureStore[k])
   })
 
   afterEach(() => {
-    vi.resetAllMocks()
+    vi.clearAllMocks()
   })
 
   describe('Initial State', () => {
@@ -167,7 +178,7 @@ describe('UserStore', () => {
         expect(userStore.userInfo).toEqual(mockResponse.userInfo)
         expect(authUtils.setToken).toHaveBeenCalledWith('new-token')
         expect(authUtils.setRefreshToken).toHaveBeenCalledWith('new-refresh-token')
-        expect(localStorage.setItem).toHaveBeenCalledWith('userInfo', JSON.stringify(mockResponse.userInfo))
+        expect(SecureStorage.setItem).toHaveBeenCalledWith('userInfo', JSON.stringify(mockResponse.userInfo))
         expect(authApi.getUserPermissions).toHaveBeenCalled()
         expect(userStore.userPermissions).toEqual(['user:view'])
         expect(result).toEqual(mockResponse)
@@ -233,7 +244,7 @@ describe('UserStore', () => {
         
         expect(authApi.getCurrentUser).toHaveBeenCalled()
         expect(userStore.userInfo).toEqual(mockUser)
-        expect(localStorage.setItem).toHaveBeenCalledWith('userInfo', JSON.stringify(mockUser))
+        expect(SecureStorage.setItem).toHaveBeenCalledWith('userInfo', JSON.stringify(mockUser))
         expect(authApi.getUserPermissions).toHaveBeenCalled()
         expect(userStore.userPermissions).toEqual(['user:view'])
         expect(result).toEqual(mockUser)
@@ -271,14 +282,14 @@ describe('UserStore', () => {
       it('restores state from localStorage', () => {
         vi.mocked(authUtils.getToken).mockReturnValue('stored-token')
         vi.mocked(authUtils.getRefreshToken).mockReturnValue('stored-refresh-token')
-        localStorageMock.getItem.mockReturnValue(JSON.stringify({
+        secureStore['userInfo'] = JSON.stringify({
           id: 1,
           username: 'testuser',
           roles: [{ roleCode: 'ROLE_USER' }]
-        }))
-        
+        })
+
         userStore.restoreFromLocalStorage()
-        
+
         expect(userStore.token).toBe('stored-token')
         expect(userStore.refreshToken).toBe('stored-refresh-token')
         expect(userStore.userInfo).toEqual({
@@ -290,25 +301,25 @@ describe('UserStore', () => {
 
       it('handles invalid user info in localStorage', () => {
         vi.mocked(authUtils.getToken).mockReturnValue('stored-token')
-        localStorageMock.getItem.mockReturnValue('invalid json')
-        
+        secureStore['userInfo'] = 'invalid json'
+
         // Should not throw error
         expect(() => userStore.restoreFromLocalStorage()).not.toThrow()
-        
+
         expect(userStore.token).toBe('stored-token')
         expect(userStore.userInfo).toBeNull()
       })
 
       it('does not fetch permissions on restore', () => {
         vi.mocked(authUtils.getToken).mockReturnValue('stored-token')
-        localStorageMock.getItem.mockReturnValue(JSON.stringify({
+        secureStore['userInfo'] = JSON.stringify({
           id: 1,
           username: 'testuser',
           roles: [{ roleCode: 'ROLE_USER' }]
-        }))
-        
+        })
+
         userStore.restoreFromLocalStorage()
-        
+
         // Should not call getUserPermissions
         expect(authApi.getUserPermissions).not.toHaveBeenCalled()
       })

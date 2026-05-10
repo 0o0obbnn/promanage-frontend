@@ -11,14 +11,16 @@ import type {
   MentionContent
 } from '@/types/websocket'
 
-export enum WebSocketMessageType {
-  NOTIFICATION = 'notification',
-  TASK_UPDATE = 'task_update',
-  DOCUMENT_UPDATE = 'document_update',
-  CHANGE_UPDATE = 'change_update',
-  COMMENT = 'comment',
-  MENTION = 'mention'
-}
+export const WebSocketMessageType = {
+  NOTIFICATION: 'notification',
+  TASK_UPDATE: 'task_update',
+  DOCUMENT_UPDATE: 'document_update',
+  CHANGE_UPDATE: 'change_update',
+  COMMENT: 'comment',
+  MENTION: 'mention'
+} as const
+
+export type WebSocketMessageType = typeof WebSocketMessageType[keyof typeof WebSocketMessageType]
 
 export interface WebSocketMessage<T = unknown> {
   type: WebSocketMessageType;
@@ -33,6 +35,9 @@ export interface WebSocketClientOptions {
   maxReconnectAttempts?: number;
   heartbeatInterval?: number;
 }
+
+const SOCKET_CONNECTING = 0
+const SOCKET_OPEN = 1
 
 export class WebSocketClient {
   private ws: WebSocket | null = null;
@@ -56,7 +61,7 @@ export class WebSocketClient {
    * 连接WebSocket
    */
   connect(): void {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+    if (this.ws && (this.ws.readyState === SOCKET_OPEN || this.ws.readyState === SOCKET_CONNECTING)) {
       return;
     }
 
@@ -115,24 +120,24 @@ export class WebSocketClient {
    * 检查是否已连接
    */
   isConnected(): boolean {
-    return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+    return this.ws !== null && this.ws.readyState === SOCKET_OPEN;
   }
 
   /**
    * 注册消息处理器
    */
-  on(messageType: WebSocketMessageType, handler: (message: WebSocketMessage) => void): void {
+  on<T = unknown>(messageType: WebSocketMessageType, handler: (message: WebSocketMessage<T>) => void): void {
     if (!this.messageHandlers.has(messageType)) {
       this.messageHandlers.set(messageType, []);
     }
-    this.messageHandlers.get(messageType)!.push(handler);
+    this.messageHandlers.get(messageType)!.push(handler as (message: WebSocketMessage) => void);
   }
 
   /**
    * 发送消息
    */
   send(message: WebSocketMessage): void {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+    if (this.ws && this.ws.readyState === SOCKET_OPEN) {
       this.ws.send(JSON.stringify(message));
     } else {
       console.warn('WebSocket未连接，无法发送消息');
@@ -161,7 +166,7 @@ export class WebSocketClient {
   private startHeartbeat(): void {
     this.stopHeartbeat();
     this.heartbeatTimer = window.setInterval(() => {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      if (this.ws && this.ws.readyState === SOCKET_OPEN) {
         this.send({ 
           type: WebSocketMessageType.NOTIFICATION, 
           data: { action: 'ping' },

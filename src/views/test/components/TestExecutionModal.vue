@@ -207,7 +207,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useTestStore } from '@/stores/modules/test'
 import { storeToRefs } from 'pinia'
 import type { TestCase, TestExecutionData, BugFormData } from '@/types/test'
@@ -241,6 +241,10 @@ const loading = ref(false)
 const submitting = ref(false)
 const createBugEnabled = ref(false)
 const fileList = ref<any[]>([])
+const visible = computed({
+  get: () => props.visible,
+  set: (value: boolean) => emit('update:visible', value)
+})
 
 const formData = ref<Omit<TestExecutionData, 'createBug'>>({
   testCaseId: 0,
@@ -255,8 +259,8 @@ const formData = ref<Omit<TestExecutionData, 'createBug'>>({
 const bugFormData = ref<BugFormData>({
   title: '',
   description: '',
-  severity: 'MAJOR',
-  priority: 'MEDIUM',
+  severity: 'MAJOR' as any,
+  priority: 'MEDIUM' as any,
   projectId: 1,
   stepsToReproduce: []
 })
@@ -276,7 +280,7 @@ const beforeUpload: UploadProps['beforeUpload'] = (file) => {
 
 const handleUpload = async (options: any) => {
   try {
-    const { file, onSuccess, onError } = options
+    const { file, onSuccess, onError: _onError } = options
     const result = await testApi.uploadTestAttachment(file, 'execution')
     onSuccess(result, file)
     message.success('上传成功')
@@ -324,8 +328,8 @@ const resetForm = () => {
   bugFormData.value = {
     title: '',
     description: '',
-    severity: 'MAJOR',
-    priority: 'MEDIUM',
+    severity: 'MAJOR' as any,
+    priority: 'MEDIUM' as any,
     projectId: 1,
     stepsToReproduce: []
   }

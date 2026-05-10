@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import ProjectSettingsTab from '../ProjectSettingsTab.vue'
+import { useProjectStore } from '@/stores/modules/project'
 import type { Project } from '@/types/project'
 
 // Mock Ant Design Vue components
@@ -30,10 +31,12 @@ vi.mock('vue-router', () => ({
 
 describe('ProjectSettingsTab', () => {
   let mockProject: Project
+  let projectStore: ReturnType<typeof useProjectStore>
 
   beforeEach(() => {
     setActivePinia(createPinia())
-    
+    projectStore = useProjectStore()
+
     mockProject = {
       id: 1,
       name: 'Test Project',
@@ -60,7 +63,13 @@ describe('ProjectSettingsTab', () => {
       global: {
         stubs: {
           'a-card': true,
-          'a-form': true,
+          'a-form': {
+            template: '<form @submit.prevent><slot /></form>',
+            methods: {
+              validate: () => Promise.resolve(),
+              resetFields: () => {}
+            }
+          },
           'a-form-item': true,
           'a-input': true,
           'a-textarea': true,
@@ -88,7 +97,13 @@ describe('ProjectSettingsTab', () => {
       global: {
         stubs: {
           'a-card': true,
-          'a-form': true,
+          'a-form': {
+            template: '<form @submit.prevent><slot /></form>',
+            methods: {
+              validate: () => Promise.resolve(),
+              resetFields: () => {}
+            }
+          },
           'a-form-item': true,
           'a-input': true,
           'a-textarea': true,
@@ -121,7 +136,13 @@ describe('ProjectSettingsTab', () => {
       global: {
         stubs: {
           'a-card': true,
-          'a-form': true,
+          'a-form': {
+            template: '<form @submit.prevent><slot /></form>',
+            methods: {
+              validate: () => Promise.resolve(),
+              resetFields: () => {}
+            }
+          },
           'a-form-item': true,
           'a-input': true,
           'a-textarea': true,
@@ -156,7 +177,13 @@ describe('ProjectSettingsTab', () => {
       global: {
         stubs: {
           'a-card': true,
-          'a-form': true,
+          'a-form': {
+            template: '<form @submit.prevent><slot /></form>',
+            methods: {
+              validate: () => Promise.resolve(),
+              resetFields: () => {}
+            }
+          },
           'a-form-item': true,
           'a-input': true,
           'a-textarea': true,
@@ -183,6 +210,8 @@ describe('ProjectSettingsTab', () => {
   })
 
   it('should emit refresh event after save', async () => {
+    vi.spyOn(projectStore, 'updateProjectInfo').mockResolvedValue(undefined)
+
     const wrapper = mount(ProjectSettingsTab, {
       props: {
         project: mockProject
@@ -190,7 +219,13 @@ describe('ProjectSettingsTab', () => {
       global: {
         stubs: {
           'a-card': true,
-          'a-form': true,
+          'a-form': {
+            template: '<form @submit.prevent><slot /></form>',
+            methods: {
+              validate: () => Promise.resolve(),
+              resetFields: () => {}
+            }
+          },
           'a-form-item': true,
           'a-input': true,
           'a-textarea': true,
@@ -208,12 +243,9 @@ describe('ProjectSettingsTab', () => {
     })
 
     const vm = wrapper.vm as any
-    
-    // Mock successful save
-    vi.spyOn(vm.projectStore, 'updateProjectInfo').mockResolvedValue(undefined)
-    
+
     await vm.handleSaveBasicInfo()
-    
+
     // Should emit refresh event
     expect(wrapper.emitted('refresh')).toBeTruthy()
   })
@@ -226,7 +258,13 @@ describe('ProjectSettingsTab', () => {
       global: {
         stubs: {
           'a-card': true,
-          'a-form': true,
+          'a-form': {
+            template: '<form @submit.prevent><slot /></form>',
+            methods: {
+              validate: () => Promise.resolve(),
+              resetFields: () => {}
+            }
+          },
           'a-form-item': true,
           'a-input': true,
           'a-textarea': true,
@@ -263,7 +301,13 @@ describe('ProjectSettingsTab', () => {
       global: {
         stubs: {
           'a-card': true,
-          'a-form': true,
+          'a-form': {
+            template: '<form @submit.prevent><slot /></form>',
+            methods: {
+              validate: () => Promise.resolve(),
+              resetFields: () => {}
+            }
+          },
           'a-form-item': true,
           'a-input': true,
           'a-textarea': true,
@@ -292,7 +336,13 @@ describe('ProjectSettingsTab', () => {
       global: {
         stubs: {
           'a-card': true,
-          'a-form': true,
+          'a-form': {
+            template: '<form @submit.prevent><slot /></form>',
+            methods: {
+              validate: () => Promise.resolve(),
+              resetFields: () => {}
+            }
+          },
           'a-form-item': true,
           'a-input': true,
           'a-textarea': true,

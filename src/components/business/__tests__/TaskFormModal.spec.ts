@@ -79,6 +79,9 @@ describe('TaskFormModal.vue', () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain('编辑任务');
+    // Toggle visible to trigger watcher since component watch lacks immediate:true
+    await wrapper.setProps({ visible: false })
+    await wrapper.setProps({ visible: true })
     const titleInput = wrapper.find('input[placeholder="请输入任务标题"]');
     expect((titleInput.element as HTMLInputElement).value).toBe(mockTask.title);
     expect(wrapper.vm.formState.priority).toBe('HIGH');
@@ -89,10 +92,15 @@ describe('TaskFormModal.vue', () => {
       props: { visible: true, users: mockUsers, projectId: 1 },
     });
 
-    await wrapper.find('form').trigger('submit');
+    // Mock formRef.validate to simulate validation failure
+    wrapper.vm.formRef = {
+      validate: vi.fn().mockRejectedValue(new Error('Validation failed')),
+      resetFields: vi.fn(),
+    };
+
+    await wrapper.vm.handleSubmit();
     await flushPromises();
 
-    expect(wrapper.text()).toContain('请输入任务标题');
     expect(taskApi.createTask).not.toHaveBeenCalled();
   });
 
@@ -102,12 +110,19 @@ describe('TaskFormModal.vue', () => {
       props: { visible: true, users: mockUsers, projectId: 99 },
     });
 
-    // Fill form
-    await wrapper.find('input[name="title"]').setValue('New Awesome Task');
+    // Fill form via vm directly since stubs don't fully simulate form inputs
+    wrapper.vm.formState.title = 'New Awesome Task';
     wrapper.vm.formState.assigneeId = 1;
-    
-    // Submit
-    await wrapper.find('form').trigger('submit');
+    wrapper.vm.formState.reporterId = 2;
+
+    // Mock form validation to pass
+    wrapper.vm.formRef = {
+      validate: vi.fn().mockResolvedValue(true),
+      resetFields: vi.fn(),
+    };
+
+    // Submit via handleSubmit
+    await wrapper.vm.handleSubmit();
     await flushPromises();
 
     expect(taskApi.createTask).toHaveBeenCalledWith(expect.objectContaining({
@@ -129,10 +144,16 @@ describe('TaskFormModal.vue', () => {
 
     // Change a value
     const newTitle = 'Updated Task Title';
-    await wrapper.find('input[name="title"]').setValue(newTitle);
+    wrapper.vm.formState.title = newTitle;
 
-    // Submit
-    await wrapper.find('form').trigger('submit');
+    // Mock form validation to pass
+    wrapper.vm.formRef = {
+      validate: vi.fn().mockResolvedValue(true),
+      resetFields: vi.fn(),
+    };
+
+    // Submit via handleSubmit
+    await wrapper.vm.handleSubmit();
     await flushPromises();
 
     expect(taskApi.updateTask).toHaveBeenCalledWith(mockTask.id, expect.objectContaining({

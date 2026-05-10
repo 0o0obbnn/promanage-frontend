@@ -8,7 +8,7 @@ import type { Project } from '@/types/project'
 
 // Mock Ant Design Vue 组件
 vi.mock('ant-design-vue', () => ({
-  Card: { name: 'ACard', template: '<div><slot /></div>' },
+  Card: { name: 'ACard', template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
   Tag: { name: 'ATag', template: '<span><slot /></span>' },
   Progress: { name: 'AProgress', template: '<div />' },
   Avatar: { name: 'AAvatar', template: '<div><slot /></div>' },
@@ -56,7 +56,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -82,7 +82,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -108,7 +108,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -132,7 +132,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -156,7 +156,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -182,7 +182,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -217,7 +217,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -243,7 +243,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -270,7 +270,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -296,7 +296,7 @@ describe('ProjectCard', () => {
       },
       global: {
         stubs: {
-          ACard: true,
+          ACard: { template: '<section><slot name="title" /><slot name="extra" /><slot /></section>' },
           ATag: true,
           AProgress: true,
           AAvatar: true,
@@ -315,4 +315,3 @@ describe('ProjectCard', () => {
     expect(wrapper.emitted('archive')?.[0]).toEqual([mockProject])
   })
 })
-

@@ -80,6 +80,7 @@ const initChart = () => {
         const item = params[0]
         const dataIndex = item.dataIndex
         const project = props.data[dataIndex]
+        if (!project) return ''
         return `
           <div style="padding: 8px;">
             <div style="font-weight: bold; margin-bottom: 4px;">${project.projectName}</div>
@@ -192,4 +193,3 @@ onUnmounted(() => {
 <style scoped lang="scss">
 // 样式
 </style>
-

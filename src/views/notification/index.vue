@@ -71,7 +71,7 @@
         :loading="loading"
         :pagination="pagination"
         :row-selection="rowSelection"
-        :row-key="(record) => record.id"
+        :row-key="(record: any) => record.id"
         @change="handleTableChange"
       >
         <!-- 标题列 -->
@@ -240,8 +240,8 @@ const fetchNotifications = async () => {
   loading.value = true
   try {
     const res = await notificationApi.getNotifications(queryParams)
-    notifications.value = res.data.list
-    total.value = res.data.total
+    notifications.value = res.list
+    total.value = res.total
   } catch (error) {
     message.error('获取通知列表失败')
   } finally {
@@ -255,7 +255,7 @@ const fetchNotifications = async () => {
 const fetchUnreadCount = async () => {
   try {
     const res = await notificationApi.getUnreadCount()
-    unreadCount.value = res.data.total
+    unreadCount.value = res.total
   } catch (error) {
     console.error('获取未读数量失败:', error)
   }
@@ -365,7 +365,7 @@ const handleDelete = async (id: number) => {
     const index = notifications.value.findIndex(n => n.id === id)
     if (index > -1) {
       const notification = notifications.value[index]
-      if (!notification.isRead) {
+      if (notification && !notification.isRead) {
         unreadCount.value = Math.max(0, unreadCount.value - 1)
       }
       notifications.value.splice(index, 1)
@@ -478,4 +478,3 @@ onMounted(() => {
   }
 }
 </style>
-

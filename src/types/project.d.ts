@@ -106,6 +106,10 @@ export interface Project {
   createdAt: string
   /** 更新时间 */
   updatedAt: string
+  /** 是否公开 */
+  isPublic?: boolean
+  /** 是否允许申请加入 */
+  allowJoin?: boolean
   /** 创建人ID */
   createdBy?: number
   /** 更新人ID */
@@ -138,6 +142,8 @@ export interface ProjectMember {
   username: string
   /** 用户昵称 */
   nickname?: string
+  /** 用户真实姓名 */
+  realName?: string
   /** 用户头像 */
   avatar?: string
   /** 用户邮箱 */
@@ -146,10 +152,14 @@ export interface ProjectMember {
   roleId: number
   /** 角色名称 */
   roleName: string
+  /** 角色编码 */
+  roleCode?: string
   /** 项目角色 */
   projectRole: ProjectRole
   /** 加入时间 */
   joinedAt: string
+  /** 成员状态 */
+  status?: number
 }
 
 /**
@@ -164,10 +174,14 @@ export interface ProjectActivity {
   userId: number
   /** 用户名 */
   username: string
+  /** 用户显示名 */
+  userName?: string
   /** 活动类型 */
   type: string
   /** 活动内容 */
   content: string
+  /** 活动描述 */
+  description?: string
   /** 活动时间 */
   createdAt: string
 }
@@ -182,12 +196,16 @@ export interface ProjectStatistics {
   completedTasks: number
   /** 进行中任务数 */
   inProgressTasks: number
+  /** 待办任务数 */
+  todoTasks?: number
   /** 总文档数 */
   totalDocuments: number
   /** 总成员数 */
   totalMembers: number
   /** 完成率 */
   completionRate: number
+  /** 最近文档数 */
+  recentDocuments?: number
 }
 
 /**
@@ -266,6 +284,10 @@ export interface UpdateProjectRequest {
   actualStartDate?: string
   /** 实际结束日期 */
   actualEndDate?: string
+  /** 是否公开 */
+  isPublic?: boolean
+  /** 是否允许申请加入 */
+  allowJoin?: boolean
 }
 
 /**
@@ -285,4 +307,3 @@ export interface UpdateProjectMemberRequest {
   /** 角色ID */
   roleId: number
 }
-

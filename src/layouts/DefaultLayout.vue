@@ -70,7 +70,7 @@
           <a-dropdown>
             <a-space class="user-info">
               <a-avatar :src="userInfo?.avatar" />
-              <span>{{ userInfo?.name }}</span>
+              <span>{{ userInfo?.realName || userInfo?.username }}</span>
             </a-space>
             <template #overlay>
               <a-menu @click="handleUserMenuClick">

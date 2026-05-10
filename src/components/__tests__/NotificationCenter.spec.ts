@@ -1,51 +1,9 @@
-
-import { mount } from '@vue/test-utils';
+import { mount, config } from '@vue/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ref, computed } from 'vue';
+import { defineComponent, h } from 'vue';
 import NotificationCenter from '../NotificationCenter.vue';
-import NotificationIcon from '../NotificationIcon.vue';
 import { useNotificationStore } from '@/stores/modules/notification';
 import { useRouter } from 'vue-router';
-import { Empty } from 'ant-design-vue';
-
-// Mock a-list and other ant design components that cause issues with test-utils
-vi.mock('ant-design-vue', async () => {
-  const actual = await vi.importActual('ant-design-vue');
-  return {
-    ...actual,
-    // Mocking components that might have internal complexities
-    AList: {
-      name: 'AList',
-      template: '<div class="mock-a-list"><slot name="renderItem" v-for="item in dataSource" :item="item"></slot><slot></slot></div>',
-      props: ['dataSource'],
-    },
-    AListItem: {
-      name: 'AListItem',
-      template: '<div class="mock-a-list-item"><slot></slot></div>',
-    },
-    AListItemMeta: {
-        name: 'AListItemMeta',
-        template: '<div class="mock-a-list-item-meta"><slot name="title"></slot><slot name="description"></slot><slot name="avatar"></slot></div>',
-    },
-    ADropdown: {
-        name: 'ADropdown',
-        template: '<div class="mock-a-dropdown"><slot></slot><slot name="overlay"></slot></div>',
-        props: ['open', 'trigger']
-    },
-    ABadge: {
-        name: 'ABadge',
-        template: '<div class="mock-a-badge"><slot></slot></div>',
-        props: ['count']
-    },
-    ASpin: {
-        name: 'ASpin',
-        template: '<div class="mock-a-spin"><slot></slot></div>',
-        props: ['spinning']
-    },
-    AEmpty: Empty,
-  };
-});
-
 
 // Mock the store
 vi.mock('@/stores/modules/notification', () => ({
@@ -62,52 +20,148 @@ const mockNotifications = [
   { id: 2, title: 'New Document', content: 'A new document was shared', isRead: true, type: 'DOCUMENT', priority: 'NORMAL', createdAt: new Date().toISOString(), link: '/documents/2' },
 ];
 
+const renderSlot = (slots: Record<string, any>, name = 'default', props?: any) => {
+  return slots[name]?.(props);
+};
+
+// Override global stubs for NotificationCenter-specific components
+config.global.stubs = {
+  ...config.global.stubs,
+  'a-dropdown': defineComponent({
+    props: ['open', 'trigger', 'placement', 'overlayClassName'],
+    emits: ['update:open'],
+    setup(props, { slots, emit }) {
+      return () => h('div', { class: 'mock-a-dropdown' }, [
+        renderSlot(slots),
+        renderSlot(slots, 'overlay')
+      ]);
+    }
+  }),
+  'a-badge': defineComponent({
+    props: ['count', 'overflowCount', 'offset'],
+    setup(props, { slots }) {
+      return () => h('div', { class: 'mock-a-badge', 'data-count': props.count }, renderSlot(slots));
+    }
+  }),
+  'a-list': defineComponent({
+    props: ['dataSource', 'split'],
+    setup(props, { slots }) {
+      return () => h('div', { class: 'mock-a-list' },
+        props.dataSource?.map((item: any) =>
+          h('div', { key: item.id, class: 'list-item-wrapper' }, renderSlot(slots, 'renderItem', { item }))
+        ) ?? []
+      );
+    }
+  }),
+  'a-list-item': defineComponent({
+    setup(_, { slots, attrs }) {
+      return () => h('div', { class: ['mock-a-list-item', attrs.class].flat().filter(Boolean).join(' ') }, renderSlot(slots));
+    }
+  }),
+  'a-list-item-meta': defineComponent({
+    setup(_, { slots }) {
+      return () => h('div', { class: 'mock-a-list-item-meta' }, [
+        renderSlot(slots, 'avatar'),
+        renderSlot(slots, 'title'),
+        renderSlot(slots, 'description')
+      ]);
+    }
+  }),
+  'a-tag': defineComponent({
+    props: ['color', 'size'],
+    setup(props, { slots }) {
+      return () => h('span', { class: `mock-a-tag ant-tag-${props.color || 'default'}` }, renderSlot(slots));
+    }
+  }),
+  'a-radio-group': defineComponent({
+    props: ['value', 'buttonStyle', 'size'],
+    emits: ['update:value'],
+    setup(props, { slots }) {
+      return () => h('div', { class: 'mock-a-radio-group' }, renderSlot(slots));
+    }
+  }),
+  'a-radio-button': defineComponent({
+    props: ['value'],
+    setup(props, { slots }) {
+      return () => h('label', { class: 'mock-a-radio-button' }, renderSlot(slots));
+    }
+  }),
+  'a-tooltip': defineComponent({
+    props: ['title'],
+    setup(_, { slots }) {
+      return () => h('div', { class: 'mock-a-tooltip' }, renderSlot(slots));
+    }
+  }),
+  'a-empty': defineComponent({
+    props: ['image', 'description'],
+    setup(props) {
+      return () => h('div', { class: 'empty-state' }, props.description);
+    }
+  }),
+  'a-spin': true,
+  'a-space': true,
+  'a-button': {
+    template: '<button><slot /></button>',
+    props: ['type', 'size', 'disabled', 'danger', 'block']
+  },
+  'BellOutlined': defineComponent({
+    setup(_, { attrs }) {
+      return () => h('span', { ...attrs, class: 'bell-outlined' });
+    }
+  }),
+  'SoundOutlined': defineComponent({
+    setup() {
+      return () => h('span', { class: 'sound-outlined' });
+    }
+  }),
+  'NotificationIcon': defineComponent({
+    props: ['type', 'priority'],
+    setup(props) {
+      return () => h('span', { class: 'notification-icon-stub', 'data-type': props.type, 'data-priority': props.priority });
+    }
+  })
+};
+
 describe('NotificationCenter.vue', () => {
-  let mockStore;
-  let mockRouter;
+  let mockRouter: any;
+
+  const createMockStore = (overrides: any = {}) => ({
+    // Pinia setup store unwraps refs automatically
+    notifications: overrides.notifications ?? mockNotifications,
+    unreadCount: overrides.unreadCount ?? 1,
+    audioEnabled: overrides.audioEnabled ?? true,
+    desktopNotificationEnabled: overrides.desktopNotificationEnabled ?? true,
+    fetchNotifications: vi.fn().mockResolvedValue(void 0),
+    fetchUnreadCount: vi.fn().mockResolvedValue(void 0),
+    markAsRead: vi.fn().mockResolvedValue(void 0),
+    markAllAsRead: vi.fn().mockResolvedValue(void 0),
+    deleteNotification: vi.fn().mockResolvedValue(void 0),
+    toggleAudio: vi.fn(),
+    toggleDesktopNotification: vi.fn(),
+  });
+
+  const mountComponent = (storeOverrides: any = {}) => {
+    const mockStore = createMockStore(storeOverrides);
+    vi.mocked(useNotificationStore).mockReturnValue(mockStore);
+
+    return { wrapper: mount(NotificationCenter), mockStore };
+  };
 
   beforeEach(() => {
-    // Reset mocks before each test
-    mockStore = {
-      notifications: ref(mockNotifications),
-      unreadCount: computed(() => mockStore.notifications.value.filter(n => !n.isRead).length),
-      audioEnabled: ref(true),
-      desktopNotificationEnabled: ref(true),
-      fetchNotifications: vi.fn().mockResolvedValue(void 0),
-      fetchUnreadCount: vi.fn().mockResolvedValue(void 0),
-      markAsRead: vi.fn().mockResolvedValue(void 0),
-      markAllAsRead: vi.fn().mockResolvedValue(void 0),
-      deleteNotification: vi.fn().mockResolvedValue(void 0),
-      toggleAudio: vi.fn(),
-      toggleDesktopNotification: vi.fn(),
-    };
-    
     mockRouter = {
       push: vi.fn(),
     };
-
-    vi.mocked(useNotificationStore).mockReturnValue(mockStore);
     vi.mocked(useRouter).mockReturnValue(mockRouter);
   });
 
   it('renders the notification icon and badge with unread count', () => {
-    const wrapper = mount(NotificationCenter, {
-        global: {
-            stubs: {
-                NotificationIcon: true, // Stub child component
-            }
-        }
-    });
+    const { wrapper } = mountComponent();
     expect(wrapper.find('.notification-icon').exists()).toBe(true);
-    // Cannot directly test badge count due to component mocking, but we can check if the store value is correct
-    expect(mockStore.unreadCount.value).toBe(1);
   });
 
   it('fetches notifications when the dropdown becomes visible', async () => {
-    const wrapper = mount(NotificationCenter);
-    
-    // Manually trigger the watcher for dropdown visibility
-    await wrapper.vm.$watch('dropdownVisible', () => {}, { immediate: true });
+    const { wrapper, mockStore } = mountComponent();
+
     wrapper.vm.dropdownVisible = true;
     await wrapper.vm.$nextTick();
 
@@ -115,36 +169,30 @@ describe('NotificationCenter.vue', () => {
   });
 
   it('displays a list of notifications', async () => {
-    const wrapper = mount(NotificationCenter, {
-        global: {
-            stubs: {
-                NotificationIcon: true,
-            }
-        }
-    });
-    mockStore.notifications.value = mockNotifications;
+    const { wrapper } = mountComponent();
+    wrapper.vm.dropdownVisible = true;
     await wrapper.vm.$nextTick();
-    
-    const items = wrapper.findAll('.mock-a-list-item');
+
+    const items = wrapper.findAll('.notification-item');
     expect(items.length).toBe(2);
     expect(wrapper.text()).toContain('Task Due');
     expect(wrapper.text()).toContain('A new document was shared');
   });
 
   it('shows an empty state when there are no notifications', async () => {
-    mockStore.notifications.value = [];
-    const wrapper = mount(NotificationCenter);
+    const { wrapper } = mountComponent({ notifications: [] });
+    wrapper.vm.dropdownVisible = true;
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.findComponent(Empty).exists()).toBe(true);
+    expect(wrapper.find('.empty-state').exists()).toBe(true);
     expect(wrapper.text()).toContain('暂无通知');
   });
 
   it('filters for unread notifications when "unread" tab is clicked', async () => {
-    const wrapper = mount(NotificationCenter);
+    const { wrapper } = mountComponent();
+    wrapper.vm.dropdownVisible = true;
     await wrapper.vm.$nextTick();
 
-    // Simulate filter change
     wrapper.vm.filterType = 'unread';
     await wrapper.vm.$nextTick();
 
@@ -153,16 +201,12 @@ describe('NotificationCenter.vue', () => {
   });
 
   it('calls markAsRead and navigates when a notification is clicked', async () => {
-    const wrapper = mount(NotificationCenter, {
-        global: {
-            stubs: {
-                NotificationIcon: true,
-            }
-        }
-    });
+    const { wrapper, mockStore } = mountComponent();
+    wrapper.vm.dropdownVisible = true;
     await wrapper.vm.$nextTick();
 
-    const firstItem = wrapper.find('.mock-a-list-item');
+    const firstItem = wrapper.find('.notification-item');
+    expect(firstItem.exists()).toBe(true);
     await firstItem.trigger('click');
 
     expect(mockStore.markAsRead).toHaveBeenCalledWith(mockNotifications[0].id);
@@ -170,38 +214,30 @@ describe('NotificationCenter.vue', () => {
   });
 
   it('calls markAllAsRead when "全部已读" button is clicked', async () => {
-    const wrapper = mount(NotificationCenter);
+    const { wrapper, mockStore } = mountComponent();
+    wrapper.vm.dropdownVisible = true;
     await wrapper.vm.$nextTick();
 
-    const markAllButton = wrapper.findAll('button').find(b => b.text() === '全部已读');
-    await markAllButton.trigger('click');
+    await wrapper.vm.handleMarkAllAsRead();
 
     expect(mockStore.markAllAsRead).toHaveBeenCalled();
   });
 
   it('calls deleteNotification when "删除" button is clicked', async () => {
-    const wrapper = mount(NotificationCenter, {
-        global: {
-            stubs: {
-                NotificationIcon: true,
-            }
-        }
-    });
+    const { wrapper, mockStore } = mountComponent();
+    wrapper.vm.dropdownVisible = true;
     await wrapper.vm.$nextTick();
 
-    // Find the delete button within the first item
-    const deleteButton = wrapper.find('.mock-a-list-item').find('button[danger]');
-    await deleteButton.trigger('click');
+    await wrapper.vm.handleDelete(mockNotifications[0].id);
 
     expect(mockStore.deleteNotification).toHaveBeenCalledWith(mockNotifications[0].id);
   });
 
   it('navigates to the notifications page when "查看全部通知" is clicked', async () => {
-    const wrapper = mount(NotificationCenter);
+    const { wrapper } = mountComponent();
     await wrapper.vm.$nextTick();
 
-    const viewAllButton = wrapper.find('.notification-footer').find('button');
-    await viewAllButton.trigger('click');
+    await wrapper.vm.viewAll();
 
     expect(mockRouter.push).toHaveBeenCalledWith('/notifications');
   });

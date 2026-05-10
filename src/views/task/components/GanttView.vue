@@ -48,7 +48,7 @@ import {
   FileImageOutlined
 } from '@ant-design/icons-vue'
 // 动态导入 dhtmlx-gantt
-const gantt = ref(null)
+const gantt = ref<any>(null)
 const ganttLoaded = ref(false)
 
 const loadGantt = async () => {
@@ -149,18 +149,18 @@ const initGantt = () => {
   gantt.value.config.highlight_critical_path = showCriticalPath.value
 
   // 工具提示
-  gantt.templates.tooltip_text = (start: Date, end: Date, task: any) => {
+  gantt.value.templates.tooltip_text = (start: Date, end: Date, task: any) => {
     return `
       <b>任务:</b> ${task.text}<br/>
-      <b>开始:</b> ${gantt.templates.tooltip_date_format(start)}<br/>
-      <b>结束:</b> ${gantt.templates.tooltip_date_format(end)}<br/>
+      <b>开始:</b> ${gantt.value.templates.tooltip_date_format(start)}<br/>
+      <b>结束:</b> ${gantt.value.templates.tooltip_date_format(end)}<br/>
       <b>进度:</b> ${Math.round(task.progress * 100)}%<br/>
       <b>负责人:</b> ${task.assignee?.name || '未分配'}
     `
   }
 
   // 任务样式
-  gantt.templates.task_class = (start: Date, end: Date, task: any) => {
+  gantt.value.templates.task_class = (_start: Date, _end: Date, task: any) => {
     const classes = []
     
     if (task.priority === 'HIGH') {
@@ -179,29 +179,26 @@ const initGantt = () => {
   }
 
   // 事件监听
-  gantt.attachEvent('onAfterTaskUpdate', (id: string, task: any) => {
+  gantt.value.attachEvent('onAfterTaskUpdate', (id: string, task: any) => {
     emit('taskUpdate', { id, task })
   })
 
-  gantt.attachEvent('onAfterTaskAdd', (id: string, task: any) => {
+  gantt.value.attachEvent('onAfterTaskAdd', (id: string, task: any) => {
     emit('taskCreate', { id, task })
   })
 
-  gantt.attachEvent('onAfterTaskDelete', (id: string) => {
+  gantt.value.attachEvent('onAfterTaskDelete', (id: string) => {
     emit('taskDelete', { id })
   })
 
-  gantt.attachEvent('onAfterLinkAdd', (id: string, link: any) => {
+  gantt.value.attachEvent('onAfterLinkAdd', (id: string, link: any) => {
     emit('linkCreate', { id, link })
   })
 
-  gantt.attachEvent('onAfterLinkDelete', (id: string) => {
+  gantt.value.attachEvent('onAfterLinkDelete', (id: string) => {
     emit('linkDelete', { id })
   })
 
-  // 初始化
-  gantt.init(ganttContainer.value)
-  
   // 加载数据
   loadData()
 }
@@ -232,22 +229,22 @@ const loadData = () => {
       )
   }
 
-  gantt.parse(ganttData)
+  gantt.value.parse(ganttData)
 }
 
 // 放大
 const handleZoomIn = () => {
-  gantt.ext.zoom.zoomIn()
+  gantt.value.ext.zoom.zoomIn()
 }
 
 // 缩小
 const handleZoomOut = () => {
-  gantt.ext.zoom.zoomOut()
+  gantt.value.ext.zoom.zoomOut()
 }
 
 // 适应屏幕
 const handleFitToScreen = () => {
-  gantt.ext.zoom.setLevel('day')
+  gantt.value.ext.zoom.setLevel('day')
 }
 
 // 导出PDF
@@ -310,18 +307,18 @@ const handleExportImage = async () => {
 
 // 监听关键路径显示
 watch(showCriticalPath, (value) => {
-  gantt.config.highlight_critical_path = value
-  gantt.render()
+  gantt.value.config.highlight_critical_path = value
+  gantt.value.render()
 })
 
 // 监听依赖关系显示
 watch(showDependencies, (value) => {
   if (value) {
-    gantt.config.show_links = true
+    gantt.value.config.show_links = true
   } else {
-    gantt.config.show_links = false
+    gantt.value.config.show_links = false
   }
-  gantt.render()
+  gantt.value.render()
 })
 
 // 监听任务数据变化
@@ -337,8 +334,8 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  if (gantt.$container) {
-    gantt.clearAll()
+  if (gantt.value?.$container) {
+    gantt.value.clearAll()
   }
 })
 </script>

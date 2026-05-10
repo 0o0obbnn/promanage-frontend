@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useUserStore } from '../user';
 import * as authApi from '@/api/modules/auth';
 import { setToken, setRefreshToken, clearAuth, getToken, getRefreshToken } from '@/utils/auth';
+import { SecureStorage } from '@/utils/storage';
 
 // Mock the API module
 vi.mock('@/api/modules/auth', () => ({
@@ -22,33 +23,33 @@ vi.mock('@/utils/auth', () => ({
   clearAuth: vi.fn(),
 }));
 
-// Mock localStorage
-const localStorageMock = (() => {
-  let store: Record<string, string> = {};
-  return {
-    getItem: (key: string) => store[key] || null,
-    setItem: (key: string, value: string) => {
-      store[key] = value.toString();
-    },
-    removeItem: (key: string) => {
-      delete store[key];
-    },
-    clear: () => {
-      store = {};
-    },
-  };
-})();
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock,
-});
+// Shared in-memory store for SecureStorage mock so tests can inspect it directly.
+const secureStore = vi.hoisted(() => ({} as Record<string, string>));
+
+vi.mock('@/utils/storage', () => ({
+  SecureStorage: {
+    setItem: vi.fn((key: string, value: string) => {
+      secureStore[key] = value;
+    }),
+    getItem: vi.fn((key: string) => {
+      return secureStore[key] ?? null;
+    }),
+    removeItem: vi.fn((key: string) => {
+      delete secureStore[key];
+    }),
+    clear: vi.fn(() => {
+      Object.keys(secureStore).forEach(k => delete secureStore[k]);
+    }),
+  },
+}));
 
 describe('User Store', () => {
   beforeEach(() => {
     // Create a fresh Pinia instance and make it active
     setActivePinia(createPinia());
-    // Clear mocks and localStorage before each test
+    // Clear mocks and secureStore before each test
     vi.clearAllMocks();
-    localStorage.clear();
+    Object.keys(secureStore).forEach(k => delete secureStore[k]);
   });
 
   it('should have correct initial state', () => {
@@ -83,7 +84,7 @@ describe('User Store', () => {
       // Verify utils were called
       expect(setToken).toHaveBeenCalledWith('fake-token');
       expect(setRefreshToken).toHaveBeenCalledWith('fake-refresh-token');
-      expect(localStorage.setItem).toHaveBeenCalledWith('userInfo', JSON.stringify(mockResponse.userInfo));
+      expect(SecureStorage.setItem).toHaveBeenCalledWith('userInfo', JSON.stringify(mockResponse.userInfo));
 
       // Verify API calls
       expect(authApi.login).toHaveBeenCalledWith({ username: 'testuser', password: 'password', rememberMe: false });
@@ -154,7 +155,7 @@ describe('User Store', () => {
 
         vi.mocked(getToken).mockReturnValue('stored-token');
         vi.mocked(getRefreshToken).mockReturnValue('stored-refresh-token');
-        localStorage.setItem('userInfo', JSON.stringify(mockUserInfo));
+        secureStore['userInfo'] = JSON.stringify(mockUserInfo);
 
         store.restoreFromLocalStorage();
 
@@ -162,7 +163,7 @@ describe('User Store', () => {
         expect(store.refreshToken).toBe('stored-refresh-token');
         expect(store.userInfo).toEqual(mockUserInfo);
         // Ensure permissions are not fetched on restore
-        expect(authApi.fetchUserPermissions).not.toHaveBeenCalled();
+        expect(authApi.getUserPermissions).not.toHaveBeenCalled();
     });
   });
 });

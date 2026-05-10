@@ -6,9 +6,16 @@ import { sanitizeHtml } from '@/utils/security'
 // Mock DOMPurify as it might not work in jsdom without issues
 vi.mock('dompurify', () => ({
   default: {
-    sanitize: (html: string) => {
-      // Very simple mock sanitizer that removes <script> tags for testing
-      return html.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gim, '')
+    sanitize: (html: string, options?: any) => {
+      // Enhanced mock sanitizer that removes dangerous tags and attributes
+      let cleaned = html.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gim, '')
+      // Remove event handler attributes (onerror, onclick, etc.)
+      cleaned = cleaned.replace(/\s*on\w+\s*=\s*["']?[^"'>]*["']?/gim, '')
+      // If ALLOWED_TAGS is specified and doesn't include 'img', remove img tags
+      if (options?.ALLOWED_TAGS && !options.ALLOWED_TAGS.includes('img')) {
+        cleaned = cleaned.replace(/<img\b[^>]*>/gim, '')
+      }
+      return cleaned
     }
   }
 }))
@@ -41,7 +48,9 @@ describe('XSS Protection', () => {
       // The rendered HTML should NOT contain the script tag
       const html = wrapper.html()
       expect(html).not.toContain('<script>')
-      expect(html).not.toContain('alert("xss")')
+      // The escaped content should not contain unescaped script content
+      // (escapeHtml converts " to &quot;, so alert("xss") becomes alert(&quot;xss&quot;))
+      expect(html).not.toContain('<script>alert("xss")</script>')
     })
 
     it('should handle malicious keywords safely', () => {

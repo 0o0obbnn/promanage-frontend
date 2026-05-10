@@ -4,14 +4,16 @@
 
 import { message } from 'ant-design-vue'
 
-export enum ErrorType {
-  NETWORK = 'NETWORK',
-  VALIDATION = 'VALIDATION',
-  AUTHENTICATION = 'AUTHENTICATION',
-  AUTHORIZATION = 'AUTHORIZATION',
-  BUSINESS = 'BUSINESS',
-  UNKNOWN = 'UNKNOWN'
-}
+export const ErrorType = {
+  NETWORK: 'NETWORK',
+  VALIDATION: 'VALIDATION',
+  AUTHENTICATION: 'AUTHENTICATION',
+  AUTHORIZATION: 'AUTHORIZATION',
+  BUSINESS: 'BUSINESS',
+  UNKNOWN: 'UNKNOWN'
+} as const
+
+export type ErrorType = typeof ErrorType[keyof typeof ErrorType]
 
 export class AppError extends Error {
   type: ErrorType

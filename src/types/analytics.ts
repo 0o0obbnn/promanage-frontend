@@ -1,22 +1,26 @@
 /**
  * 时间范围枚举
  */
-export enum TimeRange {
-  WEEK = 'week',
-  MONTH = 'month',
-  QUARTER = 'quarter',
-  YEAR = 'year'
-}
+export const TimeRange = {
+  WEEK: 'week',
+  MONTH: 'month',
+  QUARTER: 'quarter',
+  YEAR: 'year'
+} as const
+
+export type TimeRange = typeof TimeRange[keyof typeof TimeRange]
 
 /**
  * 图表类型枚举
  */
-export enum ChartType {
-  LINE = 'line',
-  BAR = 'bar',
-  PIE = 'pie',
-  AREA = 'area'
-}
+export const ChartType = {
+  LINE: 'line',
+  BAR: 'bar',
+  PIE: 'pie',
+  AREA: 'area'
+} as const
+
+export type ChartType = typeof ChartType[keyof typeof ChartType]
 
 /**
  * 仪表板关键指标
@@ -249,12 +253,14 @@ export interface TimelineAnalysis {
 /**
  * 报告类型枚举
  */
-export enum ReportType {
-  PROJECT_OVERVIEW = 'project_overview',
-  TASK_STATISTICS = 'task_statistics',
-  QUALITY_REPORT = 'quality_report',
-  TEAM_ANALYSIS = 'team_analysis'
-}
+export const ReportType = {
+  PROJECT_OVERVIEW: 'project_overview',
+  TASK_STATISTICS: 'task_statistics',
+  QUALITY_REPORT: 'quality_report',
+  TEAM_ANALYSIS: 'team_analysis'
+} as const
+
+export type ReportType = typeof ReportType[keyof typeof ReportType]
 
 /**
  * 报告配置

@@ -3,25 +3,34 @@
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import {
+import type {
+  Task,
   TaskStatus,
   TaskPriority,
-  type Task,
-  type TaskColumn,
-  type TaskQueryParams,
-  type TaskFormData,
-  type TaskViewMode,
-  type TaskGroupBy,
-  type TaskStats,
-  type Sprint,
-  type TaskComment,
-  type SubTask,
-  type SprintCreateRequest,
-  type SubTaskCreateRequest
+  TaskColumn,
+  TaskQueryParams,
+  TaskFormData,
+  TaskViewMode,
+  TaskGroupBy,
+  TaskStats,
+  Sprint,
+  TaskComment,
+  SubTask,
+  SprintCreateRequest,
+  SubTaskCreateRequest
 } from '@/types/task'
 import type { PageResult } from '@/types/global'
 import * as taskApi from '@/api/modules/task'
 import { showSuccess, showError } from '@/services/notification'
+
+const TaskStatusValue = {
+  TODO: 'todo' as TaskStatus,
+  IN_PROGRESS: 'in_progress' as TaskStatus,
+  TESTING: 'testing' as TaskStatus,
+  DONE: 'done' as TaskStatus,
+  CLOSED: 'closed' as TaskStatus,
+  CANCELLED: 'cancelled' as TaskStatus
+}
 
 export const useTaskStore = defineStore('task', () => {
   // State
@@ -31,7 +40,7 @@ export const useTaskStore = defineStore('task', () => {
     {
       id: 'todo',
       title: '待处理',
-      status: TaskStatus.TODO,
+      status: TaskStatusValue.TODO,
       color: '#d9d9d9',
       tasks: [],
       order: 0
@@ -39,7 +48,7 @@ export const useTaskStore = defineStore('task', () => {
     {
       id: 'in_progress',
       title: '进行中',
-      status: TaskStatus.IN_PROGRESS,
+      status: TaskStatusValue.IN_PROGRESS,
       color: '#1890ff',
       tasks: [],
       order: 1
@@ -47,7 +56,7 @@ export const useTaskStore = defineStore('task', () => {
     {
       id: 'testing',
       title: '测试中',
-      status: TaskStatus.TESTING,
+      status: TaskStatusValue.TESTING,
       color: '#faad14',
       tasks: [],
       order: 2
@@ -55,7 +64,7 @@ export const useTaskStore = defineStore('task', () => {
     {
       id: 'done',
       title: '已完成',
-      status: TaskStatus.DONE,
+      status: TaskStatusValue.DONE,
       color: '#52c41a',
       tasks: [],
       order: 3
@@ -103,10 +112,10 @@ export const useTaskStore = defineStore('task', () => {
 
   // Getters
   const hasTasks = computed(() => taskList.value.length > 0)
-  const todoTasks = computed(() => taskList.value.filter(t => t.status === TaskStatus.TODO))
-  const inProgressTasks = computed(() => taskList.value.filter(t => t.status === TaskStatus.IN_PROGRESS))
-  const testingTasks = computed(() => taskList.value.filter(t => t.status === TaskStatus.TESTING))
-  const doneTasks = computed(() => taskList.value.filter(t => t.status === TaskStatus.DONE))
+  const todoTasks = computed(() => taskList.value.filter(t => t.status === TaskStatusValue.TODO))
+  const inProgressTasks = computed(() => taskList.value.filter(t => t.status === TaskStatusValue.IN_PROGRESS))
+  const testingTasks = computed(() => taskList.value.filter(t => t.status === TaskStatusValue.TESTING))
+  const doneTasks = computed(() => taskList.value.filter(t => t.status === TaskStatusValue.DONE))
 
   const activeSprint = computed(() => sprints.value.find(s => s.status === 'active'))
 

@@ -224,7 +224,7 @@
                   :checked="selectedDocumentIds.includes(doc.id)"
                   class="card-checkbox"
                   @click.stop
-                  @change="() => toggleDocumentSelect(doc.id)"
+                  @change="() => documentStore.toggleDocumentSelect(doc.id)"
                 />
                 <div class="card-preview" @click.stop="goToDetail(doc.id)">
                   <component :is="getFileIcon(doc.fileType)" class="preview-icon" />
@@ -294,7 +294,7 @@
             v-model:page-size="pagination.pageSize"
             :total="pagination.total"
             :show-size-changer="true"
-            :show-total="(total) => `共 ${total} 个文档`"
+            :show-total="(total: number) => `共 ${total} 个文档`"
             @change="handlePageChange"
           />
         </div>
@@ -505,11 +505,11 @@ const activeFilters = computed(() => {
   }
 
   if (queryParams.value.priority) {
-    const priorityMap = { 1: '低', 2: '中', 3: '高' }
+    const priorityMap: Record<number, string> = { 1: '低', 2: '中', 3: '高' }
     filters.push({
       key: 'priority',
       label: '优先级',
-      value: priorityMap[queryParams.value.priority as number]
+      value: priorityMap[queryParams.value.priority as number] ?? String(queryParams.value.priority)
     })
   }
 

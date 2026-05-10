@@ -117,7 +117,7 @@
                 :project-id="projectId"
                 :members="members"
                 :loading="memberLoading"
-                @refresh="loadMembers"
+                @refresh="fetchMembers"
               />
             </a-col>
           </a-row>
@@ -253,6 +253,8 @@ const loadProjectMembers = async () => {
     console.error('Load project members failed:', err)
   }
 }
+
+const fetchMembers = loadProjectMembers
 
 /**
  * 加载项目统计信息
@@ -476,4 +478,3 @@ onMounted(() => {
   }
 }
 </style>
-

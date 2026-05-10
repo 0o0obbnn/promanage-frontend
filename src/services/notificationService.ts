@@ -3,12 +3,14 @@
  * Provides abstraction for user notifications, decoupling stores from UI components
  */
 
-export enum NotificationType {
-  SUCCESS = 'success',
-  ERROR = 'error',
-  WARNING = 'warning',
-  INFO = 'info'
-}
+export const NotificationType = {
+  SUCCESS: 'success',
+  ERROR: 'error',
+  WARNING: 'warning',
+  INFO: 'info'
+} as const
+
+export type NotificationType = typeof NotificationType[keyof typeof NotificationType]
 
 export interface NotificationOptions {
   content: string

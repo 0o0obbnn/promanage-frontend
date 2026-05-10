@@ -227,8 +227,8 @@ npm run build
 ## 📚 相关文档
 
 - [README.md](./README.md)
-- [SECURITY_FIX_REPORT.md](./SECURITY_FIX_REPORT.md)
-- [FINAL_FIX_SUMMARY.md](./FINAL_FIX_SUMMARY.md)
+- [SECURITY_FIX_REPORT.md](../reports/SECURITY_FIX_REPORT.md)
+- [FINAL_FIX_SUMMARY.md](../reports/FINAL_FIX_SUMMARY.md)
 
 ---
 

@@ -387,10 +387,7 @@ describe('WebSocketClient', () => {
       // Advance time to trigger heartbeat
       vi.advanceTimersByTime(500)
       
-      expect(sendSpy).toHaveBeenCalledWith(JSON.stringify({
-        type: WebSocketMessageType.NOTIFICATION,
-        data: 'ping'
-      }))
+      expect(sendSpy).toHaveBeenCalledWith(expect.stringContaining('"action":"ping"'))
       
       sendSpy.mockRestore()
     })
@@ -419,7 +416,7 @@ describe('WebSocketClient', () => {
       // Advance time to trigger reconnect
       vi.advanceTimersByTime(1000)
       
-      expect(consoleSpy).toHaveBeenCalledWith('尝试重连 (1/3)...')
+      expect(consoleSpy).toHaveBeenCalledWith('尝试重连 (1/3)，延迟 1000ms...')
       
       consoleSpy.mockRestore()
     })

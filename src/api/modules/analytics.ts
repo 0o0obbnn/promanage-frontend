@@ -17,9 +17,9 @@ import type {
   CustomReport,
   ReportConfig,
   ExportReportParams,
-  AnalyticsQueryParams,
-  TimeRange
+  AnalyticsQueryParams
 } from '@/types/analytics'
+import { TimeRange } from '@/types/analytics'
 import type { PageResult } from '@/types/global'
 
 /**

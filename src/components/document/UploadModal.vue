@@ -110,6 +110,7 @@ import { InboxOutlined } from '@ant-design/icons-vue'
 import { useDocumentStore } from '@/stores/modules/document'
 import { storeToRefs } from 'pinia'
 import type { UploadProps } from 'ant-design-vue'
+import type { DocumentStatus } from '@/types/document'
 
 interface FormState {
   projectId?: number
@@ -211,7 +212,11 @@ const handleUpload = async () => {
     uploadProgress.value = 0
     uploadStatus.value = 'active'
 
-    const file = fileList.value[0].originFileObj
+    const file = fileList.value[0]?.originFileObj as File | undefined
+    if (!file || formState.value.projectId === undefined) {
+      message.warning('请选择文件和项目')
+      return
+    }
 
     // 模拟上传进度
     const progressInterval = setInterval(() => {
@@ -225,7 +230,7 @@ const handleUpload = async () => {
       folderId: formState.value.folderId,
       tags: formState.value.tags,
       description: formState.value.description,
-      status: formState.value.status
+      status: formState.value.status as DocumentStatus
     })
 
     clearInterval(progressInterval)

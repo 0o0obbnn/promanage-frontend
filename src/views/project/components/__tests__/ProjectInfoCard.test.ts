@@ -30,7 +30,9 @@ describe('ProjectInfoCard', () => {
       },
       global: {
         stubs: {
-          'a-card': true,
+          'a-card': {
+            template: '<section><slot name="extra" /><slot /></section>'
+          },
           'a-descriptions': true,
           'a-descriptions-item': true,
           'a-tag': true,
@@ -52,7 +54,9 @@ describe('ProjectInfoCard', () => {
       },
       global: {
         stubs: {
-          'a-card': true,
+          'a-card': {
+            template: '<section><slot name="extra" /><slot /></section>'
+          },
           'a-descriptions': true,
           'a-descriptions-item': true,
           'a-tag': true,
@@ -150,4 +154,3 @@ describe('ProjectInfoCard', () => {
     expect(wrapper.exists()).toBe(true)
   })
 })
-

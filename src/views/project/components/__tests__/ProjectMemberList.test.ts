@@ -1,7 +1,21 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ProjectMemberList from '../ProjectMemberList.vue'
 import type { ProjectMember } from '@/types/project'
+
+vi.mock('../AddMemberModal.vue', () => ({
+  default: {
+    name: 'AddMemberModal',
+    template: '<div class="add-member-modal">AddMemberModal</div>'
+  }
+}))
+
+vi.mock('../EditMemberRoleModal.vue', () => ({
+  default: {
+    name: 'EditMemberRoleModal',
+    template: '<div class="edit-member-role-modal">EditMemberRoleModal</div>'
+  }
+}))
 
 describe('ProjectMemberList', () => {
   const mockMembers: ProjectMember[] = [
@@ -97,9 +111,10 @@ describe('ProjectMemberList', () => {
     expect(wrapper.find('.empty-state').exists()).toBe(true)
   })
 
-  it('should emit add event when add button is clicked', async () => {
+  it('should open add member modal when add button is clicked', async () => {
     const wrapper = mount(ProjectMemberList, {
       props: {
+        projectId: 1,
         members: mockMembers,
         loading: false
       },
@@ -117,27 +132,31 @@ describe('ProjectMemberList', () => {
     })
 
     await wrapper.find('button').trigger('click')
-    expect(wrapper.emitted('add')).toBeTruthy()
+    expect(wrapper.vm.addModalVisible).toBe(true)
   })
 
   it('should get correct role text', () => {
     const wrapper = mount(ProjectMemberList, {
       props: {
+        projectId: 1,
         members: mockMembers,
         loading: false
       }
     })
 
     const vm = wrapper.vm as any
-    expect(vm.getRoleText(1)).toBe('所有者')
-    expect(vm.getRoleText(2)).toBe('管理员')
-    expect(vm.getRoleText(3)).toBe('成员')
-    expect(vm.getRoleText(4)).toBe('访客')
+    expect(vm.getRoleText(1)).toBe('项目经理')
+    expect(vm.getRoleText(2)).toBe('开发人员')
+    expect(vm.getRoleText(3)).toBe('测试人员')
+    expect(vm.getRoleText(4)).toBe('设计师')
+    expect(vm.getRoleText(5)).toBe('运维人员')
+    expect(vm.getRoleText(6)).toBe('访客')
   })
 
   it('should get correct role color', () => {
     const wrapper = mount(ProjectMemberList, {
       props: {
+        projectId: 1,
         members: mockMembers,
         loading: false
       }
@@ -145,9 +164,11 @@ describe('ProjectMemberList', () => {
 
     const vm = wrapper.vm as any
     expect(vm.getRoleColor(1)).toBe('red')
-    expect(vm.getRoleColor(2)).toBe('orange')
-    expect(vm.getRoleColor(3)).toBe('blue')
-    expect(vm.getRoleColor(4)).toBe('default')
+    expect(vm.getRoleColor(2)).toBe('blue')
+    expect(vm.getRoleColor(3)).toBe('green')
+    expect(vm.getRoleColor(4)).toBe('orange')
+    expect(vm.getRoleColor(5)).toBe('purple')
+    expect(vm.getRoleColor(6)).toBe('default')
   })
 })
 

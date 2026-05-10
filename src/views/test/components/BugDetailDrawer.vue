@@ -264,7 +264,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useTestStore } from '@/stores/modules/test'
 import type { Bug, BugStatus, BugSeverity, TestCasePriority } from '@/types/test'
 import {
@@ -296,6 +296,10 @@ const loading = ref(false)
 const bug = ref<Bug | null>(null)
 const newComment = ref('')
 const addingComment = ref(false)
+const visible = computed({
+  get: () => props.visible,
+  set: (value: boolean) => emit('update:visible', value)
+})
 
 const getSeverityColor = (severity: BugSeverity) => {
   const colors = {

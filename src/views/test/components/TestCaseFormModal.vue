@@ -191,7 +191,7 @@
 import { ref, computed, watch } from 'vue'
 import { useTestStore } from '@/stores/modules/test'
 import { storeToRefs } from 'pinia'
-import type { TestCase, TestCaseFormData, TestStep } from '@/types/test'
+import type { TestCase, TestCaseFormData, TestCaseType, TestCasePriority } from '@/types/test'
 import type { Rule } from 'ant-design-vue/es/form'
 import {
   PlusOutlined,
@@ -199,7 +199,14 @@ import {
   UpOutlined,
   DownOutlined
 } from '@ant-design/icons-vue'
-import { TestCaseType, TestCasePriority } from '@/types/test'
+
+const TestCaseTypeValue = {
+  FUNCTIONAL: 'FUNCTIONAL' as TestCaseType
+}
+
+const TestCasePriorityValue = {
+  MEDIUM: 'MEDIUM' as TestCasePriority
+}
 
 interface Props {
   visible: boolean
@@ -223,8 +230,8 @@ const isEdit = computed(() => !!props.testCase)
 const formData = ref<TestCaseFormData>({
   title: '',
   description: '',
-  type: TestCaseType.FUNCTIONAL,
-  priority: TestCasePriority.MEDIUM,
+  type: TestCaseTypeValue.FUNCTIONAL,
+  priority: TestCasePriorityValue.MEDIUM,
   projectId: 1,
   moduleId: undefined,
   preconditions: '',
@@ -336,8 +343,8 @@ const resetForm = () => {
   formData.value = {
     title: '',
     description: '',
-    type: TestCaseType.FUNCTIONAL,
-    priority: TestCasePriority.MEDIUM,
+    type: TestCaseTypeValue.FUNCTIONAL,
+    priority: TestCasePriorityValue.MEDIUM,
     projectId: 1,
     moduleId: undefined,
     preconditions: '',

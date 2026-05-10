@@ -125,6 +125,13 @@ const filterPriority = ref<TaskPriority | undefined>()
 const filterAssignee = ref<number | undefined>()
 const columnRefs = ref<Map<string, HTMLElement>>(new Map())
 
+const TaskStatusValue = {
+  TODO: 'todo' as TaskStatus,
+  IN_PROGRESS: 'in_progress' as TaskStatus,
+  TESTING: 'testing' as TaskStatus,
+  DONE: 'done' as TaskStatus
+}
+
 /**
  * 看板列定义
  */
@@ -132,7 +139,7 @@ const columnDefinitions: TaskColumn[] = [
   {
     id: 'todo',
     title: '待办',
-    status: 0, // TaskStatus.TODO
+    status: TaskStatusValue.TODO,
     color: '#8c8c8c',
     tasks: [],
     order: 0
@@ -140,7 +147,7 @@ const columnDefinitions: TaskColumn[] = [
   {
     id: 'in-progress',
     title: '进行中',
-    status: 1, // TaskStatus.IN_PROGRESS
+    status: TaskStatusValue.IN_PROGRESS,
     color: '#1890ff',
     tasks: [],
     order: 1
@@ -148,7 +155,7 @@ const columnDefinitions: TaskColumn[] = [
   {
     id: 'testing',
     title: '测试中',
-    status: 2, // TaskStatus.TESTING
+    status: TaskStatusValue.TESTING,
     color: '#faad14',
     tasks: [],
     order: 2
@@ -156,7 +163,7 @@ const columnDefinitions: TaskColumn[] = [
   {
     id: 'done',
     title: '已完成',
-    status: 3, // TaskStatus.DONE
+    status: TaskStatusValue.DONE,
     color: '#52c41a',
     tasks: [],
     order: 3
@@ -264,7 +271,7 @@ const initDragAndDrop = () => {
     const column = columnDefinitions.find(c => c.id === columnId)
     if (!column) return
 
-    useSortable(el, {
+    useSortable(el, [] as Task[], {
       group: 'tasks',
       animation: 150,
       ghostClass: 'task-ghost',
@@ -279,7 +286,7 @@ const initDragAndDrop = () => {
           handleTaskDrop(taskId, newColumn.status)
         }
       }
-    })
+    } as any)
   })
 }
 
@@ -425,4 +432,3 @@ onMounted(() => {
   position: absolute;
 }
 </style>
-

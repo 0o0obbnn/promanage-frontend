@@ -2,7 +2,7 @@
  * 性能优化插件
  */
 import type { App } from 'vue'
-import { monitorPagePerformance, getPerformanceConfig, preloadResources } from '@/utils/performance'
+import { monitorPagePerformance, getPerformanceConfig, preloadResources, PerformanceMonitor } from '@/utils/performance'
 
 // 预加载关键资源
 const criticalResources = [
@@ -46,7 +46,7 @@ export default {
     app.directive('debounce', {
       mounted(el, binding) {
         const [fn, delay = config.debounceTime] = binding.value
-        let timeoutId: NodeJS.Timeout
+        let timeoutId: ReturnType<typeof setTimeout>
         
         el.addEventListener('click', () => {
           clearTimeout(timeoutId)
@@ -58,10 +58,7 @@ export default {
     // 添加性能方法到全局
     app.config.globalProperties.$perf = {
       config,
-      monitor: () => {
-        const { PerformanceMonitor } = require('@/utils/performance')
-        return PerformanceMonitor.getInstance()
-      }
+      monitor: () => PerformanceMonitor.getInstance()
     }
   }
 }

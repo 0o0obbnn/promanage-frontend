@@ -62,7 +62,7 @@
           :data-source="filteredTasks"
           :loading="loading"
           :pagination="paginationConfig"
-          :row-key="record => record.id"
+          :row-key="(record: any) => record.id"
           @change="handleTableChange"
         >
           <template #bodyCell="{ column, record }">
@@ -265,12 +265,12 @@ const filteredTasks = computed(() => {
 
   // 状态过滤
   if (filterStatus.value) {
-    result = result.filter(task => task.status === filterStatus.value)
+    result = result.filter(task => task.status === filterStatus.value as any)
   }
 
   // 优先级过滤
   if (filterPriority.value) {
-    result = result.filter(task => task.priority === filterPriority.value)
+    result = result.filter(task => task.priority === filterPriority.value as any)
   }
 
   return result
@@ -365,7 +365,7 @@ const handleTaskComplete = async (task: Task) => {
   try {
     await taskStore.updateTask(task.id, {
       completed: task.completed
-    })
+    } as any)
     message.success(task.completed ? '任务已完成' : '任务已取消完成')
   } catch (error) {
     console.error('Update task failed:', error)

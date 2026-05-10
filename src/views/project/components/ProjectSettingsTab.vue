@@ -271,7 +271,7 @@ const handleSaveBasicInfo = async () => {
     const updateData: UpdateProjectRequest = {
       name: basicForm.value.name,
       description: basicForm.value.description,
-      type: basicForm.value.type,
+      type: basicForm.value.type as UpdateProjectRequest['type'],
       priority: basicForm.value.priority,
       color: basicForm.value.color,
       startDate: basicForm.value.startDate,
@@ -426,4 +426,3 @@ onMounted(() => {
   }
 }
 </style>
-

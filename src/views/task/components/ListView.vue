@@ -5,12 +5,12 @@
       :data-source="taskList"
       :loading="loading"
       :pagination="paginationConfig"
-      :row-key="record => record.id"
+      :row-key="(record: any) => record.id"
       :row-selection="rowSelection"
       :expandable="expandableConfig"
       @change="handleTableChange"
     >
-      <template #bodyCell="{ column, record, index }">
+      <template #bodyCell="{ column, record, index: _index }">
         <template v-if="column.key === 'title'">
           <div class="title-cell">
             <a-checkbox

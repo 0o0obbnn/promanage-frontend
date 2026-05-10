@@ -99,7 +99,8 @@ export function triggerServiceWorkerUpdate() {
 
 // 发送消息给 Service Worker
 export function sendMessageToSW(message: any) {
-  if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) {
+  const controller = 'serviceWorker' in navigator ? navigator.serviceWorker.controller : null
+  if (!controller) {
     return Promise.reject(new Error('Service Worker not controlled'))
   }
 
@@ -114,7 +115,7 @@ export function sendMessageToSW(message: any) {
       }
     }
     
-    navigator.serviceWorker.controller.postMessage(message, [messageChannel.port2])
+    controller.postMessage(message, [messageChannel.port2])
   })
 }
 

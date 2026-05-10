@@ -52,7 +52,7 @@
                 <MoreOutlined />
               </a-button>
               <template #overlay>
-                <a-menu @click="({ key }) => handleMenuClick(key, item)">
+                <a-menu @click="({ key }: { key: string }) => handleMenuClick(key, item)">
                   <a-menu-item key="edit">
                     <EditOutlined />
                     编辑角色
@@ -272,4 +272,3 @@ const handleMenuClick = (key: string, member: ProjectMember) => {
   }
 }
 </style>
-

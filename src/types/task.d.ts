@@ -7,17 +7,17 @@
  */
 export enum TaskStatus {
   /** 待办 */
-  TODO = 0,
+  TODO = 'todo',
   /** 进行中 */
-  IN_PROGRESS = 1,
+  IN_PROGRESS = 'in_progress',
   /** 测试中 */
-  TESTING = 2,
+  TESTING = 'testing',
   /** 已完成 */
-  DONE = 3,
+  DONE = 'done',
   /** 已关闭 */
-  CLOSED = 4,
+  CLOSED = 'closed',
   /** 已取消 */
-  CANCELLED = 5
+  CANCELLED = 'cancelled'
 }
 
 /**
@@ -25,13 +25,13 @@ export enum TaskStatus {
  */
 export enum TaskPriority {
   /** 低 */
-  LOW = 0,
+  LOW = 'low',
   /** 中 */
-  MEDIUM = 1,
+  MEDIUM = 'medium',
   /** 高 */
-  HIGH = 2,
+  HIGH = 'high',
   /** 紧急 */
-  URGENT = 3
+  URGENT = 'urgent'
 }
 
 /**
@@ -108,6 +108,7 @@ export interface Task {
   status: TaskStatus
   priority: TaskPriority
   assignee?: TaskUser
+  assigneeName?: string
   assigneeId?: number
   reporter?: TaskUser
   reporterId: number
@@ -123,6 +124,7 @@ export interface Task {
   estimatedHours?: number
   actualHours?: number
   progress: number
+  progressPercentage?: number
   completed: boolean
   subtasks?: SubTask[]
   subtaskCount: number
@@ -161,8 +163,8 @@ export interface SprintCreateRequest {
   name: string
   projectId: number
   description?: string
-  startDate?: string
-  endDate?: string
+  startDate: string
+  endDate: string
 }
 
 export interface SubTaskCreateRequest {

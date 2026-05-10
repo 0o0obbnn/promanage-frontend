@@ -6,13 +6,15 @@ import request from '../request'
 /**
  * 搜索类型
  */
-export enum SearchType {
-  ALL = 'all',
-  PROJECT = 'project',
-  DOCUMENT = 'document',
-  TASK = 'task',
-  CHANGE = 'change'
-}
+export const SearchType = {
+  ALL: 'all',
+  PROJECT: 'project',
+  DOCUMENT: 'document',
+  TASK: 'task',
+  CHANGE: 'change'
+} as const
+
+export type SearchType = typeof SearchType[keyof typeof SearchType]
 
 /**
  * 搜索参数
@@ -149,4 +151,3 @@ export const searchApi = {
 }
 
 export default searchApi
-

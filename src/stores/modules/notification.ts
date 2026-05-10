@@ -4,18 +4,10 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { notification as notificationMsg } from '@/services/notificationService'
-import { WebSocketClient, WebSocketMessageType, createWebSocketClient } from '@/utils/websocket-client'
+import { WebSocketClient, WebSocketMessageType, createWebSocketClient, type WebSocketMessage } from '@/utils/websocket-client'
 import { notificationApi } from '@/api/modules/notification'
 import type { Notification } from '@/types/notification'
 import type { TaskUpdateContent, DocumentUpdateContent, ChangeUpdateContent, CommentContent, MentionContent } from '@/types/websocket'
-
-/**
- * WebSocket消息接口
- */
-interface WebSocketMessage<T = unknown> {
-  data: T
-  timestamp?: string
-}
 
 /**
  * 通知Store
@@ -177,18 +169,16 @@ export const useNotificationStore = defineStore('notification', () => {
     }
 
     // 显示消息提示
-    notificationMsg.info({
-      content: notification.title,
-      duration: 3
-    })
+    notificationMsg.info(notification.title, 3)
   }
 
   /**
    * 显示桌面通知
    */
   const showDesktopNotification = (notification: Notification) => {
-    if ('Notification' in window && Notification.permission === 'granted') {
-      const n = new Notification(notification.title, {
+    const NotificationCtor = window.Notification
+    if (typeof NotificationCtor === 'function' && NotificationCtor.permission === 'granted') {
+      const n = new NotificationCtor(notification.title, {
         body: notification.content,
         icon: '/logo.svg',
         tag: `notification-${notification.id}`,
@@ -208,7 +198,7 @@ export const useNotificationStore = defineStore('notification', () => {
    */
   const playNotificationSound = () => {
     try {
-      const audio = new Audio('/sounds/notification.mp3')
+      const audio = new window.Audio('/sounds/notification.mp3')
       audio.volume = 0.5
       audio.play().catch(error => {
         console.warn('播放音效失败:', error)
@@ -222,8 +212,9 @@ export const useNotificationStore = defineStore('notification', () => {
    * 请求桌面通知权限
    */
   const requestNotificationPermission = async () => {
-    if ('Notification' in window) {
-      const permission = await Notification.requestPermission()
+    const NotificationApi = window.Notification
+    if (NotificationApi?.requestPermission) {
+      const permission = await NotificationApi.requestPermission()
       desktopNotificationEnabled.value = permission === 'granted'
       return permission === 'granted'
     }
@@ -239,7 +230,7 @@ export const useNotificationStore = defineStore('notification', () => {
         page: 1,
         pageSize: 20
       })
-      notifications.value = res.data.list
+      notifications.value = res.list
     } catch (error) {
       console.error('获取通知列表失败:', error)
     }
@@ -251,7 +242,7 @@ export const useNotificationStore = defineStore('notification', () => {
   const fetchUnreadCount = async () => {
     try {
       const res = await notificationApi.getUnreadCount()
-      unreadCount.value = res.data.total
+      unreadCount.value = res.total
     } catch (error) {
       console.error('获取未读数量失败:', error)
     }
@@ -264,7 +255,8 @@ export const useNotificationStore = defineStore('notification', () => {
     try {
       await notificationApi.markAsRead(id)
       const index = notifications.value.findIndex(n => n.id === id)
-      if (index !== -1 && !notifications.value[index].isRead) {
+      const notification = notifications.value[index]
+      if (index !== -1 && notification && !notification.isRead) {
         notifications.value = notifications.value.map((n, i) =>
           i === index ? { ...n, isRead: true } : n
         )
@@ -297,7 +289,7 @@ export const useNotificationStore = defineStore('notification', () => {
       const index = notifications.value.findIndex(n => n.id === id)
       if (index > -1) {
         const notification = notifications.value[index]
-        if (!notification.isRead) {
+        if (notification && !notification.isRead) {
           unreadCount.value = Math.max(0, unreadCount.value - 1)
         }
         notifications.value.splice(index, 1)
@@ -340,8 +332,8 @@ export const useNotificationStore = defineStore('notification', () => {
     }
 
     // 检查桌面通知权限
-    if ('Notification' in window) {
-      desktopNotificationEnabled.value = Notification.permission === 'granted'
+    if ('Notification' in window && window.Notification) {
+      desktopNotificationEnabled.value = window.Notification.permission === 'granted'
     }
   }
 
@@ -362,6 +354,8 @@ export const useNotificationStore = defineStore('notification', () => {
     connectWebSocket,
     disconnectWebSocket,
     addNotification,
+    showDesktopNotification,
+    playNotificationSound,
     fetchNotifications,
     fetchUnreadCount,
     markAsRead,
@@ -372,4 +366,3 @@ export const useNotificationStore = defineStore('notification', () => {
     requestNotificationPermission
   }
 })
-

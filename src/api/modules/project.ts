@@ -110,3 +110,20 @@ export function checkProjectCode(code: string) {
   return get<boolean>('/api/v1/projects/check-code', { params: { code } })
 }
 
+export const projectApi = {
+  getProjectList,
+  getProjectDetail,
+  createProject,
+  updateProject,
+  deleteProject,
+  archiveProject,
+  restoreProject,
+  getProjectMembers,
+  addProjectMember,
+  updateProjectMemberRole,
+  removeProjectMember,
+  getProjectStatistics,
+  checkProjectCode
+}
+
+export default projectApi

@@ -38,6 +38,11 @@ Object.defineProperty(window, 'localStorage', {
   value: localStorageMock,
 });
 
+const createMockToken = (payload: Record<string, unknown>) => {
+  const encodedPayload = btoa(JSON.stringify(payload)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `header.${encodedPayload}.signature`;
+};
+
 describe('Auth Utils', () => {
   beforeEach(() => {
     localStorage.clear();

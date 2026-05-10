@@ -35,6 +35,7 @@ export interface RoleInfo {
 export interface UserInfo {
   id: number
   username: string
+  name?: string
   email: string
   phone?: string
   realName?: string
@@ -137,3 +138,11 @@ export interface MenuItem {
   badge?: number
   permissions?: string[]
 }
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void
+  }
+}
+
+export {}

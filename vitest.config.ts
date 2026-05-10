@@ -8,6 +8,10 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/tests/setup.ts'],
+    exclude: ['node_modules/**', 'dist/**', 'e2e/**'],
+    env: {
+      VITE_STORAGE_SECRET: 'test-storage-secret-key-32-chars-long'
+    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

@@ -215,7 +215,7 @@
 import { ref, computed, watch } from 'vue'
 import { useTestStore } from '@/stores/modules/test'
 import { storeToRefs } from 'pinia'
-import type { Bug, BugFormData } from '@/types/test'
+import type { Bug, BugFormData, BugSeverity, TestCasePriority } from '@/types/test'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { UploadProps } from 'ant-design-vue'
 import {
@@ -225,7 +225,14 @@ import {
 } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import * as testApi from '@/api/modules/test'
-import { BugSeverity, TestCasePriority } from '@/types/test'
+
+const BugSeverityValue = {
+  MAJOR: 'MAJOR' as BugSeverity
+}
+
+const TestCasePriorityValue = {
+  MEDIUM: 'MEDIUM' as TestCasePriority
+}
 
 interface Props {
   visible: boolean
@@ -250,8 +257,8 @@ const isEdit = computed(() => !!props.bug)
 const formData = ref<BugFormData>({
   title: '',
   description: '',
-  severity: BugSeverity.MAJOR,
-  priority: TestCasePriority.MEDIUM,
+  severity: BugSeverityValue.MAJOR,
+  priority: TestCasePriorityValue.MEDIUM,
   projectId: 1,
   moduleId: undefined,
   environment: '',
@@ -319,7 +326,7 @@ const beforeUpload: UploadProps['beforeUpload'] = (file) => {
 
 const handleUpload = async (options: any) => {
   try {
-    const { file, onSuccess, onError } = options
+    const { file, onSuccess, onError: _onError } = options
     const result = await testApi.uploadTestAttachment(file, 'bug')
     onSuccess(result, file)
     message.success('上传成功')
@@ -362,8 +369,8 @@ const resetForm = () => {
   formData.value = {
     title: '',
     description: '',
-    severity: BugSeverity.MAJOR,
-    priority: TestCasePriority.MEDIUM,
+    severity: BugSeverityValue.MAJOR,
+    priority: TestCasePriorityValue.MEDIUM,
     projectId: 1,
     moduleId: undefined,
     environment: '',

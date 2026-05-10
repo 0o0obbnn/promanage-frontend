@@ -167,13 +167,12 @@ export const useDocumentStore = defineStore('document', () => {
       const formData = new FormData()
       formData.append('file', file)
 
-      Object.keys(params).forEach(key => {
-        const value = params[key]
+      Object.entries(params).forEach(([key, value]) => {
         if (value !== undefined && value !== null) {
           if (Array.isArray(value)) {
             formData.append(key, JSON.stringify(value))
           } else {
-            formData.append(key, value)
+            formData.append(key, String(value))
           }
         }
       })

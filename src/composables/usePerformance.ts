@@ -124,8 +124,8 @@ export function useLazyComponent<T extends () => Promise<Component>>(
   const delay = options.delay || 200
   const timeout = options.timeout || 5000
   
-  let loadTimer: NodeJS.Timeout | null = null
-  let timeoutTimer: NodeJS.Timeout | null = null
+  let loadTimer: ReturnType<typeof setTimeout> | null = null
+  let timeoutTimer: ReturnType<typeof setTimeout> | null = null
   
   const load = async () => {
     if (loading.value) return
@@ -149,7 +149,7 @@ export function useLazyComponent<T extends () => Promise<Component>>(
       }
       
       const module = await loader()
-      component.value = module.default || module
+      component.value = module
       
     } catch (e) {
       error.value = e as Error

@@ -220,7 +220,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useTestStore } from '@/stores/modules/test'
 import type { TestCase, TestExecution, TestCaseStatus, TestCasePriority, TestCaseType } from '@/types/test'
 import {
@@ -251,6 +251,10 @@ const testStore = useTestStore()
 const loading = ref(false)
 const testCase = ref<TestCase | null>(null)
 const executions = ref<TestExecution[]>([])
+const visible = computed({
+  get: () => props.visible,
+  set: (value: boolean) => emit('update:visible', value)
+})
 
 const getStatusColor = (status: TestCaseStatus) => {
   const colors = {
@@ -326,7 +330,7 @@ const getExecutionColor = (status: string) => {
     blocked: 'orange',
     skipped: 'default'
   }
-  return colors[status] || 'default'
+  return colors[status as keyof typeof colors] || 'default'
 }
 
 const getExecutionStatusText = (status: string) => {
@@ -336,7 +340,7 @@ const getExecutionStatusText = (status: string) => {
     blocked: '阻塞',
     skipped: '跳过'
   }
-  return texts[status] || status
+  return texts[status as keyof typeof texts] || status
 }
 
 const formatFileSize = (bytes: number) => {

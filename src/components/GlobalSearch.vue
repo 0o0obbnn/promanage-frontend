@@ -416,7 +416,9 @@ const handleKeydown = (e: KeyboardEvent) => {
     e.preventDefault()
     showModal.value = true
     nextTick(() => {
-      searchInputRef.value?.focus()
+      if (typeof searchInputRef.value?.focus === 'function') {
+        searchInputRef.value.focus()
+      }
     })
   }
 }
@@ -427,7 +429,9 @@ const handleKeydown = (e: KeyboardEvent) => {
 watch(showModal, (visible) => {
   if (visible) {
     nextTick(() => {
-      searchInputRef.value?.focus()
+      if (typeof searchInputRef.value?.focus === 'function') {
+        searchInputRef.value.focus()
+      }
     })
     showHistory.value = true
     showResults.value = false
@@ -551,4 +555,3 @@ onUnmounted(() => {
   margin-top: 16px;
 }
 </style>
-

@@ -113,6 +113,7 @@ import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import { taskApi } from '@/api/modules/task'; // 假设API已创建
 import { useUserStore } from '@/stores/modules/user';
+import type { TaskFormData } from '@/types/task'
 
 // --- 类型定义 ---
 interface User {
@@ -236,10 +237,16 @@ const handleSubmit = async () => {
     await formRef.value?.validate();
     loading.value = true;
 
-    const submissionData = {
-      ...formState.value,
+    const submissionData: TaskFormData = {
+      title: formState.value.title,
+      description: formState.value.description,
+      assigneeId: formState.value.assigneeId ?? undefined,
       projectId: props.projectId,
+      status: formState.value.status as TaskFormData['status'],
+      priority: formState.value.priority as TaskFormData['priority'],
       dueDate: formState.value.dueDate?.format('YYYY-MM-DD'),
+      estimatedHours: formState.value.estimatedHours ?? undefined,
+      tags: formState.value.labels
     };
 
     if (isEditMode.value && props.task?.id) {

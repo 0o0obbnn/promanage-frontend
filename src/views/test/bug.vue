@@ -208,7 +208,7 @@
                 </a-button>
                 <a-dropdown>
                   <template #overlay>
-                    <a-menu @click="({ key }) => handleStatusChange(record, key)">
+                    <a-menu @click="({ key }: any) => handleStatusChange(record, key)">
                       <a-menu-item key="IN_PROGRESS">开始处理</a-menu-item>
                       <a-menu-item key="RESOLVED">标记为已解决</a-menu-item>
                       <a-menu-item key="CLOSED">关闭</a-menu-item>
@@ -481,7 +481,7 @@ const handleReset = () => {
   loadData()
 }
 
-const handleTableChange: TableProps['onChange'] = (pag, filters, sorter: any) => {
+const handleTableChange: TableProps['onChange'] = (pag, _filters, sorter: any) => {
   testStore.setBugPagination(pag.current || 1, pag.pageSize)
   if (sorter.field) {
     testStore.setBugQueryParams({

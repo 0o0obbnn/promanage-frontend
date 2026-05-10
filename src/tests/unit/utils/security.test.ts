@@ -73,7 +73,7 @@ describe('security utils', () => {
 
   describe('escapeHtml', () => {
     it('应该转义HTML特殊字符', () => {
-      expect(escapeHtml('<div>test</div>')).toBe('&lt;div&gt;test&lt;/div&gt;')
+      expect(escapeHtml('<div>test</div>')).toBe('&lt;div&gt;test&lt;&#x2F;div&gt;')
       expect(escapeHtml('"quoted"')).toBe('&quot;quoted&quot;')
       expect(escapeHtml("'single'")).toBe('&#x27;single&#x27;')
       expect(escapeHtml('&amp;')).toBe('&amp;amp;')
@@ -185,7 +185,7 @@ describe('security utils', () => {
       it('应该验证有效的nonce', () => {
         expect(CSP.validateNonce('ABCDEFGHIJKLMNOP')).toBe(true)
         expect(CSP.validateNonce('abcdefghijklmnop')).toBe(true)
-        expect(CSP.validateNonce('1234567890+/===')).toBe(true)
+        expect(CSP.validateNonce('1234567890+/===A')).toBe(true)
       })
 
       it('应该拒绝无效的nonce', () => {

@@ -77,7 +77,7 @@
                 </div>
                 <div v-else class="rich-content">
                   <!-- 这里应该使用富文本渲染器 -->
-                  <div v-html="sanitizeHtml(document.description)"></div>
+                  <div v-html="sanitizeHtml(document.description || '')"></div>
                 </div>
               </div>
             </a-card>
@@ -342,6 +342,7 @@ const getPreviewHint = (fileType: FileType): string => {
 const getStatusColor = (status: DocumentStatus): string => {
   const colorMap: Record<DocumentStatus, string> = {
     DRAFT: 'orange',
+    PUBLISHED: 'green',
     UNDER_REVIEW: 'blue',
     APPROVED: 'green',
     ARCHIVED: 'gray',
@@ -354,6 +355,7 @@ const getStatusColor = (status: DocumentStatus): string => {
 const getStatusText = (status: DocumentStatus): string => {
   const textMap: Record<DocumentStatus, string> = {
     DRAFT: '草稿',
+    PUBLISHED: '已发布',
     UNDER_REVIEW: '审核中',
     APPROVED: '已批准',
     ARCHIVED: '已归档',
@@ -694,11 +696,6 @@ onMounted(async () => {
             }
           }
         }
-      }
-    }
-  }
-}
-</style>    }
       }
     }
   }

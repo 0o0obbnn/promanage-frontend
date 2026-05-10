@@ -2,6 +2,10 @@
 
 基于 Vue 3 + TypeScript + Vite + Ant Design Vue 的现代化项目管理系统前端。
 
+![Tests](https://img.shields.io/badge/tests-445%20passed-brightgreen)
+![TypeCheck](https://img.shields.io/badge/type--check-passing-brightgreen)
+![Build](https://img.shields.io/badge/build-passing-brightgreen)
+
 ## 📋 目录
 
 - [技术栈](#技术栈)
@@ -162,7 +166,7 @@ cp .env.example .env.development
 - ✅ 请求去重
 - ✅ WebSocket自动重连
 
-详见 [SECURITY_FIX_REPORT.md](./SECURITY_FIX_REPORT.md)
+详见 [SECURITY_FIX_REPORT.md](./docs/reports/SECURITY_FIX_REPORT.md)
 
 ## 📦 构建部署
 
@@ -256,11 +260,13 @@ lsof -i :3000                 # Linux/Mac
 
 ## 📚 相关文档
 
-- [前端开发计划](./FRONTEND_DEVELOPMENT_PLAN.md)
-- [前端审查报告](./FRONTEND_AUDIT_REPORT.md)
-- [安全修复报告](./SECURITY_FIX_REPORT.md)
-- [性能优化报告](./PERFORMANCE_FIX_REPORT.md)
-- [最终修复总结](./FINAL_FIX_SUMMARY.md)
+- [拆分说明](./docs/guides/README_SPLIT.md)
+- [快速开始指南](./docs/guides/QUICK_START_GUIDE.md)
+- [部署检查清单](./docs/guides/DEPLOYMENT_CHECKLIST.md)
+- [前端审查报告](./docs/reports/FRONTEND_AUDIT_REPORT.md)
+- [安全修复报告](./docs/reports/SECURITY_FIX_REPORT.md)
+- [性能优化报告](./docs/reports/PERFORMANCE_FIX_REPORT.md)
+- [最终修复总结](./docs/reports/FINAL_FIX_SUMMARY.md)
 
 ## 📝 更新日志
 
@@ -282,7 +288,7 @@ lsof -i :3000                 # Linux/Mac
 - 优化代码分割
 - 添加虚拟列表
 
-详见 [FINAL_FIX_SUMMARY.md](./FINAL_FIX_SUMMARY.md)
+详见 [FINAL_FIX_SUMMARY.md](./docs/reports/FINAL_FIX_SUMMARY.md)
 
 ## 📞 技术支持
 

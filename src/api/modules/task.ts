@@ -11,7 +11,8 @@ import type {
   SubTask,
   TaskStats,
   TaskActivity,
-  TaskAttachment
+  TaskAttachment,
+  TaskStatus
 } from '@/types/task'
 import type { PageResult } from '@/types/global'
 
@@ -20,6 +21,10 @@ import type { PageResult } from '@/types/global'
  */
 export function getProjectTasks(projectId: number, params?: TaskQueryParams) {
   return get<PageResult<Task>>(`/api/v1/projects/${projectId}/tasks`, { params })
+}
+
+export function getTaskList(params?: TaskQueryParams) {
+  return get<PageResult<Task>>('/api/v1/tasks', { params })
 }
 
 /**
@@ -32,8 +37,12 @@ export function getTaskDetail(id: number) {
 /**
  * 创建任务
  */
-export function createTask(projectId: number, data: TaskFormData) {
-  return post<Task>(`/api/v1/projects/${projectId}/tasks`, data)
+export function createTask(projectId: number, data: TaskFormData): Promise<Task>
+export function createTask(data: TaskFormData): Promise<Task>
+export function createTask(projectIdOrData: number | TaskFormData, data?: TaskFormData) {
+  const projectId = typeof projectIdOrData === 'number' ? projectIdOrData : projectIdOrData.projectId
+  const payload = typeof projectIdOrData === 'number' ? data : projectIdOrData
+  return post<Task>(`/api/v1/projects/${projectId}/tasks`, payload)
 }
 
 /**
@@ -53,8 +62,12 @@ export function deleteTask(id: number) {
 /**
  * 更新任务状态
  */
-export function updateTaskStatus(id: number, status: number) {
+export function updateTaskStatus(id: number, status: TaskStatus) {
   return put(`/api/v1/tasks/${id}/status`, null, { params: { status } })
+}
+
+export function batchDeleteTasks(ids: number[]) {
+  return post('/api/v1/tasks/batch-delete', { ids })
 }
 
 /**
@@ -220,3 +233,38 @@ export function moveTaskToSprint(id: number, sprintId?: number) {
 export function getTaskTags(projectId?: number) {
   return get<string[]>('/tasks/tags', { params: { projectId } })
 }
+
+export const taskApi = {
+  getTaskList,
+  getProjectTasks,
+  getTaskDetail,
+  createTask,
+  updateTask,
+  deleteTask,
+  updateTaskStatus,
+  batchDeleteTasks,
+  assignTask,
+  updateTaskProgress,
+  getSprintList,
+  createSprint,
+  updateSprint,
+  deleteSprint,
+  getTaskComments,
+  addTaskComment,
+  deleteTaskComment,
+  getSubTasks,
+  createSubTask,
+  updateSubTask,
+  deleteSubTask,
+  toggleSubTaskComplete,
+  getTaskAttachments,
+  uploadTaskAttachment,
+  deleteTaskAttachment,
+  getTaskActivities,
+  getTaskStats,
+  copyTask,
+  moveTaskToSprint,
+  getTaskTags
+}
+
+export default taskApi

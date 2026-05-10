@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useNotificationStore } from './notification'
 import { notificationApi } from '@/api/modules/notification'
-import { createWebSocketClient, WebSocketMessageType } from '@/utils/websocket'
-import { message } from 'ant-design-vue'
+import { createWebSocketClient, WebSocketMessageType } from '@/utils/websocket-client'
+import { notification as notificationMsg } from '@/services/notificationService'
 
 // Mock notification API
 vi.mock('@/api/modules/notification', () => ({
@@ -17,7 +17,7 @@ vi.mock('@/api/modules/notification', () => ({
 }))
 
 // Mock WebSocket utilities
-vi.mock('@/utils/websocket', () => ({
+vi.mock('@/utils/websocket-client', () => ({
   WebSocketMessageType: {
     NOTIFICATION: 'notification',
     TASK_UPDATE: 'task_update',
@@ -32,6 +32,15 @@ vi.mock('@/utils/websocket', () => ({
     disconnect: vi.fn(),
     on: vi.fn()
   }))
+}))
+
+vi.mock('@/services/notificationService', () => ({
+  notification: {
+    info: vi.fn(),
+    warning: vi.fn(),
+    success: vi.fn(),
+    error: vi.fn()
+  }
 }))
 
 // Mock Ant Design Vue
@@ -69,12 +78,21 @@ const mockAudio = {
   volume: 1
 }
 global.Audio = vi.fn(() => mockAudio) as any
+window.Audio = global.Audio as any
 
 describe('NotificationStore', () => {
   let notificationStore: any
   let mockWsClient: any
 
   beforeEach(() => {
+    vi.clearAllMocks()
+    localStorageMock.getItem.mockReturnValue(null)
+    mockNotification.permission = 'default'
+    mockNotification.requestPermission.mockReset()
+    mockAudio.play.mockResolvedValue(undefined)
+    global.Audio = vi.fn(() => mockAudio) as any
+    window.Audio = global.Audio as any
+
     // Create a fresh pinia instance
     setActivePinia(createPinia())
     notificationStore = useNotificationStore()
@@ -87,8 +105,6 @@ describe('NotificationStore', () => {
       on: vi.fn()
     }
     vi.mocked(createWebSocketClient).mockReturnValue(mockWsClient)
-    
-    vi.clearAllMocks()
   })
 
   afterEach(() => {
@@ -166,12 +182,13 @@ describe('NotificationStore', () => {
     })
 
     it('does not connect if already connected', () => {
-      mockWsClient.isConnected.mockReturnValue(true)
-      
       const token = 'test-token'
       notificationStore.connectWebSocket(token)
-      
-      expect(createWebSocketClient).not.toHaveBeenCalled()
+      mockWsClient.isConnected.mockReturnValue(true)
+
+      notificationStore.connectWebSocket(token)
+
+      expect(createWebSocketClient).toHaveBeenCalledTimes(1)
     })
 
     it('disconnects WebSocket', () => {
@@ -271,7 +288,13 @@ describe('NotificationStore', () => {
       messageHandler({ data: mockNotification })
       
       expect(notificationStore.notifications).toHaveLength(1)
-      expect(notificationStore.notifications[0]).toEqual(mockNotification)
+      expect(notificationStore.notifications[0]).toEqual(expect.objectContaining({
+        title: '新评论',
+        content: 'Comment content',
+        type: 'COMMENT',
+        priority: 'NORMAL',
+        isRead: false
+      }))
       expect(notificationStore.unreadCount).toBe(1)
     })
 
@@ -293,7 +316,12 @@ describe('NotificationStore', () => {
       messageHandler({ data: mockNotification })
       
       expect(notificationStore.notifications).toHaveLength(1)
-      expect(notificationStore.notifications[0]).toEqual(mockNotification)
+      expect(notificationStore.notifications[0]).toEqual(expect.objectContaining({
+        title: '有人@了你',
+        type: 'MENTION',
+        priority: 'HIGH',
+        isRead: false
+      }))
       expect(notificationStore.unreadCount).toBe(1)
     })
   })
@@ -348,10 +376,7 @@ describe('NotificationStore', () => {
       
       notificationStore.addNotification(mockNotification)
       
-      expect(message.info).toHaveBeenCalledWith({
-        content: 'Test Notification',
-        duration: 3
-      })
+      expect(notificationMsg.info).toHaveBeenCalledWith('Test Notification', 3)
     })
 
     it('fetches notifications successfully', async () => {
@@ -361,8 +386,12 @@ describe('NotificationStore', () => {
       ]
       
       vi.mocked(notificationApi.getNotifications).mockResolvedValue({
-        data: { list: mockNotifications }
-      })
+        list: mockNotifications,
+        total: mockNotifications.length,
+        page: 1,
+        pageSize: 20,
+        totalPages: 1
+      } as any)
       
       await notificationStore.fetchNotifications()
       
@@ -386,8 +415,8 @@ describe('NotificationStore', () => {
 
     it('fetches unread count successfully', async () => {
       vi.mocked(notificationApi.getUnreadCount).mockResolvedValue({
-        data: { total: 5 }
-      })
+        total: 5
+      } as any)
       
       await notificationStore.fetchUnreadCount()
       
@@ -421,7 +450,7 @@ describe('NotificationStore', () => {
       await notificationStore.markAsRead(1)
       
       expect(notificationApi.markAsRead).toHaveBeenCalledWith(1)
-      expect(mockNotification.isRead).toBe(true)
+      expect(notificationStore.notifications[0].isRead).toBe(true)
       expect(notificationStore.unreadCount).toBe(0)
     })
 
@@ -439,8 +468,8 @@ describe('NotificationStore', () => {
       await notificationStore.markAllAsRead()
       
       expect(notificationApi.markAllAsRead).toHaveBeenCalled()
-      expect(mockNotifications[0].isRead).toBe(true)
-      expect(mockNotifications[1].isRead).toBe(true)
+      expect(notificationStore.notifications[0].isRead).toBe(true)
+      expect(notificationStore.notifications[1].isRead).toBe(true)
       expect(notificationStore.unreadCount).toBe(0)
     })
 
@@ -527,7 +556,7 @@ describe('NotificationStore', () => {
       
       expect(mockNotification.requestPermission).toHaveBeenCalled()
       expect(notificationStore.desktopNotificationEnabled).toBe(false)
-      expect(message.warning).toHaveBeenCalledWith('桌面通知权限被拒绝')
+      expect(notificationMsg.warning).toHaveBeenCalledWith('桌面通知权限被拒绝')
     })
 
     it('toggles desktop notification when disabling', async () => {
@@ -571,8 +600,9 @@ describe('NotificationStore', () => {
         close: vi.fn()
       }
       
-      const OriginalNotification = global.Notification
-      global.Notification = vi.fn(() => mockNotificationObj) as any
+      const OriginalNotification = window.Notification
+      window.Notification = vi.fn(() => mockNotificationObj) as any
+      window.Notification.permission = 'granted'
       
       const mockNotification = {
         id: 1,
@@ -583,22 +613,23 @@ describe('NotificationStore', () => {
       
       notificationStore.showDesktopNotification(mockNotification)
       
-      expect(global.Notification).toHaveBeenCalledWith('Test Notification', {
+      expect(window.Notification).toHaveBeenCalledWith('Test Notification', {
         body: 'Test content',
         icon: '/logo.svg',
         tag: 'notification-1',
-        requireInteraction: true
+        requireInteraction: false
       })
       
       // Restore original Notification
-      global.Notification = OriginalNotification
+      window.Notification = OriginalNotification
     })
 
     it('does not show desktop notification when disabled', () => {
       notificationStore.desktopNotificationEnabled = false
       
-      const OriginalNotification = global.Notification
-      global.Notification = vi.fn() as any
+      const OriginalNotification = window.Notification
+      window.Notification = vi.fn() as any
+      window.Notification.permission = 'granted'
       
       const mockNotification = {
         id: 1,
@@ -606,12 +637,12 @@ describe('NotificationStore', () => {
         content: 'Test content'
       }
       
-      notificationStore.showDesktopNotification(mockNotification)
+      notificationStore.addNotification(mockNotification)
       
-      expect(global.Notification).not.toHaveBeenCalled()
+      expect(window.Notification).not.toHaveBeenCalled()
       
       // Restore original Notification
-      global.Notification = OriginalNotification
+      window.Notification = OriginalNotification
     })
   })
 
@@ -619,7 +650,12 @@ describe('NotificationStore', () => {
     it('plays notification sound when enabled', () => {
       notificationStore.audioEnabled = true
       
-      notificationStore.playNotificationSound()
+      notificationStore.addNotification({
+        id: 1,
+        title: 'Test Notification',
+        content: 'Test content',
+        isRead: false
+      })
       
       expect(global.Audio).toHaveBeenCalledWith('/sounds/notification.mp3')
       expect(mockAudio.play).toHaveBeenCalled()
@@ -629,17 +665,23 @@ describe('NotificationStore', () => {
     it('does not play sound when disabled', () => {
       notificationStore.audioEnabled = false
       
-      notificationStore.playNotificationSound()
+      notificationStore.addNotification({
+        id: 1,
+        title: 'Test Notification',
+        content: 'Test content',
+        isRead: false
+      })
       
       expect(global.Audio).not.toHaveBeenCalled()
     })
 
-    it('handles audio play error', () => {
+    it('handles audio play error', async () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       mockAudio.play.mockRejectedValue(new Error('Audio play failed'))
       
       notificationStore.audioEnabled = true
       notificationStore.playNotificationSound()
+      await Promise.resolve()
       
       expect(consoleSpy).toHaveBeenCalledWith('播放音效失败:', expect.any(Error))
       

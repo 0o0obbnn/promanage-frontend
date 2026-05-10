@@ -22,6 +22,7 @@ export enum FileType {
  */
 export enum DocumentStatus {
   DRAFT = 'DRAFT',
+  PUBLISHED = 'PUBLISHED',
   UNDER_REVIEW = 'UNDER_REVIEW',
   APPROVED = 'APPROVED',
   ARCHIVED = 'ARCHIVED',

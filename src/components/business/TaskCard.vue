@@ -51,12 +51,12 @@
       </div>
 
       <!-- 进度 -->
-      <div v-if="task.progressPercentage > 0" class="task-card__progress">
+      <div v-if="(task.progressPercentage ?? task.progress) > 0" class="task-card__progress">
         <a-progress
-          :percent="task.progressPercentage"
+          :percent="task.progressPercentage ?? task.progress"
           :show-info="false"
           :stroke-width="4"
-          :stroke-color="getProgressColor(task.progressPercentage)"
+          :stroke-color="getProgressColor(task.progressPercentage ?? task.progress)"
         />
       </div>
     </div>
@@ -95,11 +95,15 @@ const emit = defineEmits<Emits>()
  * 获取优先级颜色
  */
 const getPriorityColor = (priority: TaskPriority): string => {
-  const colorMap: Record<TaskPriority, string> = {
+  const colorMap: Record<string | number, string> = {
     0: 'default', // 低
     1: 'blue', // 中
     2: 'orange', // 高
-    3: 'red' // 紧急
+    3: 'red', // 紧急
+    low: 'default',
+    medium: 'blue',
+    high: 'orange',
+    urgent: 'red'
   }
   return colorMap[priority] || 'default'
 }
@@ -108,11 +112,15 @@ const getPriorityColor = (priority: TaskPriority): string => {
  * 获取优先级文本
  */
 const getPriorityText = (priority: TaskPriority): string => {
-  const textMap: Record<TaskPriority, string> = {
+  const textMap: Record<string | number, string> = {
     0: '低',
     1: '中',
     2: '高',
-    3: '紧急'
+    3: '紧急',
+    low: '低',
+    medium: '中',
+    high: '高',
+    urgent: '紧急'
   }
   return textMap[priority] || '未知'
 }
@@ -258,4 +266,3 @@ const getProgressColor = (progress: number): string => {
   }
 }
 </style>
-

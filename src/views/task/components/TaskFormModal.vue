@@ -226,8 +226,8 @@ const isEdit = computed(() => !!props.task)
 const formData = reactive<TaskFormData>({
   title: '',
   description: '',
-  status: props.defaultStatus || 'todo',
-  priority: 'medium',
+  status: props.defaultStatus || ('todo' as any),
+  priority: 'medium' as any,
   assigneeId: undefined,
   projectId: 0,
   sprintId: undefined,

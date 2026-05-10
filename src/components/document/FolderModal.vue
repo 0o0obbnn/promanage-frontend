@@ -176,7 +176,9 @@ const resetForm = () => {
   formData.name = ''
   formData.parentId = undefined
   formData.projectId = undefined
-  formRef.value?.resetFields()
+  if (typeof formRef.value?.resetFields === 'function') {
+    formRef.value.resetFields()
+  }
 }
 
 /**
@@ -266,4 +268,3 @@ const handleCancel = () => {
 <style scoped lang="scss">
 // 样式可以根据需要添加
 </style>
-

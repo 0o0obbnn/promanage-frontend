@@ -64,17 +64,31 @@ export function clearAuth(): void {
 /**
  * 解析JWT Token
  */
-export function parseJWT(token: string): Record<string, unknown> {
+interface JwtPayload extends Record<string, unknown> {
+  exp?: number
+}
+
+export function parseJWT(token: string): JwtPayload | null {
   try {
+    if (!token || typeof token !== 'string') return null
     const base64Url = token.split('.')[1]
+    if (!base64Url) return null
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
+    const paddedBase64 = base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=')
+    const nodeBuffer = (globalThis as { Buffer?: { from: (input: string, encoding: string) => { toString: (encoding: string) => string } } }).Buffer
+    let decodedPayload = typeof atob === 'function'
+      ? atob(paddedBase64)
+      : nodeBuffer!.from(paddedBase64, 'base64').toString('binary')
+    if (!decodedPayload && nodeBuffer) {
+      decodedPayload = nodeBuffer.from(paddedBase64, 'base64').toString('binary')
+    }
     const jsonPayload = decodeURIComponent(
-      atob(base64)
+      decodedPayload
         .split('')
         .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
         .join('')
     )
-    return JSON.parse(jsonPayload)
+    return JSON.parse(jsonPayload) as JwtPayload
   } catch (error) {
     console.error('Failed to parse JWT:', error)
     return null
@@ -94,7 +108,7 @@ export function isTokenExpired(token: string, bufferTime: number = 300): boolean
 
   const currentTime = Math.floor(Date.now() / 1000)
   // 如果距离过期时间小于bufferTime秒，认为token即将过期
-  return payload.exp - currentTime < bufferTime
+  return payload.exp - currentTime <= bufferTime
 }
 
 /**

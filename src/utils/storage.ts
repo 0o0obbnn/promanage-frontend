@@ -110,9 +110,9 @@ export class SecureStorage {
  * SessionStorage 安全存储
  */
 export class SecureSessionStorage {
-  static setItem(key: string, value: string, encrypt: boolean = true): void {
+  static setItem(key: string, value: string, shouldEncrypt: boolean = true): void {
     try {
-      const dataToStore = encrypt ? encrypt(value) : value
+      const dataToStore = shouldEncrypt ? encrypt(value) : value
       sessionStorage.setItem(key, dataToStore)
     } catch (error) {
       console.error('SecureSessionStorage setItem failed:', error)

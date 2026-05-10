@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import type { Component } from 'vue'
 import {
   ProjectOutlined,
   FileTextOutlined,
@@ -89,7 +89,7 @@ const emit = defineEmits<{
  * 获取类型图标
  */
 const getTypeIcon = (type: SearchType) => {
-  const iconMap = {
+  const iconMap: Partial<Record<SearchType, Component>> = {
     [SearchType.PROJECT]: ProjectOutlined,
     [SearchType.DOCUMENT]: FileTextOutlined,
     [SearchType.TASK]: CheckCircleOutlined,
@@ -102,7 +102,7 @@ const getTypeIcon = (type: SearchType) => {
  * 获取类型颜色
  */
 const getTypeColor = (type: SearchType) => {
-  const colorMap = {
+  const colorMap: Partial<Record<SearchType, string>> = {
     [SearchType.PROJECT]: '#1890ff',
     [SearchType.DOCUMENT]: '#722ed1',
     [SearchType.TASK]: '#52c41a',
@@ -115,7 +115,7 @@ const getTypeColor = (type: SearchType) => {
  * 获取类型标签
  */
 const getTypeLabel = (type: SearchType) => {
-  const labelMap = {
+  const labelMap: Partial<Record<SearchType, string>> = {
     [SearchType.PROJECT]: '项目',
     [SearchType.DOCUMENT]: '文档',
     [SearchType.TASK]: '任务',
@@ -246,4 +246,3 @@ const handleSelect = (item: SearchResultItem) => {
   }
 }
 </style>
-
