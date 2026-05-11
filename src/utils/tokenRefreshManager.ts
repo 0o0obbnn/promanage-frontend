@@ -3,6 +3,7 @@
  * 解决并发请求时的竞态条件问题
  */
 import { SecureStorage } from '@/utils/storage'
+import { TOKEN_KEY, REFRESH_TOKEN_KEY } from '@/utils/auth'
 
 interface RefreshSubscriber {
   resolve: (token: string) => void
@@ -35,9 +36,9 @@ export class TokenRefreshManager {
       .then((response) => {
         const { token, refreshToken } = response
         
-        // 更新本地存储
-        SecureStorage.setItem('token', token)
-        SecureStorage.setItem('refreshToken', refreshToken)
+        // 更新本地存储（使用常量 key，不加密，与 auth.ts 一致）
+        SecureStorage.setItem(TOKEN_KEY, token, false)
+        SecureStorage.setItem(REFRESH_TOKEN_KEY, refreshToken, false)
         
         // 通知所有等待的订阅者
         this.notifySubscribers(token)
