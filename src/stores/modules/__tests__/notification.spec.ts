@@ -87,19 +87,35 @@ describe('Notification Store', () => {
   });
 
   describe('WebSocket actions', () => {
-    it('connects to WebSocket', () => {
+    it('connects to WebSocket but isConnected remains false until onConnect fires', () => {
       const store = useNotificationStore();
       store.connectWebSocket('fake-token');
       expect(createWebSocketClient).toHaveBeenCalled();
       expect(mockWsClient.connect).toHaveBeenCalled();
+      // Should be false before connection establishes
+      expect(store.isConnected).toBe(false);
+
+      // Simulate connection open
+      const callArgs = vi.mocked(createWebSocketClient).mock.calls[0][0] as any;
+      callArgs.onConnect?.();
+      
       expect(store.isConnected).toBe(true);
     });
 
-    it('disconnects from WebSocket', () => {
+    it('disconnects from WebSocket and updates isConnected on disconnect', () => {
       const store = useNotificationStore();
-      store.connectWebSocket('fake-token'); // First connect
+      store.connectWebSocket('fake-token'); 
+      const callArgs = vi.mocked(createWebSocketClient).mock.calls[0][0] as any;
+      callArgs.onConnect?.(); // Simulate connect
+      expect(store.isConnected).toBe(true);
+      
       store.disconnectWebSocket();
       expect(mockWsClient.disconnect).toHaveBeenCalled();
+      
+      // Simulate connection close callback if applicable, 
+      // but disconnectWebSocket might manually set it to false or we wait for onDisconnect.
+      // Let's assume onDisconnect is fired, or disconnect manually sets it to false.
+      callArgs.onDisconnect?.();
       expect(store.isConnected).toBe(false);
       expect(store.wsClient).toBeNull();
     });

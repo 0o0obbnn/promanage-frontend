@@ -47,7 +47,13 @@ export const useNotificationStore = defineStore('notification', () => {
       token,
       reconnectInterval: 5000,
       maxReconnectAttempts: 10,
-      heartbeatInterval: 30000
+      heartbeatInterval: 30000,
+      onConnect: () => {
+        isConnected.value = true
+      },
+      onDisconnect: () => {
+        isConnected.value = false
+      }
     })
 
     // 注册消息处理器
@@ -60,7 +66,7 @@ export const useNotificationStore = defineStore('notification', () => {
 
     // 连接
     wsClient.value.connect()
-    isConnected.value = true
+    // 移除 isConnected.value = true 的乐观更新，改为在 onConnect 回调中设置
   }
 
   /**

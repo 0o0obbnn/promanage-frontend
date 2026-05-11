@@ -34,6 +34,8 @@ export interface WebSocketClientOptions {
   reconnectInterval?: number;
   maxReconnectAttempts?: number;
   heartbeatInterval?: number;
+  onConnect?: () => void;
+  onDisconnect?: () => void;
 }
 
 const SOCKET_CONNECTING = 0
@@ -76,6 +78,9 @@ export class WebSocketClient {
       console.log('WebSocket连接成功');
       this.reconnectAttempts = 0;
       this.startHeartbeat();
+      if (this.options.onConnect) {
+        this.options.onConnect();
+      }
     };
 
     this.ws.onmessage = (event) => {
@@ -90,6 +95,9 @@ export class WebSocketClient {
     this.ws.onclose = () => {
       console.log('WebSocket连接关闭');
       this.stopHeartbeat();
+      if (this.options.onDisconnect) {
+        this.options.onDisconnect();
+      }
       
       // 如果不是手动关闭，尝试重连
       if (!this.isManualClose && this.reconnectAttempts < this.options.maxReconnectAttempts) {
