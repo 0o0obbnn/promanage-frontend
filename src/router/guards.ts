@@ -119,6 +119,9 @@ export function setupRouterGuards(router: Router) {
 
   // 全局后置钩子
   router.afterEach((to, from, failure) => {
+    // 每次导航结束后（无论成功还是中间被取消），重置重试计数器，避免并发或独立导航相互污染
+    fetchUserInfoRetries = 0
+    
     // 页面访问统计（可选）
     if (!failure) {
       // console.log(`Navigated from ${from.path} to ${to.path}`)
