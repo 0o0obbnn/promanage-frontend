@@ -619,11 +619,13 @@ export const useTaskStore = defineStore('task', () => {
     const params: Partial<TaskQueryParams> = {}
 
     if (filterParams.value.assignees.length > 0) {
-      params.assigneeId = filterParams.value.assignees[0]
+      // 传递所有选中的负责人 IDs，不仅是第一个（修复 H6）
+      params.assigneeIds = [...filterParams.value.assignees]
     }
 
     if (filterParams.value.priorities.length > 0) {
-      params.priority = filterParams.value.priorities[0]
+      // 传递所有选中的优先级，不仅是第一个（修复 H6）
+      params.priorities = [...filterParams.value.priorities] as TaskQueryParams['priorities']
     }
 
     if (filterParams.value.tags.length > 0) {

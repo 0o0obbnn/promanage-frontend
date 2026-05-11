@@ -195,6 +195,10 @@ export interface TaskQueryParams {
   status?: TaskStatus
   priority?: TaskPriority
   assigneeId?: number
+  /** 多选负责人 ID，替代单一 assigneeId 用于筛选 */
+  assigneeIds?: number[]
+  /** 多选优先级，替代单一 priority 用于筛选 */
+  priorities?: TaskPriority[]
   reporterId?: number
   tags?: string[]
   dueDate?: string
