@@ -13,6 +13,9 @@ import type {
 // Re-export for backward compatibility
 export type WebSocketMessage = TypedMessage
 
+// Re-export WebSocketClient and message types from the canonical module
+export { WebSocketClient, WebSocketMessageType, type WebSocketMessageType } from './websocket-client'
+
 export interface WebSocketOptions {
   url: string;
   token: string;
@@ -27,121 +30,6 @@ export interface WebSocketOptions {
 
 const SOCKET_OPEN = 1
 const SOCKET_CLOSED = 3
-
-export const WebSocketMessageType = {
-  NOTIFICATION: 'notification',
-  HEARTBEAT: 'heartbeat',
-  SYSTEM: 'system',
-  ERROR: 'error'
-} as const
-
-export type WebSocketMessageType = typeof WebSocketMessageType[keyof typeof WebSocketMessageType]
-
-export class WebSocketClient {
-  private ws: WebSocket | null = null
-  private heartbeatTimer: ReturnType<typeof setInterval> | null = null
-  private reconnectTimer: ReturnType<typeof setTimeout> | null = null
-  private reconnectAttempts = 0
-  private manuallyClosed = false
-  private eventHandlers = new Map<string, Set<(message: WebSocketMessage) => void>>()
-  private config: Required<Pick<WebSocketOptions, 'url' | 'token' | 'heartbeatInterval' | 'reconnectInterval' | 'maxReconnectAttempts'>>
-
-  constructor(options: WebSocketOptions) {
-    this.config = {
-      url: options.url,
-      token: options.token ?? '',
-      heartbeatInterval: options.heartbeatInterval ?? 30000,
-      reconnectInterval: options.reconnectInterval ?? 5000,
-      maxReconnectAttempts: options.maxReconnectAttempts ?? 10
-    }
-  }
-
-  connect(): void {
-    if (this.ws && this.ws.readyState === SOCKET_OPEN) return
-
-    const url = this.config.token ? `${this.config.url}?token=${this.config.token}` : this.config.url
-    this.manuallyClosed = false
-    this.ws = new WebSocket(url)
-    this.ws.onopen = () => {
-      this.startHeartbeat()
-    }
-    this.ws.onmessage = (event) => {
-      try {
-        const message = JSON.parse(event.data)
-        this.eventHandlers.get(message.type)?.forEach(handler => handler(message))
-      } catch (error) {
-        console.error('解析WebSocket消息失败:', error)
-      }
-    }
-    this.ws.onclose = () => {
-      this.stopHeartbeat()
-      if (!this.manuallyClosed && this.reconnectAttempts < this.config.maxReconnectAttempts) {
-        this.scheduleReconnect()
-      }
-    }
-  }
-
-  disconnect(): void {
-    this.manuallyClosed = true
-    this.stopHeartbeat()
-    if (this.reconnectTimer) clearTimeout(this.reconnectTimer)
-    this.ws?.close()
-    this.ws = null
-  }
-
-  isConnected(): boolean {
-    return this.ws?.readyState === SOCKET_OPEN
-  }
-
-  send(message: WebSocketMessage): void {
-    if (!this.isConnected() || !this.ws) {
-      console.warn('WebSocket未连接,无法发送消息')
-      return
-    }
-    this.ws.send(JSON.stringify(message))
-  }
-
-  on(type: WebSocketMessageType, handler: (message: WebSocketMessage) => void): void {
-    if (!this.eventHandlers.has(type)) {
-      this.eventHandlers.set(type, new Set())
-    }
-    this.eventHandlers.get(type)!.add(handler)
-  }
-
-  off(type: WebSocketMessageType, handler: (message: WebSocketMessage) => void): void {
-    this.eventHandlers.get(type)?.delete(handler)
-  }
-
-  updateToken(token: string): void {
-    this.config.token = token
-    this.disconnect()
-    this.connect()
-  }
-
-  getReadyState(): number {
-    return this.ws?.readyState ?? SOCKET_CLOSED
-  }
-
-  private startHeartbeat(): void {
-    this.stopHeartbeat()
-    this.heartbeatTimer = setInterval(() => {
-      this.send({ type: WebSocketMessageType.HEARTBEAT, content: 'ping' } as WebSocketMessage)
-    }, this.config.heartbeatInterval)
-  }
-
-  private stopHeartbeat(): void {
-    if (this.heartbeatTimer) {
-      clearInterval(this.heartbeatTimer)
-      this.heartbeatTimer = null
-    }
-  }
-
-  private scheduleReconnect(): void {
-    this.reconnectAttempts++
-    const delay = this.config.reconnectInterval * Math.pow(2, this.reconnectAttempts - 1)
-    this.reconnectTimer = setTimeout(() => this.connect(), delay)
-  }
-}
 
 export class WebSocketManager {
   private ws: WebSocket | null = null;
@@ -172,12 +60,13 @@ export class WebSocketManager {
       return;
     }
 
-    const url = `${this.options.url}?token=${this.options.token}`;
-    this.ws = new WebSocket(url);
+    this.ws = new WebSocket(this.options.url);
     this.isManualClose = false;
 
     this.ws.onopen = () => {
       console.log('WebSocket连接成功');
+      // 发送认证帧（token 不通过 URL 传输，避免日志泄露）
+      this.ws!.send(JSON.stringify({ type: 'auth', token: this.options.token }));
       this.startHeartbeat();
       this.options.onConnect();
     };
