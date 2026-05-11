@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="visible"
+    :open="visible"
     title="新建文档"
     :confirm-loading="confirmLoading"
     @ok="handleOk"

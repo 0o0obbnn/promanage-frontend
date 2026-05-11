@@ -77,6 +77,7 @@ import { ref, reactive, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import type { FormInstance } from 'ant-design-vue'
 import { addProjectMember } from '@/api/modules/project'
+import { getUserList, searchUsers } from '@/api/modules/user'
 
 /**
  * 用户类型
@@ -141,15 +142,11 @@ const rules = {
 const loadAvailableUsers = async () => {
   try {
     userLoading.value = true
-    // TODO: 调用用户列表API,这里使用模拟数据
-    // const result = await getUserList()
+    const res = await getUserList({ page: 1, pageSize: 100 })
     // 过滤掉已经是项目成员的用户
-    availableUsers.value = [
-      { id: 1, username: 'user1', realName: '张三', email: 'zhangsan@example.com' },
-      { id: 2, username: 'user2', realName: '李四', email: 'lisi@example.com' },
-      { id: 3, username: 'user3', realName: '王五', email: 'wangwu@example.com' },
-      { id: 4, username: 'user4', realName: '赵六', email: 'zhaoliu@example.com' }
-    ].filter(user => !props.existingMemberIds.includes(user.id))
+    availableUsers.value = res.list.filter(
+      (user: User) => !props.existingMemberIds.includes(user.id)
+    )
   } catch (error) {
     console.error('Load users failed:', error)
     message.error('加载用户列表失败')
@@ -161,9 +158,23 @@ const loadAvailableUsers = async () => {
 /**
  * 用户搜索
  */
-const handleUserSearch = (value: string) => {
-  // TODO: 实现用户搜索
-  console.log('Search user:', value)
+const handleUserSearch = async (value: string) => {
+  if (!value.trim()) {
+    loadAvailableUsers()
+    return
+  }
+  try {
+    userLoading.value = true
+    const res = await searchUsers(value)
+    availableUsers.value = res.filter(
+      (user: User) => !props.existingMemberIds.includes(user.id)
+    )
+  } catch (error) {
+    console.error('Search users failed:', error)
+    message.error('搜索用户失败')
+  } finally {
+    userLoading.value = false
+  }
 }
 
 /**

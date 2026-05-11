@@ -137,6 +137,7 @@ const loadEditor = async (type: 'richtext' | 'markdown') => {
 }
 import { debounce } from 'lodash-es'
 import { useDocumentStore } from '@/stores/modules/document'
+import { updateDocument, getDocumentDetail, uploadDocument } from '@/api/modules/document'
 
 const router = useRouter()
 const route = useRoute()
@@ -195,12 +196,8 @@ const handleImageUpload = async (file: File): Promise<string> => {
   formData.append('file', file)
 
   try {
-    // TODO: 调用上传API
-    // const res = await uploadApi.uploadImage(formData)
-    // return res.data.url
-    
-    // 临时返回本地URL
-    return URL.createObjectURL(file)
+    const res = await uploadDocument(formData)
+    return res.url
   } catch (error) {
     message.error('图片上传失败')
     throw error
@@ -249,10 +246,9 @@ const autoSave = debounce(async () => {
 // 检查版本冲突
 const checkVersionConflict = async (): Promise<boolean> => {
   try {
-    // TODO: 调用API检查版本
-    // const res = await documentApi.getVersion(documentId.value!)
-    // return res.data.version > localVersion.value
-    return false
+    const res = await getDocumentDetail(documentId.value!)
+    const serverVer = Number(res.version)
+    return Number.isFinite(serverVer) && serverVer > localVersion.value
   } catch (error) {
     return false
   }
@@ -265,13 +261,11 @@ const saveDocument = async (showMessage = true) => {
   try {
     saving.value = true
     
-    // TODO: 调用保存API
-    // await documentApi.updateDocument(documentId.value, {
-    //   title: documentTitle.value,
-    //   content: content.value,
-    //   contentType: editorMode.value === 'markdown' ? 'markdown' : 'html',
-    //   version: localVersion.value
-    // })
+    await updateDocument(documentId.value, {
+      name: documentTitle.value,
+      content: content.value,
+      contentType: editorMode.value
+    })
 
     localVersion.value++
     
@@ -323,8 +317,8 @@ const fetchDocument = async () => {
     const document = await documentStore.fetchDocumentDetail(id)
     const editableDocument = document as any
 
-    documentTitle.value = editableDocument.title || editableDocument.name || ''
-    content.value = editableDocument.content || ''
+    documentTitle.value = editableDocument.name || editableDocument.title || ''
+    content.value = editableDocument.description || editableDocument.content || ''
     editorMode.value = editableDocument.contentType === 'markdown' ? 'markdown' : 'richtext'
 
     const numericVersion = Number(editableDocument.version)
@@ -344,11 +338,14 @@ const initAutoSave = () => {
 // 使用服务器版本
 const handleUseServerVersion = async () => {
   try {
-    // TODO: 重新加载服务器版本
-    // const res = await documentApi.getDocument(documentId.value!)
-    // content.value = res.data.content
-    // localVersion.value = res.data.version
-    
+    const res = await getDocumentDetail(documentId.value!)
+    content.value = res.description || res.content || ''
+    documentTitle.value = res.name || res.title || ''
+    const serverVer = Number(res.version)
+    if (Number.isFinite(serverVer)) {
+      localVersion.value = serverVer
+      serverVersion.value = serverVer
+    }
     conflictModalVisible.value = false
     message.success('已加载服务器版本')
   } catch (error) {

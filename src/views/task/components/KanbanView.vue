@@ -10,17 +10,18 @@
         @dragenter.prevent
       >
         <div class="column-header">
-          <a-space>
-            <a-badge :color="column.color" :text="column.title" />
-            <a-tag>{{ column.tasks.length }}</a-tag>
-          </a-space>
+          <div class="column-title">
+            <span class="column-dot" :style="{ backgroundColor: column.color }" />
+            <span class="column-name">{{ column.title }}</span>
+            <span class="column-count">{{ column.tasks.length }}</span>
+          </div>
 
           <a-dropdown>
-            <a-button type="text" size="small">
+            <button class="column-menu-btn">
               <MoreOutlined />
-            </a-button>
+            </button>
             <template #overlay>
-              <a-menu>
+              <a-menu class="dark-menu">
                 <a-menu-item @click="handleAddTask(column.status)">
                   <PlusOutlined /> 添加任务
                 </a-menu-item>
@@ -50,20 +51,18 @@
                   <span>{{ task.title }}</span>
                 </div>
 
-                <a-tag
+                <span
                   v-if="String(task.priority).toUpperCase() === 'URGENT'"
-                  color="red"
-                  size="small"
+                  class="priority-pill priority-pill--urgent"
                 >
                   紧急
-                </a-tag>
-                <a-tag
+                </span>
+                <span
                   v-else-if="String(task.priority).toUpperCase() === 'HIGH'"
-                  color="orange"
-                  size="small"
+                  class="priority-pill priority-pill--high"
                 >
                   高
-                </a-tag>
+                </span>
               </div>
 
               <div v-if="task.description" class="task-description">
@@ -71,19 +70,17 @@
               </div>
 
               <div v-if="task.tags && task.tags.length > 0" class="task-tags">
-                <a-space wrap size="small">
-                  <a-tag
-                    v-for="tag in task.tags.slice(0, 3)"
-                    :key="tag"
-                    size="small"
-                  >
-                    {{ tag }}
-                  </a-tag>
-                </a-space>
+                <span
+                  v-for="tag in task.tags.slice(0, 3)"
+                  :key="tag"
+                  class="task-tag"
+                >
+                  {{ tag }}
+                </span>
               </div>
 
               <div class="task-footer">
-                <a-space size="small">
+                <div class="task-meta-group">
                   <span v-if="task.subtaskCount > 0" class="task-meta">
                     <CheckSquareOutlined />
                     {{ task.completedSubtasks }}/{{ task.subtaskCount }}
@@ -107,28 +104,22 @@
                     <ClockCircleOutlined />
                     {{ formatDueDate(task.dueDate) }}
                   </span>
-                </a-space>
+                </div>
 
-                <a-avatar
+                <div
                   v-if="task.assignee"
-                  :src="task.assignee.avatar"
-                  :size="24"
+                  class="task-assignee"
                   :title="task.assignee.name"
                 >
                   {{ task.assignee.name.charAt(0) }}
-                </a-avatar>
+                </div>
               </div>
             </div>
           </TransitionGroup>
 
-          <a-button
-            type="dashed"
-            block
-            class="add-task-btn"
-            @click="handleAddTask(column.status)"
-          >
+          <button class="add-task-btn" @click="handleAddTask(column.status)">
             <PlusOutlined /> 添加任务
-          </a-button>
+          </button>
         </div>
       </div>
     </div>
@@ -221,8 +212,9 @@ const formatDueDate = (dueDate: string) => {
 
     .kanban-column {
       flex: 0 0 300px;
-      background: #f5f5f5;
-      border-radius: 8px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
       max-height: calc(100vh - 400px);
       display: flex;
       flex-direction: column;
@@ -232,10 +224,56 @@ const formatDueDate = (dueDate: string) => {
         justify-content: space-between;
         align-items: center;
         padding: 12px 16px;
-        border-bottom: 1px solid #e8e8e8;
-        font-weight: 600;
-        background: #ffffff;
-        border-radius: 8px 8px 0 0;
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--bg-secondary);
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      }
+
+      .column-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .column-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .column-name {
+        font-weight: var(--font-weight-semibold);
+        font-size: var(--font-size-sm);
+        color: var(--text-primary);
+      }
+
+      .column-count {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+        background: var(--bg-tertiary);
+        padding: 1px 8px;
+        border-radius: 10px;
+        font-family: var(--font-mono);
+      }
+
+      .column-menu-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        border: none;
+        color: var(--text-tertiary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: var(--bg-tertiary);
+          color: var(--text-secondary);
+        }
       }
 
       .column-content {
@@ -244,19 +282,18 @@ const formatDueDate = (dueDate: string) => {
         padding: 12px;
 
         .task-card {
-          background: #ffffff;
-          border-radius: 6px;
+          background: var(--bg-secondary);
+          border-radius: var(--radius-md);
           padding: 12px;
           margin-bottom: 8px;
           cursor: pointer;
-          transition: all 0.3s;
-          border: 1px solid #f0f0f0;
-          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          border: 1px solid var(--border-subtle);
 
           &:hover {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
             transform: translateY(-2px);
-            border-color: #1890ff;
+            border-color: var(--border-default);
           }
 
           .task-header {
@@ -270,51 +307,123 @@ const formatDueDate = (dueDate: string) => {
               align-items: flex-start;
               gap: 8px;
               flex: 1;
-              font-weight: 500;
-              font-size: 14px;
+              font-weight: var(--font-weight-medium);
+              font-size: var(--font-size-sm);
               line-height: 1.5;
-              color: #262626;
+              color: var(--text-primary);
             }
           }
 
           .task-description {
-            color: #8c8c8c;
-            font-size: 12px;
+            color: var(--text-tertiary);
+            font-size: var(--font-size-xs);
             margin-bottom: 8px;
             line-height: 1.5;
           }
 
           .task-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
             margin-bottom: 8px;
+
+            .task-tag {
+              font-size: var(--font-size-xs);
+              padding: 2px 8px;
+              border-radius: 4px;
+              background: var(--bg-tertiary);
+              color: var(--text-tertiary);
+              border: 1px solid var(--border-subtle);
+            }
           }
 
           .task-footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 12px;
-            color: #8c8c8c;
+            font-size: var(--font-size-xs);
+            color: var(--text-muted);
             margin-top: 8px;
             padding-top: 8px;
-            border-top: 1px solid #f0f0f0;
+            border-top: 1px solid var(--border-subtle);
+
+            .task-meta-group {
+              display: flex;
+              gap: 12px;
+            }
 
             .task-meta {
               display: inline-flex;
               align-items: center;
               gap: 4px;
 
-              &.overdue {
-                color: #ff4d4f;
+              :deep(.anticon) {
+                font-size: 12px;
               }
+
+              &.overdue {
+                color: var(--accent-error);
+              }
+            }
+
+            .task-assignee {
+              width: 24px;
+              height: 24px;
+              border-radius: 50%;
+              background: var(--accent-primary);
+              color: #0f0f12;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 11px;
+              font-weight: var(--font-weight-bold);
+              flex-shrink: 0;
             }
           }
         }
 
         .add-task-btn {
           margin-top: 8px;
+          width: 100%;
+          padding: 8px;
+          border-radius: var(--radius-md);
+          background: transparent;
+          border: 1px dashed var(--border-subtle);
+          color: var(--text-tertiary);
+          font-size: var(--font-size-sm);
+          cursor: pointer;
+          transition: all 0.2s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+
+          &:hover {
+            border-color: var(--border-default);
+            color: var(--text-secondary);
+            background: var(--bg-tertiary);
+          }
         }
       }
     }
+  }
+}
+
+.priority-pill {
+  font-size: var(--font-size-xs);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: var(--font-weight-medium);
+  flex-shrink: 0;
+
+  &--urgent {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+  }
+
+  &--high {
+    background: rgba(251, 191, 36, 0.12);
+    color: #fbbf24;
   }
 }
 

@@ -238,20 +238,20 @@
     </div>
 
     <TestCaseFormModal
-      v-model:visible="formModalVisible"
+      v-model:open="formModalVisible"
       :test-case="currentEditTestCase"
       @success="handleFormSuccess"
     />
 
     <TestCaseDetailDrawer
-      v-model:visible="detailDrawerVisible"
+      v-model:open="detailDrawerVisible"
       :test-case-id="currentTestCaseId"
       @edit="handleEdit"
       @execute="handleExecute"
     />
 
     <TestExecutionModal
-      v-model:visible="executionModalVisible"
+      v-model:open="executionModalVisible"
       :test-case="currentExecuteTestCase"
       @success="handleExecutionSuccess"
     />

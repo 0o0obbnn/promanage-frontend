@@ -58,6 +58,7 @@
       <!-- 列表视图 -->
       <div v-if="currentViewMode === 'list'" class="list-view">
         <a-table
+          v-if="filteredTasks.length > 0"
           :columns="columns"
           :data-source="filteredTasks"
           :loading="loading"
@@ -126,20 +127,37 @@
             </template>
           </template>
         </a-table>
+        <a-empty
+          v-else-if="!loading"
+          description="暂无任务"
+        >
+          <a-button type="primary" @click="handleCreateTask">
+            <PlusOutlined /> 创建第一个任务
+          </a-button>
+        </a-empty>
       </div>
 
       <!-- 甘特图视图 -->
       <div v-else-if="currentViewMode === 'gantt'" class="gantt-view">
         <GanttView
+          v-if="filteredTasks.length > 0"
           :tasks="filteredTasks"
           @task-click="handleTaskClick"
         />
+        <a-empty
+          v-else-if="!loading"
+          description="暂无任务"
+        >
+          <a-button type="primary" @click="handleCreateTask">
+            <PlusOutlined /> 创建第一个任务
+          </a-button>
+        </a-empty>
       </div>
     </div>
 
     <!-- 任务详情抽屉 -->
     <TaskDetailDrawer
-      v-model:visible="detailVisible"
+      v-model:open="detailVisible"
       :task-id="selectedTaskId"
       @edit="handleEditTask"
       @delete="handleDeleteTask"
@@ -148,7 +166,7 @@
 
     <!-- 任务表单弹窗 -->
     <TaskFormModal
-      v-model:visible="formVisible"
+      v-model:open="formVisible"
       :task="editingTask"
       :project-id="projectId"
       @success="handleFormSuccess"
@@ -292,7 +310,10 @@ const loadTasks = async () => {
     const result = await taskStore.fetchTasks({
       projectId: props.projectId,
       page: pagination.value.current,
-      pageSize: pagination.value.pageSize
+      pageSize: pagination.value.pageSize,
+      keyword: searchKeyword.value || undefined,
+      status: filterStatus.value || undefined,
+      priority: filterPriority.value || undefined
     })
     tasks.value = result.list
     pagination.value.total = result.total
@@ -309,11 +330,13 @@ const handleViewModeChange = () => {
 }
 
 const handleSearch = () => {
-  // 搜索已通过 computed 自动过滤
+  pagination.value.current = 1
+  loadTasks()
 }
 
 const handleFilterChange = () => {
-  // 过滤已通过 computed 自动过滤
+  pagination.value.current = 1
+  loadTasks()
 }
 
 const handleTableChange: TableProps['onChange'] = (pag) => {

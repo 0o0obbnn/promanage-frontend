@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="visible"
+    :open="visible"
     :title="isEdit ? '编辑项目' : '创建项目'"
     :confirm-loading="loading"
     :width="720"

@@ -234,7 +234,7 @@ const getTypeLabel = (type: SearchType) => {
 const fetchSuggestions = async (kw: string) => {
   try {
     const res = await searchApi.getSearchSuggestions(kw)
-    suggestions.value = res.data
+    suggestions.value = res
     showSuggestions.value = true
   } catch (error) {
     console.error('获取搜索建议失败:', error)
@@ -308,19 +308,19 @@ const performSearch = async () => {
     // 根据当前Tab搜索
     if (activeTab.value === 'all') {
       const res = await searchApi.search(params)
-      allResults.value = res.data
+      allResults.value = res
     } else if (activeTab.value === 'project') {
       const res = await searchApi.searchProjects(params)
-      projectResults.value = res.data
+      projectResults.value = res
     } else if (activeTab.value === 'document') {
       const res = await searchApi.searchDocuments(params)
-      documentResults.value = res.data
+      documentResults.value = res
     } else if (activeTab.value === 'task') {
       const res = await searchApi.searchTasks(params)
-      taskResults.value = res.data
+      taskResults.value = res
     } else if (activeTab.value === 'change') {
       const res = await searchApi.searchChanges(params)
-      changeResults.value = res.data
+      changeResults.value = res
     }
   } catch (error) {
     message.error('搜索失败')

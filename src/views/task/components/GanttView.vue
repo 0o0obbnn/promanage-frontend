@@ -148,6 +148,10 @@ const initGantt = () => {
   // 关键路径配置
   gantt.value.config.highlight_critical_path = showCriticalPath.value
 
+  // 性能优化：虚拟滚动和静态背景
+  gantt.value.config.smart_rendering = true
+  gantt.value.config.static_background = true
+
   // 工具提示
   gantt.value.templates.tooltip_text = (start: Date, end: Date, task: any) => {
     return `
@@ -220,12 +224,16 @@ const loadData = () => {
     links: props.tasks
       .filter(task => task.dependencies && task.dependencies.length > 0)
       .flatMap(task =>
-        task.dependencies.map((depId: number, index: number) => ({
-          id: `${task.id}_${depId}_${index}`,
-          source: depId,
-          target: task.id,
-          type: '0' // FS (Finish-to-Start)
-        }))
+        task.dependencies.map((dep: any, index: number) => {
+          const depId = typeof dep === 'number' ? dep : dep.id
+          const depType = typeof dep === 'number' ? '0' : (dep.type || '0')
+          return {
+            id: `${task.id}_${depId}_${index}`,
+            source: depId,
+            target: task.id,
+            type: depType // 0=FS, 1=SS, 2=FF, 3=SF
+          }
+        })
       )
   }
 

@@ -1,17 +1,14 @@
 <template>
   <div class="project-detail">
     <!-- 面包屑导航 -->
-    <a-breadcrumb class="project-detail__breadcrumb">
-      <a-breadcrumb-item>
-        <router-link to="/projects">
-          <HomeOutlined />
-          <span>项目列表</span>
-        </router-link>
-      </a-breadcrumb-item>
-      <a-breadcrumb-item>
-        {{ project?.name || '项目详情' }}
-      </a-breadcrumb-item>
-    </a-breadcrumb>
+    <div class="project-detail__breadcrumb">
+      <router-link to="/projects" class="breadcrumb-link">
+        <HomeOutlined />
+        <span>项目列表</span>
+      </router-link>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">{{ project?.name || '项目详情' }}</span>
+    </div>
 
     <!-- 加载状态 -->
     <div v-if="loading" class="project-detail__loading">
@@ -26,12 +23,12 @@
       :sub-title="errorMessage"
     >
       <template #extra>
-        <a-button type="primary" @click="loadProjectDetail">
+        <button class="btn-primary" @click="loadProjectDetail">
           重新加载
-        </a-button>
-        <a-button @click="router.push('/projects')">
+        </button>
+        <button class="btn-ghost" @click="router.push('/projects')">
           返回列表
-        </a-button>
+        </button>
       </template>
     </a-result>
 
@@ -42,29 +39,34 @@
         <div class="project-detail__header-left">
           <div
             class="project-detail__icon"
-            :style="{ backgroundColor: project.color || '#1890ff' }"
+            :style="{ backgroundColor: project.color || '#22d3ee' }"
           >
             <FolderOutlined />
           </div>
           <div class="project-detail__header-info">
             <h1 class="project-detail__title">{{ project.name }}</h1>
-            <p class="project-detail__code">{{ project.code }}</p>
+            <div class="project-detail__meta">
+              <span class="meta-code">{{ project.code }}</span>
+              <span class="meta-divider" />
+              <span class="meta-status" :class="`meta-status--${project.status}`">
+                <span class="meta-status__dot" />
+                {{ statusText }}
+              </span>
+            </div>
           </div>
         </div>
         <div class="project-detail__header-actions">
-          <a-button @click="handleEdit">
-            <template #icon>
-              <EditOutlined />
-            </template>
+          <button class="btn-ghost" @click="handleEdit">
+            <EditOutlined />
             编辑
-          </a-button>
+          </button>
           <a-dropdown>
-            <a-button>
+            <button class="btn-ghost">
               更多
               <DownOutlined />
-            </a-button>
+            </button>
             <template #overlay>
-              <a-menu @click="handleMenuClick">
+              <a-menu @click="handleMenuClick" class="dark-menu">
                 <a-menu-item key="archive" v-if="project.status !== 3">
                   <InboxOutlined />
                   归档
@@ -84,6 +86,20 @@
         </div>
       </div>
 
+      <!-- 进度条 -->
+      <div class="project-detail__progress-bar">
+        <div class="progress-info">
+          <span class="progress-label">项目进度</span>
+          <span class="progress-value">{{ project.progress }}%</span>
+        </div>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            :style="{ width: `${project.progress}%`, backgroundColor: project.color || '#22d3ee' }"
+          />
+        </div>
+      </div>
+
       <!-- 标签页 -->
       <a-tabs v-model:activeKey="activeTab" class="project-detail__tabs">
         <!-- 概览 -->
@@ -91,13 +107,8 @@
           <a-row :gutter="24">
             <!-- 左侧列 -->
             <a-col :xs="24" :lg="16">
-              <!-- 项目基本信息卡片 -->
               <ProjectInfoCard :project="project" @edit="handleEdit" />
-
-              <!-- 项目统计图表 -->
               <ProjectChartsCard :project-id="projectId" />
-
-              <!-- 最近活动时间线 -->
               <ProjectActivityTimeline
                 :activities="project.recentActivities || []"
                 :loading="loading"
@@ -106,17 +117,15 @@
 
             <!-- 右侧列 -->
             <a-col :xs="24" :lg="8">
-              <!-- 项目统计数据 -->
               <ProjectStatisticsCard
                 :statistics="statistics"
                 :loading="statisticsLoading"
               />
-
-              <!-- 项目成员列表 -->
               <ProjectMemberList
                 :project-id="projectId"
                 :members="members"
                 :loading="memberLoading"
+                :can-manage="canManageMembers"
                 @refresh="fetchMembers"
               />
             </a-col>
@@ -160,7 +169,7 @@
 
     <!-- 编辑项目弹窗 -->
     <ProjectFormModal
-      v-model:visible="formModalVisible"
+      v-model:open="formModalVisible"
       :project="project"
       @success="handleFormSuccess"
     />
@@ -182,6 +191,7 @@ import {
   DeleteOutlined
 } from '@ant-design/icons-vue'
 import { useProjectStore } from '@/stores/modules/project'
+import { useUserStore } from '@/stores/modules/user'
 import ProjectInfoCard from './components/ProjectInfoCard.vue'
 import ProjectStatisticsCard from './components/ProjectStatisticsCard.vue'
 import ProjectMemberList from './components/ProjectMemberList.vue'
@@ -197,8 +207,8 @@ import type { Task } from '@/types/task'
 const route = useRoute()
 const router = useRouter()
 const projectStore = useProjectStore()
+const userStore = useUserStore()
 
-// 响应式数据
 const loading = ref(false)
 const statisticsLoading = ref(false)
 const error = ref(false)
@@ -206,30 +216,38 @@ const errorMessage = ref('')
 const formModalVisible = ref(false)
 const activeTab = ref('overview')
 
-// Store数据
 const { currentProject, projectMembers, projectStatistics, memberLoading } = storeToRefs(projectStore)
 
-// 计算属性
 const projectId = computed(() => Number(route.params.id))
 const project = computed(() => currentProject.value)
 const members = computed(() => projectMembers.value)
 const statistics = computed(() => projectStatistics.value)
 
-// 方法
+const currentUserProjectRole = computed(() => {
+  const currentUserId = userStore.userInfo?.id
+  const member = projectMembers.value.find((m: any) => m.userId === currentUserId)
+  return member?.projectRole || 'GUEST'
+})
 
-/**
- * 加载项目详情
- */
+const canManageMembers = computed(() => {
+  return ['OWNER', 'ADMIN'].includes(currentUserProjectRole.value)
+})
+
+const statusText = computed(() => {
+  const map: Record<string | number, string> = {
+    0: '规划中', 1: '进行中', 2: '已完成', 3: '已归档', 4: '已暂停',
+    'PLANNING': '规划中', 'ACTIVE': '进行中', 'COMPLETED': '已完成',
+    'ARCHIVED': '已归档', 'PAUSED': '已暂停'
+  }
+  return map[project.value?.status as string | number] || '未知'
+})
+
 const loadProjectDetail = async () => {
   try {
     loading.value = true
     error.value = false
     errorMessage.value = ''
-
-    // 加载项目详情
     await projectStore.fetchProjectDetail(projectId.value)
-
-    // 并行加载成员和统计信息
     await Promise.all([
       loadProjectMembers(),
       loadProjectStatistics()
@@ -237,15 +255,11 @@ const loadProjectDetail = async () => {
   } catch (err: any) {
     error.value = true
     errorMessage.value = err.message || '加载项目详情失败'
-    console.error('Load project detail failed:', err)
   } finally {
     loading.value = false
   }
 }
 
-/**
- * 加载项目成员
- */
 const loadProjectMembers = async () => {
   try {
     await projectStore.fetchProjectMembers(projectId.value)
@@ -256,9 +270,6 @@ const loadProjectMembers = async () => {
 
 const fetchMembers = loadProjectMembers
 
-/**
- * 加载项目统计信息
- */
 const loadProjectStatistics = async () => {
   try {
     statisticsLoading.value = true
@@ -270,33 +281,18 @@ const loadProjectStatistics = async () => {
   }
 }
 
-/**
- * 处理编辑项目
- */
 const handleEdit = () => {
   formModalVisible.value = true
 }
 
-/**
- * 处理菜单点击
- */
 const handleMenuClick = ({ key }: { key: string }) => {
   switch (key) {
-    case 'archive':
-      handleArchive()
-      break
-    case 'restore':
-      handleRestore()
-      break
-    case 'delete':
-      handleDelete()
-      break
+    case 'archive': handleArchive(); break
+    case 'restore': handleRestore(); break
+    case 'delete': handleDelete(); break
   }
 }
 
-/**
- * 处理归档项目
- */
 const handleArchive = () => {
   Modal.confirm({
     title: '确认归档',
@@ -312,9 +308,6 @@ const handleArchive = () => {
   })
 }
 
-/**
- * 处理恢复项目
- */
 const handleRestore = async () => {
   try {
     await projectStore.restoreProjectById(projectId.value)
@@ -324,9 +317,6 @@ const handleRestore = async () => {
   }
 }
 
-/**
- * 处理删除项目
- */
 const handleDelete = () => {
   Modal.confirm({
     title: '确认删除',
@@ -346,38 +336,25 @@ const handleDelete = () => {
   })
 }
 
-/**
- * 处理表单提交成功
- */
 const handleFormSuccess = () => {
   formModalVisible.value = false
   loadProjectDetail()
 }
 
-/**
- * 处理创建任务
- */
 const handleCreateTask = () => {
-  // TODO: 实现创建任务功能
   message.info('创建任务功能待实现')
 }
 
-/**
- * 处理任务点击
- */
 const handleTaskClick = (task: Task) => {
-  // TODO: 实现任务详情功能
   message.info(`查看任务: ${task.title}`)
 }
 
-// 监听路由参数变化
 watch(() => route.params.id, (newId) => {
   if (newId) {
     loadProjectDetail()
   }
 })
 
-// 生命周期
 onMounted(() => {
   loadProjectDetail()
 })
@@ -385,20 +362,39 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .project-detail {
-  padding: 24px;
+  padding: var(--space-6);
   min-height: calc(100vh - 64px);
-  background-color: #f0f2f5;
 
   &__breadcrumb {
-    margin-bottom: 24px;
-    padding: 16px 24px;
-    background-color: white;
-    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
 
-    a {
+    .breadcrumb-link {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      color: var(--text-tertiary);
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--accent-primary);
+      }
+    }
+
+    .breadcrumb-separator {
+      color: var(--text-muted);
+    }
+
+    .breadcrumb-current {
+      color: var(--text-secondary);
+      font-weight: var(--font-weight-medium);
     }
   }
 
@@ -413,16 +409,16 @@ onMounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
-    padding: 24px;
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    margin-bottom: var(--space-5);
+    padding: var(--space-5);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
 
     &-left {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: var(--space-4);
     }
 
     &-info {
@@ -431,50 +427,192 @@ onMounted(() => {
 
     &-actions {
       display: flex;
-      gap: 12px;
+      gap: var(--space-3);
     }
   }
 
   &__icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 12px;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
-    font-size: 32px;
+    font-size: 28px;
     flex-shrink: 0;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
   }
 
   &__title {
     margin: 0;
-    font-size: 24px;
-    font-weight: 600;
-    color: #262626;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
   }
 
-  &__code {
-    margin: 4px 0 0;
-    font-size: 14px;
-    color: #8c8c8c;
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: 4px;
   }
 
-  &__tabs {
-    background: white;
-    border-radius: 8px;
-    padding: 0 24px;
+  &__progress-bar {
+    margin-bottom: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
 
-    :deep(.ant-tabs-content) {
-      padding: 24px 0;
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: var(--font-size-sm);
+      color: var(--text-tertiary);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .progress-value {
+      font-size: var(--font-size-sm);
+      color: var(--text-primary);
+      font-weight: var(--font-weight-bold);
+      font-family: var(--font-mono);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--bg-tertiary);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
   }
 
-  &__placeholder {
-    min-height: 400px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  &__tabs {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 0 var(--space-5);
+
+    :deep(.ant-tabs-nav) {
+      margin-bottom: 0;
+      border-bottom: 1px solid var(--border-subtle);
+
+      &::before {
+        border-bottom-color: var(--border-subtle);
+      }
+    }
+
+    :deep(.ant-tabs-tab) {
+      color: var(--text-tertiary);
+      font-weight: var(--font-weight-medium);
+
+      &:hover {
+        color: var(--text-secondary);
+      }
+    }
+
+    :deep(.ant-tabs-tab-active) {
+      .ant-tabs-tab-btn {
+        color: var(--accent-primary);
+        font-weight: var(--font-weight-semibold);
+      }
+    }
+
+    :deep(.ant-tabs-ink-bar) {
+      background: var(--accent-primary);
+    }
+
+    :deep(.ant-tabs-content) {
+      padding: var(--space-5) 0;
+    }
+  }
+}
+
+.meta-code {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.meta-divider {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.meta-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &--0 &__dot, &--PLANNING &__dot { background: #94a3b8; }
+  &--1 &__dot, &--ACTIVE &__dot { background: #22d3ee; }
+  &--2 &__dot, &--COMPLETED &__dot { background: #34d399; }
+  &--3 &__dot, &--ARCHIVED &__dot { background: #fbbf24; }
+  &--4 &__dot, &--PAUSED &__dot { background: #f87171; }
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  background: var(--accent-primary);
+  color: #0f0f12;
+  border: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: var(--border-default);
+    color: var(--text-primary);
   }
 }
 </style>

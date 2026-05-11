@@ -1,7 +1,7 @@
 <template>
   <a-card class="project-member-list" title="项目成员">
     <template #extra>
-      <a-button type="link" size="small" @click="handleAddMember">
+      <a-button v-if="canManage" type="link" size="small" @click="handleAddMember">
         <PlusOutlined />
         添加成员
       </a-button>
@@ -47,7 +47,7 @@
           </a-list-item-meta>
 
           <template #actions>
-            <a-dropdown>
+            <a-dropdown v-if="canManage">
               <a-button type="text" size="small">
                 <MoreOutlined />
               </a-button>
@@ -122,6 +122,7 @@ interface Props {
   projectId: number
   members: ProjectMember[]
   loading?: boolean
+  canManage?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {

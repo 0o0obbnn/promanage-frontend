@@ -2,7 +2,7 @@
   <div class="task-page">
     <div class="board-header">
       <div class="header-left">
-        <h2>任务看板</h2>
+        <h1>任务管理</h1>
         <a-space>
           <a-select
             v-model:value="currentSprintId"
@@ -27,7 +27,7 @@
             </a-select-option>
           </a-select>
 
-          <a-button @click="handleManageSprints">
+          <a-button class="task-btn-ghost" @click="handleManageSprints">
             <SettingOutlined /> 管理迭代
           </a-button>
         </a-space>
@@ -35,25 +35,37 @@
 
       <div class="header-right">
         <a-space>
-          <a-button type="primary" @click="handleCreateTask()">
-            <template #icon><PlusOutlined /></template>
+          <button class="task-btn-primary" @click="handleCreateTask()">
+            <PlusOutlined />
             新建任务
-          </a-button>
+          </button>
 
-          <a-radio-group v-model:value="viewMode" button-style="solid" @change="handleViewModeChange">
-            <a-radio-button value="kanban">
+          <div class="view-toggle">
+            <button
+              class="view-toggle-btn"
+              :class="{ active: viewMode === 'kanban' }"
+              @click="viewMode = 'kanban'"
+            >
               <AppstoreOutlined /> 看板
-            </a-radio-button>
-            <a-radio-button value="list">
+            </button>
+            <button
+              class="view-toggle-btn"
+              :class="{ active: viewMode === 'list' }"
+              @click="viewMode = 'list'"
+            >
               <UnorderedListOutlined /> 列表
-            </a-radio-button>
-            <a-radio-button value="gantt">
+            </button>
+            <button
+              class="view-toggle-btn"
+              :class="{ active: viewMode === 'gantt' }"
+              @click="viewMode = 'gantt'"
+            >
               <BarChartOutlined /> 甘特图
-            </a-radio-button>
-          </a-radio-group>
+            </button>
+          </div>
 
           <a-dropdown>
-            <a-button>
+            <a-button class="task-btn-ghost">
               <FilterOutlined /> 筛选
               <DownOutlined />
             </a-button>
@@ -102,12 +114,12 @@
 
                   <a-form-item>
                     <a-space>
-                      <a-button type="primary" @click="handleApplyFilters">
+                      <button class="task-btn-primary" @click="handleApplyFilters">
                         应用筛选
-                      </a-button>
-                      <a-button @click="handleResetFilters">
+                      </button>
+                      <button class="task-btn-ghost" @click="handleResetFilters">
                         重置
-                      </a-button>
+                      </button>
                     </a-space>
                   </a-form-item>
                 </a-form>
@@ -128,55 +140,48 @@
     <div class="board-stats">
       <a-row :gutter="16">
         <a-col :span="6">
-          <a-card>
-            <a-statistic
-              title="总任务数"
-              :value="stats?.total || 0"
-            >
-              <template #prefix>
-                <CheckSquareOutlined />
-              </template>
-            </a-statistic>
-          </a-card>
+          <div class="stat-card">
+            <div class="stat-card__icon" style="background: rgba(34, 211, 238, 0.12); color: #22d3ee;">
+              <CheckSquareOutlined />
+            </div>
+            <div class="stat-card__info">
+              <span class="stat-card__value">{{ stats?.total || 0 }}</span>
+              <span class="stat-card__label">总任务数</span>
+            </div>
+          </div>
         </a-col>
         <a-col :span="6">
-          <a-card>
-            <a-statistic
-              title="已完成"
-              :value="stats?.completed || 0"
-              :value-style="{ color: '#52c41a' }"
-            >
-              <template #prefix>
-                <CheckCircleFilled />
-              </template>
-            </a-statistic>
-          </a-card>
+          <div class="stat-card">
+            <div class="stat-card__icon" style="background: rgba(52, 211, 153, 0.12); color: #34d399;">
+              <CheckCircleFilled />
+            </div>
+            <div class="stat-card__info">
+              <span class="stat-card__value" style="color: #34d399;">{{ stats?.completed || 0 }}</span>
+              <span class="stat-card__label">已完成</span>
+            </div>
+          </div>
         </a-col>
         <a-col :span="6">
-          <a-card>
-            <a-statistic
-              title="进行中"
-              :value="stats?.inProgress || 0"
-              :value-style="{ color: '#1890ff' }"
-            >
-              <template #prefix>
-                <SyncOutlined />
-              </template>
-            </a-statistic>
-          </a-card>
+          <div class="stat-card">
+            <div class="stat-card__icon" style="background: rgba(129, 140, 248, 0.12); color: #818cf8;">
+              <SyncOutlined />
+            </div>
+            <div class="stat-card__info">
+              <span class="stat-card__value" style="color: #818cf8;">{{ stats?.inProgress || 0 }}</span>
+              <span class="stat-card__label">进行中</span>
+            </div>
+          </div>
         </a-col>
         <a-col :span="6">
-          <a-card>
-            <a-statistic
-              title="完成率"
-              :value="stats?.completionRate || 0"
-              suffix="%"
-            >
-              <template #prefix>
-                <RiseOutlined />
-              </template>
-            </a-statistic>
-          </a-card>
+          <div class="stat-card">
+            <div class="stat-card__icon" style="background: rgba(251, 191, 36, 0.12); color: #fbbf24;">
+              <RiseOutlined />
+            </div>
+            <div class="stat-card__info">
+              <span class="stat-card__value" style="color: #fbbf24;">{{ stats?.completionRate || 0 }}%</span>
+              <span class="stat-card__label">完成率</span>
+            </div>
+          </div>
         </a-col>
       </a-row>
     </div>
@@ -203,7 +208,7 @@
     </div>
 
     <TaskDetailDrawer
-      v-model:visible="detailVisible"
+      v-model:open="detailVisible"
       :task-id="selectedTaskId"
       @edit="handleEditTask"
       @delete="handleDeleteTask"
@@ -211,7 +216,7 @@
     />
 
     <TaskFormModal
-      v-model:visible="formVisible"
+      v-model:open="formVisible"
       :task="editingTask"
       :default-status="defaultStatus"
       @success="handleFormSuccess"
@@ -268,7 +273,7 @@ const formVisible = ref(false)
 const editingTask = ref<Task | null>(null)
 const defaultStatus = ref<TaskStatus>()
 
-// Mock team members - 在实际应用中应该从 API 获取
+// Mock team members
 const teamMembers = ref([
   { id: 1, name: '张三', avatar: '' },
   { id: 2, name: '李四', avatar: '' },
@@ -276,18 +281,13 @@ const teamMembers = ref([
 ])
 
 onMounted(async () => {
-  // 恢复视图模式
   taskStore.restoreViewMode()
-
-  // 初始化数据
   await Promise.all([
     taskStore.fetchTasks(),
     taskStore.fetchSprints(),
     taskStore.fetchStats(),
     taskStore.fetchTags()
   ])
-
-  // 设置当前激活的迭代
   const activeSprint = taskStore.activeSprint
   if (activeSprint) {
     currentSprintId.value = activeSprint.id
@@ -304,14 +304,7 @@ const handleManageSprints = () => {
   message.info('管理迭代功能开发中')
 }
 
-const handleViewModeChange = () => {
-  // 视图模式已通过 computed 自动更新
-}
-
-const handleGroupByChange = () => {
-  // 分组方式已通过 computed 自动更新
-  // TODO: 根据分组方式重新组织数据
-}
+const handleGroupByChange = () => {}
 
 const handleApplyFilters = async () => {
   await taskStore.applyFilters()
@@ -374,58 +367,166 @@ const handleFormCancel = () => {
 
 <style scoped lang="scss">
 .task-page {
-  padding: 24px;
-  background: #f0f2f5;
+  padding: var(--space-6);
   min-height: calc(100vh - 64px);
 
   .board-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 24px;
-    background: #ffffff;
-    border-radius: 8px;
-    margin-bottom: 16px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    margin-bottom: var(--space-5);
 
-    h2 {
+    h1 {
       margin: 0;
-      font-size: 20px;
-      font-weight: 600;
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: var(--space-4);
     }
   }
 
   .board-stats {
-    margin-bottom: 16px;
-
-    :deep(.ant-card) {
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-      border-radius: 8px;
-
-      .ant-card-body {
-        padding: 20px;
-      }
-    }
+    margin-bottom: var(--space-5);
   }
 
   .board-content {
-    background: #ffffff;
-    border-radius: 8px;
-    padding: 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
     min-height: 500px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   }
 
   .filter-panel {
     padding: 16px;
     width: 300px;
-    background: #ffffff;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--border-default);
+  }
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__value {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    line-height: 1.2;
+  }
+
+  &__label {
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.view-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: var(--text-secondary);
+  }
+
+  &.active {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+}
+
+.task-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  background: var(--accent-primary);
+  color: #0f0f12;
+  border: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+}
+
+.task-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: var(--border-default);
+    color: var(--text-primary);
   }
 }
 </style>

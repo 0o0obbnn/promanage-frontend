@@ -31,14 +31,20 @@
         <a-select
           v-model:value="filterType"
           placeholder="类型筛选"
-          style="width: 120px"
+          style="width: 140px"
           allow-clear
           @change="handleFilterChange"
         >
           <a-select-option value="">全部</a-select-option>
-          <a-select-option value="markdown">Markdown</a-select-option>
-          <a-select-option value="richtext">富文本</a-select-option>
-          <a-select-option value="file">文件</a-select-option>
+          <a-select-option value="PDF">PDF</a-select-option>
+          <a-select-option value="WORD">Word</a-select-option>
+          <a-select-option value="EXCEL">Excel</a-select-option>
+          <a-select-option value="PPT">PPT</a-select-option>
+          <a-select-option value="IMAGE">图片</a-select-option>
+          <a-select-option value="VIDEO">视频</a-select-option>
+          <a-select-option value="AUDIO">音频</a-select-option>
+          <a-select-option value="ZIP">压缩包</a-select-option>
+          <a-select-option value="OTHER">其他</a-select-option>
         </a-select>
       </div>
     </div>
@@ -48,6 +54,7 @@
       <!-- 列表视图 -->
       <div v-if="currentViewMode === 'list'" class="list-view">
         <a-table
+          v-if="filteredDocuments.length > 0"
           :columns="columns"
           :data-source="filteredDocuments"
           :loading="loading"
@@ -118,6 +125,14 @@
             </template>
           </template>
         </a-table>
+        <a-empty
+          v-else-if="!loading"
+          description="暂无文档"
+        >
+          <a-button type="primary" @click="handleCreateDocument">
+            <FileAddOutlined /> 创建第一个文档
+          </a-button>
+        </a-empty>
       </div>
 
       <!-- 网格视图 -->
@@ -174,14 +189,14 @@
 
     <!-- 创建文档弹窗 -->
     <CreateDocumentModal
-      v-model:visible="createModalVisible"
+      v-model:open="createModalVisible"
       :project-id="projectId"
       @success="handleCreateSuccess"
     />
 
     <!-- 上传文档弹窗 -->
     <UploadModal
-      v-model:visible="uploadModalVisible"
+      v-model:open="uploadModalVisible"
       :project-id="projectId"
       @success="handleUploadSuccess"
     />
@@ -370,7 +385,12 @@ const handleDownloadDocument = async (doc: Document) => {
 }
 
 const handleShareDocument = (doc: Document) => {
-  message.info('分享功能开发中')
+  const shareUrl = `${window.location.origin}/documents/${doc.id}`
+  navigator.clipboard.writeText(shareUrl).then(() => {
+    message.success('分享链接已复制到剪贴板')
+  }).catch(() => {
+    message.error('复制失败，请手动复制链接')
+  })
 }
 
 const handleDeleteDocument = (doc: Document) => {

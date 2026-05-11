@@ -3,38 +3,32 @@
     <!-- 页面头部 -->
     <div class="project-list__header">
       <div class="project-list__title">
-        <h2>项目列表</h2>
-        <p>管理和查看您的所有项目</p>
+        <h1>项目管理</h1>
+        <p>管理和追踪您的所有项目</p>
       </div>
-      <a-button type="primary" size="large" @click="handleCreateProject">
-        <template #icon>
-          <PlusOutlined />
-        </template>
+      <button class="project-list__create-btn" @click="handleCreateProject">
+        <PlusOutlined />
         创建项目
-      </a-button>
+      </button>
     </div>
 
     <!-- 搜索和筛选 -->
     <div class="project-list__filters">
-      <a-row :gutter="16">
-        <a-col :xs="24" :sm="12" :md="8" :lg="6">
-          <a-input-search
-            v-model:value="searchKeyword"
+      <div class="project-list__filter-group">
+        <div class="project-list__search">
+          <SearchOutlined />
+          <input
+            v-model="searchKeyword"
             placeholder="搜索项目名称或编码"
-            allow-clear
-            @search="handleSearch"
-          >
-            <template #prefix>
-              <SearchOutlined />
-            </template>
-          </a-input-search>
-        </a-col>
-        <a-col :xs="24" :sm="12" :md="8" :lg="6">
+            @keyup.enter="handleSearch"
+          />
+        </div>
+        <div class="project-list__filter-selects">
           <a-select
             v-model:value="filterStatus"
-            placeholder="项目状态"
+            placeholder="状态"
             allow-clear
-            style="width: 100%"
+            style="width: 120px"
             @change="handleFilterChange"
           >
             <a-select-option :value="0">规划中</a-select-option>
@@ -43,26 +37,22 @@
             <a-select-option :value="3">已归档</a-select-option>
             <a-select-option :value="4">已暂停</a-select-option>
           </a-select>
-        </a-col>
-        <a-col :xs="24" :sm="12" :md="8" :lg="6">
           <a-select
             v-model:value="filterPriority"
             placeholder="优先级"
             allow-clear
-            style="width: 100%"
+            style="width: 120px"
             @change="handleFilterChange"
           >
-            <a-select-option :value="0">低优先级</a-select-option>
-            <a-select-option :value="1">中优先级</a-select-option>
-            <a-select-option :value="2">高优先级</a-select-option>
+            <a-select-option :value="0">低</a-select-option>
+            <a-select-option :value="1">中</a-select-option>
+            <a-select-option :value="2">高</a-select-option>
             <a-select-option :value="3">紧急</a-select-option>
           </a-select>
-        </a-col>
-        <a-col :xs="24" :sm="12" :md="8" :lg="6">
           <a-select
             v-model:value="sortField"
-            placeholder="排序方式"
-            style="width: 100%"
+            placeholder="排序"
+            style="width: 140px"
             @change="handleSortChange"
           >
             <a-select-option value="updatedAt">最近更新</a-select-option>
@@ -70,22 +60,30 @@
             <a-select-option value="name">项目名称</a-select-option>
             <a-select-option value="progress">项目进度</a-select-option>
           </a-select>
-        </a-col>
-      </a-row>
+        </div>
+      </div>
     </div>
 
-    <!-- 视图切换 -->
+    <!-- 视图切换 + 统计 -->
     <div class="project-list__toolbar">
-      <a-radio-group v-model:value="viewMode" button-style="solid">
-        <a-radio-button value="grid">
+      <div class="project-list__view-toggle">
+        <button
+          class="view-toggle-btn"
+          :class="{ active: viewMode === 'grid' }"
+          @click="viewMode = 'grid'"
+        >
           <AppstoreOutlined />
-          网格视图
-        </a-radio-button>
-        <a-radio-button value="list">
+          网格
+        </button>
+        <button
+          class="view-toggle-btn"
+          :class="{ active: viewMode === 'list' }"
+          @click="viewMode = 'list'"
+        >
           <UnorderedListOutlined />
-          列表视图
-        </a-radio-button>
-      </a-radio-group>
+          列表
+        </button>
+      </div>
       <div class="project-list__stats">
         共 <span class="highlight">{{ pagination.total }}</span> 个项目
       </div>
@@ -102,12 +100,10 @@
       description="暂无项目"
       class="project-list__empty"
     >
-      <a-button type="primary" @click="handleCreateProject">
-        <template #icon>
-          <PlusOutlined />
-        </template>
+      <button class="project-list__create-btn" @click="handleCreateProject">
+        <PlusOutlined />
         创建第一个项目
-      </a-button>
+      </button>
     </a-empty>
 
     <!-- 项目列表 - 网格视图 -->
@@ -146,10 +142,10 @@
     >
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'name'">
-          <div class="project-name">
+          <div class="project-name-cell">
             <div
               class="project-icon"
-              :style="{ backgroundColor: record.color || '#1890ff' }"
+              :style="{ backgroundColor: record.color || '#22d3ee' }"
             >
               <FolderOutlined />
             </div>
@@ -160,37 +156,37 @@
           </div>
         </template>
         <template v-else-if="column.key === 'status'">
-          <a-tag :color="getStatusColor(record.status)">
+          <span class="status-badge" :class="`status-badge--${record.status}`">
+            <span class="status-badge__dot" />
             {{ getStatusText(record.status) }}
-          </a-tag>
+          </span>
         </template>
         <template v-else-if="column.key === 'priority'">
-          <a-tag v-if="record.priority !== undefined" :color="getPriorityColor(record.priority)">
+          <span
+            v-if="record.priority !== undefined"
+            class="priority-badge"
+            :class="`priority-badge--${record.priority}`"
+          >
             {{ getPriorityText(record.priority) }}
-          </a-tag>
+          </span>
         </template>
         <template v-else-if="column.key === 'progress'">
-          <a-progress :percent="record.progress" size="small" />
+          <div class="progress-cell">
+            <div class="progress-bar">
+              <div
+                class="progress-bar__fill"
+                :style="{ width: `${record.progress}%`, backgroundColor: record.color || '#22d3ee' }"
+              />
+            </div>
+            <span class="progress-value">{{ record.progress }}%</span>
+          </div>
         </template>
         <template v-else-if="column.key === 'action'">
-          <a-space>
-            <a-button type="link" size="small" @click="handleProjectClick(record)">
-              查看
-            </a-button>
-            <a-button type="link" size="small" @click="handleEditProject(record)">
-              编辑
-            </a-button>
-            <a-popconfirm
-              title="确定要删除这个项目吗?"
-              ok-text="确定"
-              cancel-text="取消"
-              @confirm="handleDeleteProject(record)"
-            >
-              <a-button type="link" size="small" danger>
-                删除
-              </a-button>
-            </a-popconfirm>
-          </a-space>
+          <div class="action-cell">
+            <button class="action-btn" @click="handleProjectClick(record)">查看</button>
+            <button class="action-btn" @click="handleEditProject(record)">编辑</button>
+            <button class="action-btn action-btn--danger" @click="handleDeleteProject(record)">删除</button>
+          </div>
         </template>
       </template>
     </a-table>
@@ -211,7 +207,7 @@
 
     <!-- 创建/编辑项目弹窗 -->
     <ProjectFormModal
-      v-model:visible="formModalVisible"
+      v-model:open="formModalVisible"
       :project="editingProject"
       @success="handleFormSuccess"
     />
@@ -234,7 +230,6 @@ import { useProjectStore } from '@/stores/modules/project'
 import ProjectCard from '@/components/business/ProjectCard.vue'
 import type { Project, ProjectStatus, ProjectPriority } from '@/types/project'
 
-// 懒加载表单弹窗组件
 const ProjectFormModal = defineAsyncComponent(
   () => import('./components/ProjectFormModal.vue')
 )
@@ -242,7 +237,6 @@ const ProjectFormModal = defineAsyncComponent(
 const router = useRouter()
 const projectStore = useProjectStore()
 
-// 响应式数据
 const searchKeyword = ref('')
 const filterStatus = ref<ProjectStatus | undefined>(undefined)
 const filterPriority = ref<ProjectPriority | undefined>(undefined)
@@ -252,62 +246,19 @@ const viewMode = ref<'grid' | 'list'>('grid')
 const formModalVisible = ref(false)
 const editingProject = ref<Project | null>(null)
 
-// 计算属性
 const { projectList, loading, pagination, hasProjects } = storeToRefs(projectStore)
 
-// 表格列定义
 const columns = [
-  {
-    title: '项目名称',
-    key: 'name',
-    dataIndex: 'name',
-    width: 250
-  },
-  {
-    title: '状态',
-    key: 'status',
-    dataIndex: 'status',
-    width: 100
-  },
-  {
-    title: '优先级',
-    key: 'priority',
-    dataIndex: 'priority',
-    width: 100
-  },
-  {
-    title: '进度',
-    key: 'progress',
-    dataIndex: 'progress',
-    width: 150
-  },
-  {
-    title: '成员',
-    key: 'memberCount',
-    dataIndex: 'memberCount',
-    width: 80
-  },
-  {
-    title: '任务',
-    key: 'taskCount',
-    dataIndex: 'taskCount',
-    width: 80
-  },
-  {
-    title: '更新时间',
-    key: 'updatedAt',
-    dataIndex: 'updatedAt',
-    width: 180
-  },
-  {
-    title: '操作',
-    key: 'action',
-    width: 200,
-    fixed: 'right'
-  }
+  { title: '项目名称', key: 'name', dataIndex: 'name', width: 260 },
+  { title: '状态', key: 'status', dataIndex: 'status', width: 110 },
+  { title: '优先级', key: 'priority', dataIndex: 'priority', width: 90 },
+  { title: '进度', key: 'progress', dataIndex: 'progress', width: 160 },
+  { title: '成员', key: 'memberCount', dataIndex: 'memberCount', width: 70 },
+  { title: '任务', key: 'taskCount', dataIndex: 'taskCount', width: 70 },
+  { title: '更新时间', key: 'updatedAt', dataIndex: 'updatedAt', width: 170 },
+  { title: '操作', key: 'action', width: 180, fixed: 'right' }
 ]
 
-// 方法
 const fetchProjects = async () => {
   await projectStore.fetchProjects({
     keyword: searchKeyword.value,
@@ -395,50 +346,22 @@ const handleFormSuccess = () => {
   fetchProjects()
 }
 
-// 辅助函数
-const getStatusColor = (status: ProjectStatus): string => {
-  const colorMap: Record<ProjectStatus, string> = {
-    0: 'default',
-    1: 'processing',
-    2: 'success',
-    3: 'warning',
-    4: 'error'
-  }
-  return colorMap[status] || 'default'
-}
-
-const getStatusText = (status: ProjectStatus): string => {
-  const textMap: Record<ProjectStatus, string> = {
-    0: '规划中',
-    1: '进行中',
-    2: '已完成',
-    3: '已归档',
-    4: '已暂停'
+const getStatusText = (status: ProjectStatus | string): string => {
+  const textMap: Record<string | number, string> = {
+    0: '规划中', 1: '进行中', 2: '已完成', 3: '已归档', 4: '已暂停',
+    'PLANNING': '规划中', 'ACTIVE': '进行中', 'COMPLETED': '已完成',
+    'ARCHIVED': '已归档', 'PAUSED': '已暂停'
   }
   return textMap[status] || '未知'
 }
 
-const getPriorityColor = (priority: ProjectPriority): string => {
-  const colorMap: Record<ProjectPriority, string> = {
-    0: 'default',
-    1: 'blue',
-    2: 'orange',
-    3: 'red'
-  }
-  return colorMap[priority] || 'default'
-}
-
 const getPriorityText = (priority: ProjectPriority): string => {
-  const textMap: Record<ProjectPriority, string> = {
-    0: '低优先级',
-    1: '中优先级',
-    2: '高优先级',
-    3: '紧急'
+  const textMap: Record<number, string> = {
+    0: '低', 1: '中', 2: '高', 3: '紧急'
   }
-  return textMap[priority] || '未知'
+  return textMap[priority] || '普通'
 }
 
-// 生命周期
 onMounted(() => {
   fetchProjects()
 })
@@ -446,46 +369,127 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .project-list {
-  padding: 24px;
+  padding: var(--space-6);
 
   &__header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    margin-bottom: var(--space-6);
   }
 
   &__title {
-    h2 {
+    h1 {
       margin: 0;
-      font-size: 24px;
-      font-weight: 600;
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
     }
 
     p {
       margin: 4px 0 0;
-      color: #8c8c8c;
+      color: var(--text-tertiary);
+      font-size: var(--font-size-sm);
+    }
+  }
+
+  &__create-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    background: var(--accent-primary);
+    color: #0f0f12;
+    border: none;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
     }
   }
 
   &__filters {
-    margin-bottom: 24px;
+    margin-bottom: var(--space-5);
+  }
+
+  &__filter-group {
+    display: flex;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    min-width: 280px;
+    transition: border-color 0.2s ease;
+
+    &:focus-within {
+      border-color: var(--accent-primary);
+    }
+
+    :deep(.anticon) {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: var(--font-size-sm);
+
+      &::placeholder {
+        color: var(--text-muted);
+      }
+    }
+  }
+
+  &__filter-selects {
+    display: flex;
+    gap: var(--space-3);
   }
 
   &__toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    margin-bottom: var(--space-5);
+  }
+
+  &__view-toggle {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
   }
 
   &__stats {
-    color: #595959;
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sm);
 
     .highlight {
-      color: #1890ff;
-      font-weight: 600;
-      font-size: 18px;
+      color: var(--accent-primary);
+      font-weight: var(--font-weight-semibold);
+      font-size: var(--font-size-lg);
+      font-family: var(--font-mono);
     }
   }
 
@@ -501,39 +505,40 @@ onMounted(() => {
     display: flex;
     flex-direction: column;
     justify-content: center;
+
+    :deep(.ant-empty-description) {
+      color: var(--text-tertiary);
+    }
   }
 
   &__grid {
-    margin-bottom: 24px;
+    margin-bottom: var(--space-6);
   }
 
   &__table {
-    margin-bottom: 24px;
+    margin-bottom: var(--space-6);
 
-    .project-name {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    :deep(.ant-table) {
+      background: transparent;
     }
 
-    .project-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 16px;
+    :deep(.ant-table-thead > tr > th) {
+      background: var(--bg-secondary);
+      color: var(--text-tertiary);
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: var(--font-weight-medium);
+      font-size: var(--font-size-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
-    .project-title {
-      font-weight: 500;
+    :deep(.ant-table-tbody > tr > td) {
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
     }
 
-    .project-code {
-      font-size: 12px;
-      color: #8c8c8c;
+    :deep(.ant-table-tbody > tr:hover > td) {
+      background: rgba(34, 211, 238, 0.04);
     }
   }
 
@@ -542,5 +547,164 @@ onMounted(() => {
     justify-content: flex-end;
   }
 }
-</style>
 
+.view-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: var(--text-secondary);
+  }
+
+  &.active {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+}
+
+.project-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.project-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.project-title {
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.project-code {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &--0 .status-badge__dot { background: #94a3b8; }
+  &--1 .status-badge__dot { background: #22d3ee; }
+  &--2 .status-badge__dot { background: #34d399; }
+  &--3 .status-badge__dot { background: #fbbf24; }
+  &--4 .status-badge__dot { background: #f87171; }
+  &--PLANNING .status-badge__dot { background: #94a3b8; }
+  &--ACTIVE .status-badge__dot { background: #22d3ee; }
+  &--COMPLETED .status-badge__dot { background: #34d399; }
+  &--ARCHIVED .status-badge__dot { background: #fbbf24; }
+  &--PAUSED .status-badge__dot { background: #f87171; }
+}
+
+.priority-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+
+  &--3 {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+  }
+  &--2 {
+    background: rgba(251, 191, 36, 0.12);
+    color: #fbbf24;
+  }
+  &--1 {
+    background: rgba(34, 211, 238, 0.12);
+    color: #22d3ee;
+  }
+}
+
+.progress-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 5px;
+  background: var(--bg-tertiary);
+  border-radius: 3px;
+  overflow: hidden;
+
+  &__fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.progress-value {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  min-width: 36px;
+  text-align: right;
+}
+
+.action-cell {
+  display: flex;
+  gap: 4px;
+}
+
+.action-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+  }
+
+  &--danger:hover {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+  }
+}
+</style>

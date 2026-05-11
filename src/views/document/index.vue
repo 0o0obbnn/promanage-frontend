@@ -210,6 +210,27 @@
             </a-table>
           </div>
 
+          <!-- 树形视图 -->
+          <div v-else-if="currentViewMode === 'tree'" class="tree-view">
+            <a-tree
+              :tree-data="documentTreeData"
+              :field-names="{ title: 'name', key: 'id', children: 'children' }"
+              show-line
+              @select="handleTreeSelect"
+            >
+              <template #title="{ name, fileType, isLeaf }">
+                <span v-if="isLeaf" class="tree-doc-item">
+                  <component :is="getFileIcon(fileType)" class="tree-doc-icon" />
+                  {{ name }}
+                </span>
+                <span v-else class="tree-folder-item">
+                  <FolderOutlined class="tree-folder-icon" />
+                  {{ name }}
+                </span>
+              </template>
+            </a-tree>
+          </div>
+
           <!-- 网格视图 -->
           <div v-else-if="currentViewMode === 'grid'" class="grid-view">
             <div class="document-grid">
@@ -303,19 +324,19 @@
 
     <!-- 新建文档模态框 -->
     <CreateDocumentModal
-      v-model:visible="createModalVisible"
+      v-model:open="createModalVisible"
       @success="handleCreateSuccess"
     />
 
     <!-- 上传模态框 -->
     <UploadModal
-      v-model:visible="uploadModalVisible"
+      v-model:open="uploadModalVisible"
       @success="handleUploadSuccess"
     />
 
     <!-- 筛选抽屉 -->
     <FilterDrawer
-      v-model:visible="filterDrawerVisible"
+      v-model:open="filterDrawerVisible"
       :filters="queryParams"
       @apply="handleFilterApply"
     />
@@ -474,6 +495,46 @@ const folderTreeData = computed(() => {
       children: folders.value
     }
   ]
+})
+
+// 文档树形数据（按文件夹分组）
+const documentTreeData = computed(() => {
+  const folderMap = new Map<number, any>()
+  
+  // 创建文件夹节点
+  folders.value.forEach((folder: any) => {
+    folderMap.set(folder.id, {
+      id: `folder-${folder.id}`,
+      name: folder.name,
+      children: []
+    })
+  })
+  
+  // 将文档放入对应文件夹
+  const rootDocs: any[] = []
+  documentList.value.forEach((doc: Document) => {
+    const docNode = {
+      id: `doc-${doc.id}`,
+      name: doc.name,
+      fileType: doc.fileType,
+      isLeaf: true
+    }
+    if (doc.folderId && folderMap.has(doc.folderId)) {
+      folderMap.get(doc.folderId)!.children.push(docNode)
+    } else {
+      rootDocs.push(docNode)
+    }
+  })
+  
+  const result = Array.from(folderMap.values())
+  if (rootDocs.length > 0) {
+    result.unshift({
+      id: 'folder-0',
+      name: '未分类',
+      children: rootDocs
+    })
+  }
+  return result
 })
 
 // 活跃的筛选条件
@@ -673,6 +734,17 @@ const goToDetail = (id: number) => {
   router.push(`/documents/${id}`)
 }
 
+// 树形视图选择
+const handleTreeSelect = (selectedKeys: any[], info: any) => {
+  const key = info.node?.id as string
+  if (key?.startsWith('doc-')) {
+    const docId = Number(key.replace('doc-', ''))
+    if (Number.isFinite(docId)) {
+      goToDetail(docId)
+    }
+  }
+}
+
 // 下载文档
 const handleDownload = async (doc: Document) => {
   await documentStore.downloadDocument(doc.id, doc.name)
@@ -770,15 +842,15 @@ onMounted(async () => {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #f5f5f5;
+  background: var(--bg-primary);
 
   .toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 24px;
-    background: #fff;
-    border-bottom: 1px solid #e8e8e8;
+    padding: var(--space-4) var(--space-6);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-subtle);
 
     .toolbar-left,
     .toolbar-right {
@@ -795,22 +867,23 @@ onMounted(async () => {
 
     .folder-sidebar {
       width: 260px;
-      background: #fff;
-      border-right: 1px solid #e8e8e8;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-subtle);
       overflow-y: auto;
 
       .sidebar-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 16px;
-        border-bottom: 1px solid #e8e8e8;
-        font-weight: 500;
+        padding: var(--space-4);
+        border-bottom: 1px solid var(--border-subtle);
+        font-weight: var(--font-weight-medium);
+        color: var(--text-primary);
       }
 
       .folder-count {
-        color: #999;
-        font-size: 12px;
+        color: var(--text-muted);
+        font-size: var(--font-size-xs);
       }
     }
 
@@ -821,15 +894,15 @@ onMounted(async () => {
       overflow: hidden;
 
       .breadcrumb {
-        padding: 12px 24px;
-        background: #fff;
-        border-bottom: 1px solid #e8e8e8;
+        padding: var(--space-3) var(--space-6);
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-subtle);
       }
 
       .filter-tags {
-        padding: 12px 24px;
-        background: #fff;
-        border-bottom: 1px solid #e8e8e8;
+        padding: var(--space-3) var(--space-6);
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-subtle);
         display: flex;
         align-items: center;
         gap: 8px;
@@ -838,9 +911,28 @@ onMounted(async () => {
 
       .list-view {
         flex: 1;
-        background: #fff;
-        padding: 24px;
+        background: var(--bg-secondary);
+        padding: var(--space-6);
         overflow-y: auto;
+
+        :deep(.ant-table) {
+          background: transparent;
+        }
+
+        :deep(.ant-table-thead > tr > th) {
+          background: var(--bg-tertiary);
+          color: var(--text-tertiary);
+          border-bottom: 1px solid var(--border-subtle);
+        }
+
+        :deep(.ant-table-tbody > tr > td) {
+          border-bottom: 1px solid var(--border-subtle);
+          color: var(--text-secondary);
+        }
+
+        :deep(.ant-table-tbody > tr:hover > td) {
+          background: rgba(34, 211, 238, 0.04);
+        }
 
         .document-name {
           display: flex;
@@ -849,7 +941,11 @@ onMounted(async () => {
 
           .file-icon {
             font-size: 18px;
-            color: #1890ff;
+            color: var(--accent-primary);
+          }
+
+          a {
+            color: var(--text-primary);
           }
         }
 
@@ -862,7 +958,7 @@ onMounted(async () => {
 
       .grid-view {
         flex: 1;
-        padding: 24px;
+        padding: var(--space-6);
         overflow-y: auto;
 
         .document-grid {
@@ -872,16 +968,17 @@ onMounted(async () => {
 
           .document-card {
             position: relative;
-            background: #fff;
-            border: 1px solid #e8e8e8;
-            border-radius: 8px;
-            padding: 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
             &:hover {
-              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+              box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
               transform: translateY(-2px);
+              border-color: var(--border-default);
 
               .card-actions {
                 opacity: 1;
@@ -889,8 +986,8 @@ onMounted(async () => {
             }
 
             &.selected {
-              border-color: #1890ff;
-              background: #e6f7ff;
+              border-color: var(--accent-primary);
+              background: rgba(34, 211, 238, 0.06);
             }
 
             .card-checkbox {
@@ -906,16 +1003,19 @@ onMounted(async () => {
               align-items: center;
               height: 120px;
               margin-bottom: 12px;
+              border-radius: var(--radius-md);
+              background: var(--bg-tertiary);
 
               .preview-icon {
                 font-size: 64px;
-                color: #1890ff;
+                color: var(--accent-primary);
+                opacity: 0.5;
               }
             }
 
             .card-info {
               .card-title {
-                font-weight: 500;
+                font-weight: var(--font-weight-medium);
                 margin-bottom: 8px;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -923,13 +1023,14 @@ onMounted(async () => {
                 display: flex;
                 align-items: center;
                 gap: 4px;
+                color: var(--text-primary);
               }
 
               .card-meta {
                 display: flex;
                 justify-content: space-between;
-                font-size: 12px;
-                color: #999;
+                font-size: var(--font-size-xs);
+                color: var(--text-muted);
                 margin-bottom: 8px;
               }
 
@@ -942,7 +1043,7 @@ onMounted(async () => {
 
               .card-status {
                 .ant-tag {
-                  font-size: 12px;
+                  font-size: var(--font-size-xs);
                   margin-right: 4px;
                 }
               }
@@ -962,9 +1063,9 @@ onMounted(async () => {
       }
 
       .pagination-wrapper {
-        padding: 16px 24px;
-        background: #fff;
-        border-top: 1px solid #e8e8e8;
+        padding: var(--space-4) var(--space-6);
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--border-subtle);
         display: flex;
         justify-content: center;
       }

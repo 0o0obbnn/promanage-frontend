@@ -198,7 +198,7 @@
               <span v-if="record.assignee" style="margin-left: 8px">
                 {{ record.assignee.name }}
               </span>
-              <span v-else style="color: #999">未指派</span>
+              <span v-else style="color: var(--text-muted)">未指派</span>
             </template>
 
             <template v-else-if="column.key === 'actions'">
@@ -292,13 +292,13 @@
     </div>
 
     <BugFormModal
-      v-model:visible="formModalVisible"
+      v-model:open="formModalVisible"
       :bug="currentEditBug"
       @success="handleFormSuccess"
     />
 
     <BugDetailDrawer
-      v-model:visible="detailDrawerVisible"
+      v-model:open="detailDrawerVisible"
       :bug-id="currentBugId"
       @edit="handleEdit"
     />
@@ -547,25 +547,38 @@ onMounted(() => {
 <style scoped lang="scss">
 .bug-page {
   min-height: 100%;
-  background: #f0f2f5;
+  background: var(--bg-primary);
 
   .bug-content {
-    padding: 16px;
+    padding: var(--space-4);
   }
 
   .stats-row {
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4);
   }
 
   .filter-card {
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4);
   }
 
   .table-card {
     :deep(.ant-table) {
+      background: transparent;
+
       .ant-table-thead > tr > th {
-        background: #fafafa;
-        font-weight: 600;
+        background: var(--bg-tertiary);
+        color: var(--text-tertiary);
+        border-bottom: 1px solid var(--border-subtle);
+        font-weight: var(--font-weight-medium);
+      }
+
+      .ant-table-tbody > tr > td {
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+      }
+
+      .ant-table-tbody > tr:hover > td {
+        background: rgba(34, 211, 238, 0.04);
       }
     }
   }
@@ -573,32 +586,43 @@ onMounted(() => {
   .card-view {
     .bug-card {
       height: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+      &:hover {
+        border-color: var(--border-default);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      }
 
       .bug-card-content {
         .bug-title {
-          font-size: 16px;
-          font-weight: 600;
-          margin-bottom: 8px;
+          font-size: var(--font-size-base);
+          font-weight: var(--font-weight-semibold);
+          color: var(--text-primary);
+          margin-bottom: var(--space-2);
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
 
         .bug-description {
-          color: #666;
-          margin-bottom: 12px;
+          color: var(--text-tertiary);
+          margin-bottom: var(--space-3);
           overflow: hidden;
           text-overflow: ellipsis;
           display: -webkit-box;
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           min-height: 40px;
+          font-size: var(--font-size-sm);
         }
 
         .bug-meta {
-          margin-bottom: 12px;
-          padding-bottom: 12px;
-          border-bottom: 1px solid #f0f0f0;
+          margin-bottom: var(--space-3);
+          padding-bottom: var(--space-3);
+          border-bottom: 1px solid var(--border-subtle);
 
           .assignee {
             display: inline-flex;
@@ -608,8 +632,8 @@ onMounted(() => {
 
         .bug-footer {
           .date {
-            font-size: 12px;
-            color: #999;
+            font-size: var(--font-size-xs);
+            color: var(--text-muted);
           }
         }
       }
@@ -618,7 +642,7 @@ onMounted(() => {
     .pagination-wrapper {
       display: flex;
       justify-content: center;
-      margin-top: 24px;
+      margin-top: var(--space-6);
     }
   }
 }

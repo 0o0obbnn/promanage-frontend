@@ -1,118 +1,121 @@
 <template>
-  <a-card
-    :class="['project-card', { 'project-card--hover': hoverable }]"
-    :hoverable="hoverable"
+  <div
+    class="project-card"
+    :class="{ 'project-card--hover': hoverable }"
     @click="handleClick"
   >
-    <!-- 项目头部 -->
-    <div class="project-card__header">
-      <div class="project-card__icon" :style="{ backgroundColor: project.color || '#1890ff' }">
-        <component :is="iconComponent" v-if="iconComponent" />
-        <FolderOutlined v-else />
-      </div>
-      <div class="project-card__title">
-        <a-tooltip :title="project.name">
-          <h3 class="project-card__name">{{ project.name }}</h3>
-        </a-tooltip>
-        <span class="project-card__code">{{ project.code }}</span>
+    <!-- Cover Gradient Header -->
+    <div class="project-card__cover" :style="coverStyle">
+      <div class="project-card__cover-overlay" />
+      <div class="project-card__cover-content">
+        <div class="project-card__icon" :style="{ backgroundColor: project.color || '#22d3ee' }">
+          <FolderOutlined />
+        </div>
+        <a-dropdown :trigger="['click']" @click.stop>
+          <button class="project-card__menu-btn">
+            <MoreOutlined />
+          </button>
+          <template #overlay>
+            <a-menu @click="handleMenuClick" class="dark-menu">
+              <a-menu-item key="edit">
+                <EditOutlined />
+                编辑
+              </a-menu-item>
+              <a-menu-item key="archive" v-if="!isArchived">
+                <InboxOutlined />
+                归档
+              </a-menu-item>
+              <a-menu-item key="restore" v-if="isArchived">
+                <RollbackOutlined />
+                恢复
+              </a-menu-item>
+              <a-menu-divider />
+              <a-menu-item key="delete" danger>
+                <DeleteOutlined />
+                删除
+              </a-menu-item>
+            </a-menu>
+          </template>
+        </a-dropdown>
       </div>
     </div>
 
-    <!-- 项目操作 -->
-    <template #extra>
-      <a-dropdown :trigger="['click']" @click.stop>
-        <a-button type="text" size="small">
-          <MoreOutlined />
-        </a-button>
-        <template #overlay>
-          <a-menu @click="handleMenuClick">
-            <a-menu-item key="edit">
-              <EditOutlined />
-              编辑
-            </a-menu-item>
-            <a-menu-item key="archive" v-if="project.status !== 3">
-              <InboxOutlined />
-              归档
-            </a-menu-item>
-            <a-menu-item key="restore" v-if="project.status === 3">
-              <RollbackOutlined />
-              恢复
-            </a-menu-item>
-            <a-menu-divider />
-            <a-menu-item key="delete" danger>
-              <DeleteOutlined />
-              删除
-            </a-menu-item>
-          </a-menu>
-        </template>
-      </a-dropdown>
-    </template>
+    <!-- Card Body -->
+    <div class="project-card__body">
+      <!-- Title & Code -->
+      <div class="project-card__header-text">
+        <h3 class="project-card__name" :title="project.name">{{ project.name }}</h3>
+        <span class="project-card__code">{{ project.code }}</span>
+      </div>
 
-    <!-- 项目内容 -->
-    <div class="project-card__content">
-      <!-- 项目描述 -->
-      <p class="project-card__description">
-        {{ project.description || '暂无描述' }}
-      </p>
+      <!-- Description -->
+      <p class="project-card__description">{{ project.description || '暂无描述' }}</p>
 
-      <!-- 项目状态和优先级 -->
+      <!-- Tags -->
       <div class="project-card__tags">
-        <a-tag :color="getStatusColor(project.status)">
-          {{ getStatusText(project.status) }}
-        </a-tag>
-        <a-tag v-if="project.priority !== undefined" :color="getPriorityColor(project.priority)">
-          {{ getPriorityText(project.priority) }}
-        </a-tag>
-        <a-tag v-if="project.type">
-          {{ project.type }}
-        </a-tag>
+        <span class="project-card__tag" :class="`project-card__tag--status-${project.status}`">
+          <span class="project-card__tag-dot" />
+          {{ statusText }}
+        </span>
+        <span v-if="project.priority !== undefined" class="project-card__tag" :class="`project-card__tag--priority-${project.priority}`">
+          {{ priorityText }}
+        </span>
       </div>
 
-      <!-- 项目进度 -->
-      <div class="project-card__progress">
-        <div class="project-card__progress-label">
-          <span>进度</span>
-          <span class="project-card__progress-value">{{ project.progress }}%</span>
+      <!-- Progress Ring + Stats -->
+      <div class="project-card__progress-row">
+        <div class="project-card__progress-ring">
+          <svg viewBox="0 0 44 44" class="progress-ring__svg">
+            <circle
+              class="progress-ring__bg"
+              cx="22" cy="22" r="18"
+            />
+            <circle
+              class="progress-ring__fill"
+              cx="22" cy="22" r="18"
+              :style="ringStyle"
+            />
+          </svg>
+          <span class="progress-ring__value">{{ project.progress }}%</span>
         </div>
-        <a-progress
-          :percent="project.progress"
-          :stroke-color="getProgressColor(project.progress)"
-          :show-info="false"
-          size="small"
-        />
+        <div class="project-card__stats">
+          <div class="project-card__stat">
+            <TeamOutlined />
+            <span>{{ project.memberCount || 0 }}</span>
+          </div>
+          <div class="project-card__stat">
+            <CheckCircleOutlined />
+            <span>{{ project.taskCount || 0 }}</span>
+          </div>
+          <div class="project-card__stat">
+            <FileTextOutlined />
+            <span>{{ project.documentCount || 0 }}</span>
+          </div>
+        </div>
       </div>
 
-      <!-- 项目统计 -->
-      <div class="project-card__stats">
-        <div class="project-card__stat">
-          <TeamOutlined />
-          <span>{{ project.memberCount || 0 }} 成员</span>
-        </div>
-        <div class="project-card__stat">
-          <CheckCircleOutlined />
-          <span>{{ project.taskCount || 0 }} 任务</span>
-        </div>
-        <div class="project-card__stat">
-          <FileTextOutlined />
-          <span>{{ project.documentCount || 0 }} 文档</span>
-        </div>
-      </div>
-
-      <!-- 项目时间 -->
+      <!-- Footer: Avatar Stack + Time -->
       <div class="project-card__footer">
-        <div class="project-card__owner">
-          <a-avatar :size="24" :src="ownerAvatar">
-            {{ project.ownerName?.charAt(0) || 'U' }}
-          </a-avatar>
-          <span>{{ project.ownerName || '未知' }}</span>
+        <div class="project-card__avatars">
+          <div
+            v-for="i in Math.min(memberCount, 4)"
+            :key="i"
+            class="project-card__avatar"
+            :style="{ backgroundColor: avatarColors[(i - 1) % avatarColors.length] }"
+          >
+            {{ getAvatarLetter(i) }}
+          </div>
+          <div v-if="memberCount > 4" class="project-card__avatar project-card__avatar--more">
+            +{{ memberCount - 4 }}
+          </div>
         </div>
         <div class="project-card__time">
           <ClockCircleOutlined />
-          <span>{{ formatDate(project.updatedAt) }}</span>
+          <span>{{ timeAgo }}</span>
         </div>
       </div>
     </div>
-  </a-card>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -129,30 +132,19 @@ import {
   FileTextOutlined,
   ClockCircleOutlined
 } from '@ant-design/icons-vue'
-import type { Project, ProjectStatus, ProjectPriority } from '@/types/project'
+import type { Project } from '@/types/project'
 import { formatDistanceToNow } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
 
-/**
- * 组件属性
- */
 interface Props {
-  /** 项目数据 */
   project: Project
-  /** 是否可悬停 */
   hoverable?: boolean
-  /** 所有者头像 */
-  ownerAvatar?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  hoverable: true,
-  ownerAvatar: ''
+  hoverable: true
 })
 
-/**
- * 组件事件
- */
 interface Emits {
   (e: 'click', project: Project): void
   (e: 'edit', project: Project): void
@@ -163,222 +155,293 @@ interface Emits {
 
 const emit = defineEmits<Emits>()
 
-/**
- * 图标组件
- */
-const iconComponent = computed(() => {
-  // 可以根据项目类型返回不同的图标
-  return null
+const avatarColors = ['#22d3ee', '#818cf8', '#34d399', '#fbbf24', '#f87171']
+const avatarLetters = ['管', '张', '李', '王', '赵', '孙']
+
+const memberCount = computed(() => props.project.memberCount || 0)
+const isArchived = computed(() => {
+  const s = props.project.status as number | string
+  return s === 3 || s === 'ARCHIVED'
 })
 
-/**
- * 获取状态颜色
- */
-const getStatusColor = (status: ProjectStatus): string => {
-  const colorMap: Record<ProjectStatus, string> = {
-    0: 'default', // 规划中
-    1: 'processing', // 进行中
-    2: 'success', // 已完成
-    3: 'warning', // 已归档
-    4: 'error' // 已暂停
+const coverStyle = computed(() => {
+  const color = props.project.color || '#22d3ee'
+  return {
+    background: `linear-gradient(135deg, ${color}40 0%, ${color}15 100%)`
   }
-  return colorMap[status] || 'default'
-}
+})
 
-/**
- * 获取状态文本
- */
-const getStatusText = (status: ProjectStatus): string => {
-  const textMap: Record<ProjectStatus, string> = {
-    0: '规划中',
-    1: '进行中',
-    2: '已完成',
-    3: '已归档',
-    4: '已暂停'
+const ringStyle = computed(() => {
+  const progress = props.project.progress || 0
+  const circumference = 2 * Math.PI * 18
+  const offset = circumference - (progress / 100) * circumference
+  const color = props.project.color || '#22d3ee'
+  return {
+    strokeDasharray: `${circumference} ${circumference}`,
+    strokeDashoffset: offset,
+    stroke: color
   }
-  return textMap[status] || '未知'
-}
+})
 
-/**
- * 获取优先级颜色
- */
-const getPriorityColor = (priority: ProjectPriority): string => {
-  const colorMap: Record<ProjectPriority, string> = {
-    0: 'default', // 低
-    1: 'blue', // 中
-    2: 'orange', // 高
-    3: 'red' // 紧急
+const statusText = computed(() => {
+  const map: Record<string | number, string> = {
+    0: '规划中', 1: '进行中', 2: '已完成', 3: '已归档', 4: '已暂停',
+    'PLANNING': '规划中', 'ACTIVE': '进行中', 'COMPLETED': '已完成',
+    'ARCHIVED': '已归档', 'PAUSED': '已暂停'
   }
-  return colorMap[priority] || 'default'
-}
+  return map[props.project.status] || '未知'
+})
 
-/**
- * 获取优先级文本
- */
-const getPriorityText = (priority: ProjectPriority): string => {
-  const textMap: Record<ProjectPriority, string> = {
-    0: '低优先级',
-    1: '中优先级',
-    2: '高优先级',
-    3: '紧急'
-  }
-  return textMap[priority] || '未知'
-}
+const priorityText = computed(() => {
+  const map: Record<number, string> = { 0: '低', 1: '中', 2: '高', 3: '紧急' }
+  return map[props.project.priority as number] || '普通'
+})
 
-/**
- * 获取进度条颜色
- */
-const getProgressColor = (progress: number): string => {
-  if (progress < 30) return '#ff4d4f'
-  if (progress < 70) return '#faad14'
-  return '#52c41a'
-}
-
-/**
- * 格式化日期
- */
-const formatDate = (date: string): string => {
+const timeAgo = computed((): string => {
   try {
-    return formatDistanceToNow(new Date(date), {
+    return formatDistanceToNow(new Date(props.project.updatedAt || Date.now()), {
       addSuffix: true,
       locale: zhCN
     })
   } catch {
-    return date
+    return '-'
   }
+})
+
+function getAvatarLetter(i: number): string {
+  return avatarLetters[(i - 1) % avatarLetters.length] || '?'
 }
 
-/**
- * 处理卡片点击
- */
-const handleClick = () => {
+function handleClick() {
   emit('click', props.project)
 }
 
-/**
- * 处理菜单点击
- */
-const handleMenuClick = ({ key }: { key: string }) => {
+function handleMenuClick({ key }: { key: string }) {
   switch (key) {
-    case 'edit':
-      emit('edit', props.project)
-      break
-    case 'delete':
-      emit('delete', props.project)
-      break
-    case 'archive':
-      emit('archive', props.project)
-      break
-    case 'restore':
-      emit('restore', props.project)
-      break
+    case 'edit': emit('edit', props.project); break
+    case 'delete': emit('delete', props.project); break
+    case 'archive': emit('archive', props.project); break
+    case 'restore': emit('restore', props.project); break
   }
 }
 </script>
 
 <style lang="scss" scoped>
 .project-card {
-  height: 100%;
-  transition: all 0.3s ease;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease;
 
   &--hover:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    border-color: var(--border-default);
+
+    .project-card__cover-overlay {
+      opacity: 0.15;
+    }
   }
 
-  &__header {
+  &__cover {
+    position: relative;
+    height: 72px;
+    padding: 16px;
     display: flex;
-    align-items: center;
-    gap: 12px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  &__cover-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, var(--bg-secondary) 100%);
+    opacity: 0.25;
+    transition: opacity 0.3s ease;
+  }
+
+  &__cover-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
   }
 
   &__icon {
     width: 40px;
     height: 40px;
-    border-radius: 8px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
-    font-size: 20px;
+    font-size: 18px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     flex-shrink: 0;
   }
 
-  &__title {
-    flex: 1;
-    min-width: 0;
+  &__menu-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    font-size: 14px;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  &__body {
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__header-text {
+    margin-top: -4px;
   }
 
   &__name {
     margin: 0;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
   }
 
   &__code {
-    font-size: 12px;
-    color: #8c8c8c;
-  }
-
-  &__content {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
   }
 
   &__description {
     margin: 0;
-    color: #595959;
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    line-height: 1.5;
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
-    min-height: 44px;
+    min-height: 36px;
   }
 
   &__tags {
     display: flex;
-    flex-wrap: wrap;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
-  &__progress {
-    &-label {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      font-size: 14px;
+  &__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+
+    &--status-0,
+    &--status-PLANNING {
+      .project-card__tag-dot { background: #94a3b8; }
+    }
+    &--status-1,
+    &--status-ACTIVE {
+      .project-card__tag-dot { background: #22d3ee; }
+    }
+    &--status-2,
+    &--status-COMPLETED {
+      .project-card__tag-dot { background: #34d399; }
+    }
+    &--status-3,
+    &--status-ARCHIVED {
+      .project-card__tag-dot { background: #fbbf24; }
+    }
+    &--status-4,
+    &--status-PAUSED {
+      .project-card__tag-dot { background: #f87171; }
     }
 
-    &-value {
-      font-weight: 600;
-      color: #1890ff;
+    &--priority-3 {
+      background: rgba(248, 113, 113, 0.12);
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.2);
     }
+    &--priority-2 {
+      background: rgba(251, 191, 36, 0.12);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.2);
+    }
+    &--priority-1 {
+      background: rgba(34, 211, 238, 0.12);
+      color: #22d3ee;
+      border-color: rgba(34, 211, 238, 0.2);
+    }
+  }
+
+  &__tag-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  &__progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  &__progress-ring {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
   }
 
   &__stats {
     display: flex;
     gap: 16px;
-    padding: 12px 0;
-    border-top: 1px solid #f0f0f0;
-    border-bottom: 1px solid #f0f0f0;
   }
 
   &__stat {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    color: #595959;
+    gap: 5px;
+    font-size: var(--font-size-sm);
+    color: var(--text-tertiary);
 
-    .anticon {
-      color: #8c8c8c;
+    :deep(.anticon) {
+      font-size: 14px;
+      color: var(--text-muted);
     }
   }
 
@@ -388,20 +451,105 @@ const handleMenuClick = ({ key }: { key: string }) => {
     align-items: center;
   }
 
-  &__owner {
+  &__avatars {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    color: #595959;
+  }
+
+  &__avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: var(--font-weight-medium);
+    color: white;
+    border: 2px solid var(--bg-secondary);
+    margin-left: -6px;
+    flex-shrink: 0;
+
+    &:first-child {
+      margin-left: 0;
+    }
+
+    &--more {
+      background: var(--bg-tertiary);
+      color: var(--text-tertiary);
+      font-size: 10px;
+      font-weight: var(--font-weight-semibold);
+    }
   }
 
   &__time {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: #8c8c8c;
+    gap: 5px;
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+
+    :deep(.anticon) {
+      font-size: 12px;
+    }
+  }
+}
+
+.progress-ring {
+  &__svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  &__bg {
+    fill: none;
+    stroke: var(--bg-tertiary);
+    stroke-width: 3;
+  }
+
+  &__fill {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &__value {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+}
+
+:global(.dark-menu) {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-subtle) !important;
+
+  .ant-dropdown-menu-item {
+    color: var(--text-secondary) !important;
+
+    &:hover {
+      background: var(--bg-tertiary) !important;
+    }
+
+    .anticon {
+      color: var(--text-tertiary) !important;
+    }
+  }
+
+  .ant-dropdown-menu-item-danger {
+    color: var(--accent-error) !important;
+  }
+
+  .ant-dropdown-menu-item-divider {
+    background: var(--border-subtle) !important;
   }
 }
 </style>
