@@ -1,268 +1,160 @@
 <template>
-  <div class="dashboard-enhanced">
-    <!-- 页面头部 -->
-    <div class="dashboard-header">
-      <h2>工作台</h2>
-      <a-space>
-        <a-button @click="handleRefresh" :loading="refreshing">
-          <template #icon><ReloadOutlined /></template>
-          刷新
-        </a-button>
-      </a-space>
+  <div class="dashboard-fusion-container">
+    <!-- Concentric Rings Warp Tunnel Background behind the workspace -->
+    <div class="warp-tunnel-bg">
+      <svg class="warp-svg" viewBox="0 0 1000 1000">
+        <circle class="ring ring-1" cx="500" cy="500" r="100"></circle>
+        <circle class="ring ring-2" cx="500" cy="500" r="220"></circle>
+        <circle class="ring ring-3" cx="500" cy="500" r="350"></circle>
+        <circle class="ring ring-4" cx="500" cy="500" r="480"></circle>
+        <line class="shuttle shuttle-1" x1="100" y1="100" x2="900" y2="900"></line>
+        <line class="shuttle shuttle-2" x1="900" y1="100" x2="100" y2="900"></line>
+      </svg>
     </div>
 
-    <!-- 统计卡片 -->
-    <StatsCards :stats="dashboardStats" :loading="statsLoading" style="margin-bottom: 16px" />
+    <!-- 顶栏：Warp Hub 角色穿梭快速选择阀 -->
+    <div class="warp-hub-bar glass-card-header">
+      <div class="brand">
+        <span class="logo-txt">ProManage</span>
+        <span class="logo-divider">/</span>
+        <span class="module-txt">智能协同工作台</span>
+      </div>
+      <div class="role-selector-wrap">
+        <span class="label">🚀 角色穿梭快速控制阀:</span>
+        <a-radio-group v-model:value="agentStore.activeRole" button-style="solid" size="small" @change="handleRoleChange">
+          <a-radio-button value="ROLE_PROJECT_MANAGER">项目经理 PM</a-radio-button>
+          <a-radio-button value="ROLE_DEVELOPER">开发工程师 Dev</a-radio-button>
+          <a-radio-button value="ROLE_QA">测试工程师 QA</a-radio-button>
+        </a-radio-group>
+      </div>
+    </div>
 
-    <!-- 图表区域 -->
-    <a-row :gutter="16" style="margin-bottom: 16px">
-      <a-col :xs="24" :lg="12">
-        <ProjectProgressChart
-          :data="projectProgress"
-          :loading="chartLoading"
-          @view-all="handleViewProjects"
-        />
-      </a-col>
+    <!-- 双轨双驱自适应网格 -->
+    <div class="dashboard-grid-layout">
+      <!-- 左栏 75% 区域: 动态挂载角色专属面板 -->
+      <div class="left-workbench-zone">
+        <transition name="workbench-fade" mode="out-in">
+          <PMWorkbench v-if="agentStore.activeRole === 'ROLE_PROJECT_MANAGER'" />
+          <DevWorkbench v-else-if="agentStore.activeRole === 'ROLE_DEVELOPER'" />
+          <QAWorkbench v-else-if="agentStore.activeRole === 'ROLE_QA'" />
+        </transition>
+      </div>
 
-      <a-col :xs="24" :lg="12">
-        <TeamActivityChart
-          :data="teamActivity"
-          :loading="chartLoading"
-          @days-change="handleTeamActivityDaysChange"
-        />
-      </a-col>
-    </a-row>
-
-    <!-- 最近活动 -->
-    <a-row :gutter="16">
-      <a-col :xs="24">
-        <RecentActivities
-          :activities="recentActivities"
-          :loading="activityLoading"
-          :has-more="hasMoreActivities"
-          @refresh="handleRefreshActivities"
-          @load-more="handleLoadMoreActivities"
-        />
-      </a-col>
-    </a-row>
+      <!-- 右栏 25% 区域: 常驻 Hermes 智能副驾驶 -->
+      <div class="right-copilot-zone">
+        <HermesCopilotCard />
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { message } from 'ant-design-vue'
-import { ReloadOutlined } from '@ant-design/icons-vue'
-import { dashboardApi } from '@/api/modules/dashboard'
-import type { DashboardStats, ProjectProgress, TeamActivity, Activity } from '@/api/modules/dashboard'
-import StatsCards from './components/StatsCards.vue'
-import ProjectProgressChart from './components/ProjectProgressChart.vue'
-import TeamActivityChart from './components/TeamActivityChart.vue'
-import RecentActivities from './components/RecentActivities.vue'
+import { useAgentStore } from '@/stores/modules/agent'
+import PMWorkbench from './components/PMWorkbench.vue'
+import DevWorkbench from './components/DevWorkbench.vue'
+import QAWorkbench from './components/QAWorkbench.vue'
+import HermesCopilotCard from './components/HermesCopilotCard.vue'
 
-/**
- * 组件状态
- */
-const router = useRouter()
-const refreshing = ref(false)
-const statsLoading = ref(false)
-const chartLoading = ref(false)
-const activityLoading = ref(false)
+const agentStore = useAgentStore()
 
-// 数据
-const dashboardStats = ref<DashboardStats>({
-  taskStats: { total: 0, completed: 0, inProgress: 0, pending: 0 },
-  projectStats: { total: 0, active: 0, completed: 0, archived: 0 },
-  changeStats: { total: 0, pending: 0, approved: 0, rejected: 0 },
-  testStats: { total: 0, pending: 0, passed: 0, failed: 0 }
-})
-
-const projectProgress = ref<ProjectProgress[]>([])
-const teamActivity = ref<TeamActivity[]>([])
-const recentActivities = ref<Activity[]>([])
-const hasMoreActivities = ref(false)
-const activityPage = ref(1)
-const activityPageSize = ref(20)
-
-// 自动刷新定时器
-let autoRefreshTimer: any = null
-
-/**
- * 获取Dashboard统计数据
- */
-const fetchDashboardStats = async () => {
-  statsLoading.value = true
-  try {
-    const res = await dashboardApi.getDashboardStats()
-    dashboardStats.value = res
-  } catch (error) {
-    console.error('获取统计数据失败:', error)
-    message.error('获取统计数据失败')
-  } finally {
-    statsLoading.value = false
-  }
+const handleRoleChange = () => {
+  agentStore.resetCopilot()
 }
-
-/**
- * 获取项目进度数据
- */
-const fetchProjectProgress = async () => {
-  chartLoading.value = true
-  try {
-    const res = await dashboardApi.getProjectProgress()
-    projectProgress.value = res
-  } catch (error) {
-    console.error('获取项目进度失败:', error)
-    message.error('获取项目进度失败')
-  } finally {
-    chartLoading.value = false
-  }
-}
-
-/**
- * 获取团队活跃度数据
- */
-const fetchTeamActivity = async (days: number = 30) => {
-  chartLoading.value = true
-  try {
-    const res = await dashboardApi.getTeamActivity(days)
-    teamActivity.value = res
-  } catch (error) {
-    console.error('获取团队活跃度失败:', error)
-    message.error('获取团队活跃度失败')
-  } finally {
-    chartLoading.value = false
-  }
-}
-
-/**
- * 获取最近活动
- */
-const fetchRecentActivities = async (append = false) => {
-  activityLoading.value = true
-  try {
-    const limit = activityPage.value * activityPageSize.value
-    const res = await dashboardApi.getRecentActivities(limit)
-    
-    if (append) {
-      recentActivities.value = [...recentActivities.value, ...res]
-    } else {
-      recentActivities.value = res
-    }
-
-    hasMoreActivities.value = res.length >= limit
-  } catch (error) {
-    console.error('获取最近活动失败:', error)
-    message.error('获取最近活动失败')
-  } finally {
-    activityLoading.value = false
-  }
-}
-
-/**
- * 刷新所有数据
- */
-const handleRefresh = async () => {
-  refreshing.value = true
-  try {
-    await Promise.all([
-      fetchDashboardStats(),
-      fetchProjectProgress(),
-      fetchTeamActivity(),
-      fetchRecentActivities()
-    ])
-    message.success('刷新成功')
-  } catch (error) {
-    message.error('刷新失败')
-  } finally {
-    refreshing.value = false
-  }
-}
-
-/**
- * 查看项目列表
- */
-const handleViewProjects = () => {
-  router.push('/projects')
-}
-
-/**
- * 处理团队活跃度天数变化
- */
-const handleTeamActivityDaysChange = (days: number) => {
-  fetchTeamActivity(days)
-}
-
-/**
- * 刷新活动
- */
-const handleRefreshActivities = () => {
-  activityPage.value = 1
-  fetchRecentActivities()
-}
-
-/**
- * 加载更多活动
- */
-const handleLoadMoreActivities = () => {
-  activityPage.value++
-  fetchRecentActivities(true)
-}
-
-/**
- * 启动自动刷新
- */
-const startAutoRefresh = () => {
-  // 每5分钟自动刷新
-  autoRefreshTimer = setInterval(() => {
-    handleRefresh()
-  }, 5 * 60 * 1000)
-}
-
-/**
- * 停止自动刷新
- */
-const stopAutoRefresh = () => {
-  if (autoRefreshTimer) {
-    clearInterval(autoRefreshTimer)
-    autoRefreshTimer = null
-  }
-}
-
-/**
- * 组件挂载
- */
-onMounted(() => {
-  // 初始加载数据
-  handleRefresh()
-  
-  // 启动自动刷新
-  startAutoRefresh()
-})
-
-/**
- * 组件卸载
- */
-onUnmounted(() => {
-  stopAutoRefresh()
-})
 </script>
 
 <style scoped lang="scss">
-.dashboard-enhanced {
+.dashboard-fusion-container {
+  position: relative;
+  min-height: calc(100vh - 64px);
   padding: 24px;
-
-  .dashboard-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-
-    h2 {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 600;
+  overflow: hidden;
+}
+.warp-tunnel-bg {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.12;
+  .warp-svg {
+    width: 100%; height: 100%;
+    .ring {
+      fill: none;
+      stroke: #1890ff;
+      stroke-width: 1.5;
+      stroke-dasharray: 10, 15;
+      transform-origin: 500px 500px;
+      &.ring-1 { animation: rotateRing 25s linear infinite; }
+      &.ring-2 { animation: rotateRing 40s linear infinite reverse; }
+      &.ring-3 { animation: rotateRing 60s linear infinite; }
+      &.ring-4 { animation: rotateRing 85s linear infinite reverse; }
+    }
+    .shuttle {
+      stroke: #1890ff;
+      stroke-width: 1;
+      stroke-dasharray: 15, 300;
+      animation: warpShuttle 3s infinite linear;
+      &.shuttle-2 { animation-delay: 1.5s; }
     }
   }
+}
+@keyframes rotateRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes warpShuttle {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 330; }
+}
+.warp-hub-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(10, 15, 30, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 14px 20px;
+  backdrop-filter: blur(8px);
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 10;
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    .logo-txt { font-weight: bold; font-size: 16px; color: #1890ff; text-shadow: 0 0 8px rgba(24,144,255,0.4); }
+    .logo-divider { color: #595959; }
+    .module-txt { font-size: 14px; color: #e8e8e8; }
+  }
+  .role-selector-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    .label { font-size: 12px; color: #8c8c8c; }
+  }
+}
+.dashboard-grid-layout {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: 24px;
+  position: relative;
+  z-index: 10;
+}
+.left-workbench-zone {
+  min-width: 0; // prevent flex / grid blowout
+}
+.right-copilot-zone {
+  min-width: 280px;
+}
+.workbench-fade-enter-active,
+.workbench-fade-leave-active {
+  transition: all 0.25s ease;
+}
+.workbench-fade-enter-from {
+  opacity: 0;
+  transform: translateX(-15px);
+}
+.workbench-fade-leave-to {
+  opacity: 0;
+  transform: translateX(15px);
 }
 </style>
