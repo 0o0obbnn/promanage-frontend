@@ -182,30 +182,30 @@ export const useAgentStore = defineStore('agent', () => {
     // 2. 检索历史记忆 (RAG)
     cotTree.value.push({ id: '2', stepNumber: 2, type: 'retrieval', label: '调取向量数据库检索类似 Bug 修复历史...', status: 'running' })
     await sleep(1200)
-    cotTree.value[1].status = 'success'
-    cotTree.value[1].details = '检索成功：在 3 周前曾出现过类似的【Avatar 成员列表渲染异常】。当时由前端李四通过在 projectStore.ts 中加入 || [] 兜底数组解决。置信度：92%'
+    cotTree.value[1]!.status = 'success'
+    cotTree.value[1]!.details = '检索成功：在 3 周前曾出现过类似的【Avatar 成员列表渲染异常】。当时由前端李四通过在 projectStore.ts 中加入 || [] 兜底数组解决。置信度：92%'
 
     // 3. 启动子智能体 (Agent-QA & Agent-Dev 协同)
     cotTree.value.push({ id: '3', stepNumber: 3, type: 'tool_call', label: '分派子智能体并发处理：Agent-QA 启动 Headless Chrome 拍照；Agent-Dev 分析源码', status: 'running' })
-    activeSubAgents.value[0].status = 'working'
-    activeSubAgents.value[0].currentAction = 'Playwright Headless 截图审计中...'
-    activeSubAgents.value[0].progress = 30
-    activeSubAgents.value[2].status = 'working'
-    activeSubAgents.value[2].currentAction = '检索 projectStore.ts 和 Detail.vue 源码...'
-    activeSubAgents.value[2].progress = 50
+    activeSubAgents.value[0]!.status = 'working'
+    activeSubAgents.value[0]!.currentAction = 'Playwright Headless 截图审计中...'
+    activeSubAgents.value[0]!.progress = 30
+    activeSubAgents.value[2]!.status = 'working'
+    activeSubAgents.value[2]!.currentAction = '检索 projectStore.ts 和 Detail.vue 源码...'
+    activeSubAgents.value[2]!.progress = 50
     await sleep(1500)
 
-    activeSubAgents.value[0].progress = 100
-    activeSubAgents.value[2].progress = 100
-    cotTree.value[2].status = 'success'
-    cotTree.value[2].details = 'Agent-QA 发现详情页成员列表在 1280px 宽度下因为 DOM 加载延时发生 Null-Pointer 报错致使组件崩溃。\nAgent-Dev 精准匹配错误在 src/views/project/Detail.vue L368。'
+    activeSubAgents.value[0]!.progress = 100
+    activeSubAgents.value[2]!.progress = 100
+    cotTree.value[2]!.status = 'success'
+    cotTree.value[2]!.details = 'Agent-QA 发现详情页成员列表在 1280px 宽度下因为 DOM 加载延时发生 Null-Pointer 报错致使组件崩溃。\nAgent-Dev 精准匹配错误在 src/views/project/Detail.vue L368。'
 
     // 4. 自愈修复：尝试编写修复代码
     cotTree.value.push({ id: '4', stepNumber: 4, type: 'error', label: '代码试错与自愈中：尝试注入 DOM 等待加载等待时间，重跑测试...', status: 'running' })
     mainStatus.value = 'recovering'
     await sleep(1500)
-    cotTree.value[3].status = 'success'
-    cotTree.value[3].details = '自愈验证成功！通过在 Detail.vue 中挂载 wait_for_selector(L368) 替代原有的直接渲染，UI 崩溃问题解决。测试流水线在沙箱重试通过。'
+    cotTree.value[3]!.status = 'success'
+    cotTree.value[3]!.details = '自愈验证成功！通过在 Detail.vue 中挂载 wait_for_selector(L368) 替代原有的直接渲染，UI 崩溃问题解决。测试流水线 in 沙箱重试通过。'
 
     // 5. 敏感操作拦截 (Human-in-the-Loop 审批阻断)
     cotTree.value.push({ id: '5', stepNumber: 5, type: 'approval', label: '安全红线拦截：准备向代码库提交 Hotfix 修复代码并创建 Pull Request', status: 'running' })
@@ -224,8 +224,8 @@ export const useAgentStore = defineStore('agent', () => {
   const approveAction = async () => {
     if (!pendingApproval.value) return
     mainStatus.value = 'executing'
-    cotTree.value[4].status = 'success'
-    cotTree.value[4].details = `用户已授权！PR 已成功提交并合并入主分支。对应的 Bug [#381] 已自动变更为 [已解决] 状态。`
+    cotTree.value[4]!.status = 'success'
+    cotTree.value[4]!.details = `用户已授权！PR 已成功提交并合并入主分支。对应的 Bug [#381] 已自动变更为 [已解决] 状态。`
     pendingApproval.value = null
 
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -262,8 +262,8 @@ export const useAgentStore = defineStore('agent', () => {
   const rejectAction = () => {
     if (!pendingApproval.value) return
     mainStatus.value = 'idle'
-    cotTree.value[4].status = 'failed'
-    cotTree.value[4].details = `用户拒绝了操作授权。Agent 执行已被安全中止。本次自动修复的代码已在本地沙箱安全清除，未对代码库造成影响。`
+    cotTree.value[4]!.status = 'failed'
+    cotTree.value[4]!.details = `用户拒绝了操作授权。Agent 执行已被安全中止。本次自动修复的代码已在本地沙箱安全清除，未对代码库造成影响。`
     pendingApproval.value = null
 
     activeSubAgents.value.forEach(a => {
@@ -301,13 +301,13 @@ export const useAgentStore = defineStore('agent', () => {
     ]
 
     // 第一步立即推入，确保测试同步期待
-    cotTree.value.push(mockSteps[0])
+    cotTree.value.push(mockSteps[0]!)
 
     const runSteps = async () => {
       for (let i = 1; i < mockSteps.length; i++) {
         await new Promise(resolve => setTimeout(resolve, 300))
-        cotTree.value.push(mockSteps[i])
-        if (mockSteps[i].nodeType === 'approval') {
+        cotTree.value.push(mockSteps[i]!)
+        if (mockSteps[i]!.nodeType === 'approval') {
           copilotState.value = 'waiting_approval'
           pendingApproval.value = {
             approvalId: `APP-${id}`,
@@ -341,13 +341,13 @@ export const useAgentStore = defineStore('agent', () => {
       { id: '3', stepNumber: 3, nodeType: 'approval', type: 'approval', label: '待 PM 授权自动下发 3 个子卡片', status: 'pending' }
     ]
 
-    cotTree.value.push(steps[0])
+    cotTree.value.push(steps[0]!)
 
     const runSteps = async () => {
       for (let i = 1; i < steps.length; i++) {
         await new Promise(resolve => setTimeout(resolve, 300))
-        cotTree.value.push(steps[i])
-        if (steps[i].nodeType === 'approval') {
+        cotTree.value.push(steps[i]!)
+        if (steps[i]!.nodeType === 'approval') {
           copilotState.value = 'waiting_approval'
           pendingApproval.value = {
             approvalId: `APP-${id}`,
@@ -379,12 +379,12 @@ export const useAgentStore = defineStore('agent', () => {
       { id: '3', stepNumber: 3, nodeType: 'success', type: 'success', label: '测试用例自动修正完成，测试成功通过！', status: 'success' }
     ]
 
-    cotTree.value.push(steps[0])
+    cotTree.value.push(steps[0]!)
 
     const runSteps = async () => {
       for (let i = 1; i < steps.length; i++) {
         await new Promise(resolve => setTimeout(resolve, 300))
-        cotTree.value.push(steps[i])
+        cotTree.value.push(steps[i]!)
       }
       copilotState.value = 'completed'
     }
