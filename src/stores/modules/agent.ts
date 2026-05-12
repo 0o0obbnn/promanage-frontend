@@ -273,51 +273,104 @@ export const useAgentStore = defineStore('agent', () => {
     })
   }
 
+  const resetCopilot = () => {
+    copilotState.value = 'idle'
+    currentContext.value = { routePath: '/', routeName: 'Dashboard' }
+    cotTree.value = []
+    pendingApproval.value = null
+  }
+
   /**
    * 触发自愈 (Self-Heal) 模拟动作，服务于集成测试与前端大屏交互
    */
   const triggerSelfHeal = async (id: string, title: string) => {
+    resetCopilot()
     copilotState.value = 'thinking'
     currentContext.value = {
-      ...currentContext.value,
       id,
-      title,
-      type: activeRole.value === 'ROLE_PROJECT_MANAGER' ? 'PM' : activeRole.value === 'ROLE_QA' ? 'QA' : 'DEV'
+      title: `自愈缺陷: ${title}`,
+      type: 'DEV',
+      routePath: '/dashboard',
+      routeName: 'Dashboard'
     }
 
-    cotTree.value = [
-      {
-        id: '1',
-        stepNumber: 1,
-        type: 'event',
-        nodeType: 'event',
-        label: `检测到 ${id} 的异常状态`,
-        details: `正在针对: "${title}" 启动 Hermes 根因诊断与关联性推演。`,
-        status: 'success'
-      },
-      {
-        id: '2',
-        stepNumber: 2,
-        type: 'retrieval',
-        nodeType: 'retrieval',
-        label: '调取本地与云端 RAG 知识库，比对历史重构记录...',
-        details: '已拉取最近 3 个月的冲突修复补丁。置信度 96%。',
-        status: 'running'
-      }
+    const mockSteps: CotNode[] = [
+      { id: '1', stepNumber: 1, nodeType: 'retrieval', type: 'retrieval', label: '正在定位源文件 ProjectCard.vue', status: 'success' },
+      { id: '2', stepNumber: 2, nodeType: 'tool_call', type: 'tool_call', label: '沙箱内运行复现用例并自动生成补丁', status: 'success' },
+      { id: '3', stepNumber: 3, nodeType: 'approval', type: 'approval', label: '申请合并代码 PR 补丁', status: 'pending' }
     ]
 
-    await new Promise(resolve => setTimeout(resolve, 100))
-    cotTree.value[1].status = 'success'
-    
-    cotTree.value.push({
-      id: '3',
-      stepNumber: 3,
-      type: 'tool_call',
-      nodeType: 'tool_call',
-      label: '自主沙箱验证与编译调试中...',
-      details: '正在尝试重构对应模块的代码并运行单元测试以定位 Bug。',
-      status: 'success'
-    })
+    for (let i = 0; i < mockSteps.length; i++) {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      cotTree.value.push(mockSteps[i])
+      if (mockSteps[i].nodeType === 'approval') {
+        copilotState.value = 'waiting_approval'
+        pendingApproval.value = {
+          approvalId: `APP-${id}`,
+          title: '排查布局自适应折叠 PR',
+          action: 'git apply patch_flex_fix.diff',
+          expectedOutcome: '所有布局重构测试 100% 通过',
+          codeDiffBefore: `  .card-priority {\n-   flex-shrink: 1;\n+   flex-shrink: 0;\n    font-size: 12px;\n  }`,
+          codeDiffAfter: `  .card-priority {\n+   flex-shrink: 0;\n+   flex-wrap: wrap;\n    font-size: 12px;\n  }`
+        }
+      }
+    }
+  }
+
+  const triggerRequirementSplit = async (id: string, title: string) => {
+    resetCopilot()
+    copilotState.value = 'thinking'
+    currentContext.value = {
+      id,
+      title: `分解需求: ${title}`,
+      type: 'PM',
+      routePath: '/dashboard',
+      routeName: 'Dashboard'
+    }
+
+    const steps: CotNode[] = [
+      { id: '1', stepNumber: 1, nodeType: 'retrieval', type: 'retrieval', label: '拉取现有类似上传卡片模板', status: 'success' },
+      { id: '2', stepNumber: 2, nodeType: 'tool_call', type: 'tool_call', label: '利用 LLM 自动匹配最适合的开发团队', status: 'success' },
+      { id: '3', stepNumber: 3, nodeType: 'approval', type: 'approval', label: '待 PM 授权自动下发 3 个子卡片', status: 'pending' }
+    ]
+
+    for (let i = 0; i < steps.length; i++) {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      cotTree.value.push(steps[i])
+      if (steps[i].nodeType === 'approval') {
+        copilotState.value = 'waiting_approval'
+        pendingApproval.value = {
+          approvalId: `APP-${id}`,
+          title: '发布拆分后的敏捷任务卡',
+          action: 'Create tasks inside Pinia Stores',
+          expectedOutcome: '自动下发 3 个子工单给小张、阿伟、QA智脑'
+        }
+      }
+    }
+  }
+
+  const triggerPipelineScan = async (id: string, title: string) => {
+    resetCopilot()
+    copilotState.value = 'thinking'
+    currentContext.value = {
+      id,
+      title: `排查流水线: ${title}`,
+      type: 'QA',
+      routePath: '/dashboard',
+      routeName: 'Dashboard'
+    }
+
+    const steps: CotNode[] = [
+      { id: '1', stepNumber: 1, nodeType: 'retrieval', type: 'retrieval', label: '拉取流水线 CI/CD 失败控制台日志', status: 'success' },
+      { id: '2', stepNumber: 2, nodeType: 'tool_call', type: 'tool_call', label: '触发 Headless 模拟录屏 & 智能截屏分析', status: 'success' },
+      { id: '3', stepNumber: 3, nodeType: 'success', type: 'success', label: '测试用例自动修正完成，测试成功通过！', status: 'success' }
+    ]
+
+    for (let i = 0; i < steps.length; i++) {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      cotTree.value.push(steps[i])
+    }
+    copilotState.value = 'completed'
   }
 
   /**
@@ -326,26 +379,20 @@ export const useAgentStore = defineStore('agent', () => {
   const resolveApproval = async (status: 'approved' | 'rejected') => {
     if (status === 'approved') {
       copilotState.value = 'completed'
+      cotTree.value.forEach(s => {
+        if (s.nodeType === 'approval' || s.type === 'approval') s.status = 'success'
+      })
       cotTree.value.push({
         id: Math.random().toString(36).substring(2, 6),
         stepNumber: cotTree.value.length + 1,
         type: 'success',
         nodeType: 'success',
-        label: '授权成功，补丁已合入主代码库！',
+        label: '授权任务发布与合并执行成功！',
         details: 'Hermes 协作流程执行完毕。所有监控指标正常，技能进化闭环沉淀。',
         status: 'success'
       })
     } else {
-      copilotState.value = 'idle'
-      cotTree.value.push({
-        id: Math.random().toString(36).substring(2, 6),
-        stepNumber: cotTree.value.length + 1,
-        type: 'error',
-        nodeType: 'error',
-        label: '操作被驳回',
-        details: '安全红线拦截：所有临时沙箱修改已销毁。',
-        status: 'failed'
-      })
+      resetCopilot()
     }
     pendingApproval.value = null
   }
@@ -373,7 +420,10 @@ export const useAgentStore = defineStore('agent', () => {
     runE2EPipelineSimulation,
     approveAction,
     rejectAction,
+    resetCopilot,
     triggerSelfHeal,
+    triggerRequirementSplit,
+    triggerPipelineScan,
     resolveApproval
   }
 })
