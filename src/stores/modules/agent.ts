@@ -21,6 +21,20 @@ export interface ChatMessage {
   timestamp: number
 }
 
+export interface DraftTask {
+  id: string
+  title: string
+  assignee: string
+  priority: 'Critical' | 'High' | 'Medium' | 'Low'
+}
+
+export interface WhatIfScenario {
+  originalDate: string
+  predictedDate: string
+  criticalPathChange: string
+  riskLevel: 'Red' | 'Yellow' | 'Green'
+}
+
 export interface CotNode {
   id: string
   stepNumber: number
@@ -65,6 +79,20 @@ export const useAgentStore = defineStore('agent', () => {
   // 融合工作台新状态
   const activeRole = ref<'ROLE_PROJECT_MANAGER' | 'ROLE_DEVELOPER' | 'ROLE_QA'>('ROLE_DEVELOPER')
   const copilotState = ref<'idle' | 'thinking' | 'waiting_approval' | 'completed'>('idle')
+  
+  // 今日晨间简报与反模式状态
+  const dailyPulseBrief = ref<string>('早安，项目经理！今天项目整体健康度为 94%。昨夜 Hermes 自动协助开发人员自愈了 2 个白屏崩溃 Bug；目前有 1 项付款需求亟待拆解。')
+  const antiPatterns = ref<Array<{ id: string; type: string; title: string; desc: string; severity: 'Red' | 'Yellow' }>>([
+    { id: 'ap-1', type: 'Scope Creep', title: '需求漫灌', desc: '本周期需求量超出前端开发承诺容量的 150%。', severity: 'Yellow' },
+    { id: 'ap-2', type: 'Parallel Explosion', title: '并行爆炸', desc: '核心开发人员“阿伟”同时负责了超过 4 个并行高优里程碑。', severity: 'Red' }
+  ])
+
+  // HIL 对话与草稿/What-If 状态
+  const chatMessages = ref<ChatMessage[]>([])
+  const activeDraftType = ref<'requirement_split' | 'what_if_simulation' | 'weekly_report' | null>(null)
+  const draftTasks = ref<DraftTask[]>([])
+  const draftWeeklyReport = ref<string>('')
+  const whatIfResult = ref<WhatIfScenario | null>(null)
   
   // 1. 思维链 CoT 树
   const cotTree = ref<CotNode[]>([])
@@ -335,10 +363,16 @@ export const useAgentStore = defineStore('agent', () => {
       routeName: 'Dashboard'
     }
 
+    activeDraftType.value = 'requirement_split'
+    draftTasks.value = [
+      { id: 'task-1', title: '前端图片拉伸与高保真比例裁剪组件', assignee: '小明', priority: 'High' },
+      { id: 'task-2', title: '后端 OSS 签名直传与 Token 颁发接口', assignee: '阿伟', priority: 'High' }
+    ]
+
     const steps: CotNode[] = [
       { id: '1', stepNumber: 1, nodeType: 'retrieval', type: 'retrieval', label: '拉取现有类似上传卡片模板', status: 'success' },
       { id: '2', stepNumber: 2, nodeType: 'tool_call', type: 'tool_call', label: '利用 LLM 自动匹配最适合的开发团队', status: 'success' },
-      { id: '3', stepNumber: 3, nodeType: 'approval', type: 'approval', label: '待 PM 授权自动下发 3 个子卡片', status: 'pending' }
+      { id: '3', stepNumber: 3, nodeType: 'approval', type: 'approval', label: '待 PM 授权自动下发子卡片', status: 'pending' }
     ]
 
     cotTree.value.push(steps[0]!)
@@ -353,13 +387,185 @@ export const useAgentStore = defineStore('agent', () => {
             approvalId: `APP-${id}`,
             title: '发布拆分后的敏捷任务卡',
             action: 'Create tasks inside Pinia Stores',
-            expectedOutcome: '自动下发 3 个子工单给小张、阿伟、QA智脑'
+            expectedOutcome: '自动下发子工单给相关开发和测试人员'
           }
         }
       }
     }
 
     runSteps()
+  }
+
+  const triggerWhatIfSimulation = async (id: string, title: string) => {
+    resetCopilot()
+    copilotState.value = 'thinking'
+    currentContext.value = {
+      id,
+      title: `排期模拟: ${title}`,
+      type: 'PM',
+      routePath: '/dashboard',
+      routeName: 'Dashboard'
+    }
+
+    activeDraftType.value = 'what_if_simulation'
+    whatIfResult.value = {
+      originalDate: '2026-06-01',
+      predictedDate: '2026-06-05',
+      criticalPathChange: '由于支付接口联调受卡点，关键路径整体延期 4 天',
+      riskLevel: 'Yellow'
+    }
+
+    const steps: CotNode[] = [
+      { id: 'w1', stepNumber: 1, nodeType: 'retrieval', type: 'retrieval', label: '分析当前甘特图依赖和人力饱和度', status: 'success' },
+      { id: 'w2', stepNumber: 2, nodeType: 'tool_call', type: 'tool_call', label: '运行 CPM (关键路径法) 排期预测引擎', status: 'success' },
+      { id: 'w3', stepNumber: 3, nodeType: 'approval', type: 'approval', label: '排期模拟计算完成，待授权应用', status: 'pending' }
+    ]
+    cotTree.value.push(steps[0]!)
+
+    const runSteps = async () => {
+      for (let i = 1; i < steps.length; i++) {
+        await new Promise(resolve => setTimeout(resolve, 300))
+        cotTree.value.push(steps[i]!)
+        if (steps[i]!.nodeType === 'approval') {
+          copilotState.value = 'waiting_approval'
+        }
+      }
+    }
+    runSteps()
+  }
+
+  const triggerWeeklyReport = async () => {
+    resetCopilot()
+    copilotState.value = 'thinking'
+    currentContext.value = {
+      id: 'rep-01',
+      title: '一键生成项目周报',
+      type: 'PM',
+      routePath: '/dashboard',
+      routeName: 'Dashboard'
+    }
+
+    activeDraftType.value = 'weekly_report'
+    draftWeeklyReport.value = `### 本周项目周报草稿
+- **进度概况**：ProManage-Frontend 开发工作整体就绪 85%。
+- **已完成项**：交付了全新的多工作台融合架构；QA 单元测试覆盖率达 100%。
+- **核心风险**：由于小明请假，前端团队可用负载略高，存在轻微延期隐患。
+- **下周计划**：完成 PM 晨间智脑驾驶舱（Morning Cockpit）上线与人机纠错双反馈环联调。`
+
+    const steps: CotNode[] = [
+      { id: 'rep1', stepNumber: 1, nodeType: 'retrieval', type: 'retrieval', label: '检索本周所有代码 Commit、工单流转与测试流水线', status: 'success' },
+      { id: 'rep2', stepNumber: 2, nodeType: 'success', type: 'success', label: '成功根据项目多源异构数据生成定制化周报', status: 'success' }
+    ]
+    cotTree.value.push(steps[0]!)
+
+    const runSteps = async () => {
+      for (let i = 1; i < steps.length; i++) {
+        await new Promise(resolve => setTimeout(resolve, 300))
+        cotTree.value.push(steps[i]!)
+      }
+      copilotState.value = 'waiting_approval'
+    }
+    runSteps()
+  }
+
+  const triggerPromptCorrection = async (prompt: string) => {
+    chatMessages.value.push({
+      id: Math.random().toString(36).substring(2, 6),
+      role: 'user',
+      content: prompt,
+      timestamp: Date.now()
+    })
+
+    copilotState.value = 'thinking'
+    
+    const isTest = typeof process !== 'undefined' && process.env.NODE_ENV === 'test'
+    await new Promise(resolve => setTimeout(resolve, isTest ? 1 : 500))
+
+    if (activeDraftType.value === 'requirement_split') {
+      if (prompt.includes('安全审计')) {
+        draftTasks.value.push({
+          id: 'task-sec',
+          title: '安全审计与接口漏洞扫描任务',
+          assignee: 'QA智脑',
+          priority: 'High'
+        })
+      }
+      if (prompt.includes('小李')) {
+        draftTasks.value.forEach(t => {
+          if (t.title.includes('前端')) {
+            t.assignee = '小李'
+          }
+        })
+      }
+      chatMessages.value.push({
+        id: Math.random().toString(36).substring(2, 6),
+        role: 'assistant',
+        content: '已根据您的纠偏指令重新优化了需求拆解方案：已将前端组件任务指派给小李，并新增了安全审计子任务！',
+        timestamp: Date.now()
+      })
+    } else if (activeDraftType.value === 'what_if_simulation') {
+      if (prompt.includes('增加1位后端') || prompt.includes('增加1个后端')) {
+        whatIfResult.value = {
+          originalDate: '2026-06-01',
+          predictedDate: '2026-05-31',
+          criticalPathChange: '增加小张作为后端资源，瓶颈支付接口工时缩减 2 天，发版预测提前 1 天！',
+          riskLevel: 'Green'
+        }
+      }
+      chatMessages.value.push({
+        id: Math.random().toString(36).substring(2, 6),
+        role: 'assistant',
+        content: '排期模拟重新计算完成。已在 CPM 关键路径中为您追加 1 名后端工程师，延期风险完全消除！',
+        timestamp: Date.now()
+      })
+    } else if (activeDraftType.value === 'weekly_report') {
+      if (prompt.includes('简练') || prompt.includes('高管')) {
+        draftWeeklyReport.value = `### 周报摘要 (高管视角)
+- **核心结论**：项目整体进度平稳，下周如期交付。
+- **关键风险**：前端人员亏空对冲中，建议高管协调运维团队提早配合部署。`
+      }
+      chatMessages.value.push({
+        id: Math.random().toString(36).substring(2, 6),
+        role: 'assistant',
+        content: '已为您切换至【高管简练视角】，周报草稿已提炼完成 Jockey。',
+        timestamp: Date.now()
+      })
+    }
+
+    copilotState.value = 'waiting_approval'
+  }
+
+  const updateDraftTask = (id: string, updatedFields: Partial<DraftTask>) => {
+    const task = draftTasks.value.find(t => t.id === id)
+    if (task) {
+      Object.assign(task, updatedFields)
+    }
+  }
+
+  const deleteDraftTask = (id: string) => {
+    draftTasks.value = draftTasks.value.filter(t => t.id !== id)
+  }
+
+  const addDraftTask = () => {
+    draftTasks.value.push({
+      id: `new-${Math.random().toString(36).substring(2, 6)}`,
+      title: '新拆解子任务',
+      assignee: '未指派',
+      priority: 'Medium'
+    })
+  }
+
+  const applyDraftToProduction = () => {
+    copilotState.value = 'completed'
+    cotTree.value.push({
+      id: `success-${Math.random().toString(36).substring(2, 6)}`,
+      stepNumber: cotTree.value.length + 1,
+      type: 'success',
+      nodeType: 'success',
+      label: '中央草稿方案授权发布成功！已同步至各成员工单库。',
+      status: 'success'
+    })
+    activeDraftType.value = null
   }
 
   const triggerPipelineScan = async (id: string, title: string) => {
@@ -443,6 +649,21 @@ export const useAgentStore = defineStore('agent', () => {
     triggerSelfHeal,
     triggerRequirementSplit,
     triggerPipelineScan,
-    resolveApproval
+    resolveApproval,
+    // HIL 晨间驾驶舱扩展
+    dailyPulseBrief,
+    antiPatterns,
+    chatMessages,
+    activeDraftType,
+    draftTasks,
+    draftWeeklyReport,
+    whatIfResult,
+    triggerWhatIfSimulation,
+    triggerWeeklyReport,
+    triggerPromptCorrection,
+    updateDraftTask,
+    deleteDraftTask,
+    addDraftTask,
+    applyDraftToProduction
   }
 })
