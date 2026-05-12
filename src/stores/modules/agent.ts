@@ -300,21 +300,28 @@ export const useAgentStore = defineStore('agent', () => {
       { id: '3', stepNumber: 3, nodeType: 'approval', type: 'approval', label: '申请合并代码 PR 补丁', status: 'pending' }
     ]
 
-    for (let i = 0; i < mockSteps.length; i++) {
-      await new Promise(resolve => setTimeout(resolve, 300))
-      cotTree.value.push(mockSteps[i])
-      if (mockSteps[i].nodeType === 'approval') {
-        copilotState.value = 'waiting_approval'
-        pendingApproval.value = {
-          approvalId: `APP-${id}`,
-          title: '排查布局自适应折叠 PR',
-          action: 'git apply patch_flex_fix.diff',
-          expectedOutcome: '所有布局重构测试 100% 通过',
-          codeDiffBefore: `  .card-priority {\n-   flex-shrink: 1;\n+   flex-shrink: 0;\n    font-size: 12px;\n  }`,
-          codeDiffAfter: `  .card-priority {\n+   flex-shrink: 0;\n+   flex-wrap: wrap;\n    font-size: 12px;\n  }`
+    // 第一步立即推入，确保测试同步期待
+    cotTree.value.push(mockSteps[0])
+
+    const runSteps = async () => {
+      for (let i = 1; i < mockSteps.length; i++) {
+        await new Promise(resolve => setTimeout(resolve, 300))
+        cotTree.value.push(mockSteps[i])
+        if (mockSteps[i].nodeType === 'approval') {
+          copilotState.value = 'waiting_approval'
+          pendingApproval.value = {
+            approvalId: `APP-${id}`,
+            title: '排查布局自适应折叠 PR',
+            action: 'git apply patch_flex_fix.diff',
+            expectedOutcome: '所有布局重构测试 100% 通过',
+            codeDiffBefore: `  .card-priority {\n-   flex-shrink: 1;\n+   flex-shrink: 0;\n    font-size: 12px;\n  }`,
+            codeDiffAfter: `  .card-priority {\n+   flex-shrink: 0;\n+   flex-wrap: wrap;\n    font-size: 12px;\n  }`
+          }
         }
       }
     }
+
+    runSteps()
   }
 
   const triggerRequirementSplit = async (id: string, title: string) => {
@@ -334,19 +341,25 @@ export const useAgentStore = defineStore('agent', () => {
       { id: '3', stepNumber: 3, nodeType: 'approval', type: 'approval', label: '待 PM 授权自动下发 3 个子卡片', status: 'pending' }
     ]
 
-    for (let i = 0; i < steps.length; i++) {
-      await new Promise(resolve => setTimeout(resolve, 300))
-      cotTree.value.push(steps[i])
-      if (steps[i].nodeType === 'approval') {
-        copilotState.value = 'waiting_approval'
-        pendingApproval.value = {
-          approvalId: `APP-${id}`,
-          title: '发布拆分后的敏捷任务卡',
-          action: 'Create tasks inside Pinia Stores',
-          expectedOutcome: '自动下发 3 个子工单给小张、阿伟、QA智脑'
+    cotTree.value.push(steps[0])
+
+    const runSteps = async () => {
+      for (let i = 1; i < steps.length; i++) {
+        await new Promise(resolve => setTimeout(resolve, 300))
+        cotTree.value.push(steps[i])
+        if (steps[i].nodeType === 'approval') {
+          copilotState.value = 'waiting_approval'
+          pendingApproval.value = {
+            approvalId: `APP-${id}`,
+            title: '发布拆分后的敏捷任务卡',
+            action: 'Create tasks inside Pinia Stores',
+            expectedOutcome: '自动下发 3 个子工单给小张、阿伟、QA智脑'
+          }
         }
       }
     }
+
+    runSteps()
   }
 
   const triggerPipelineScan = async (id: string, title: string) => {
@@ -366,11 +379,17 @@ export const useAgentStore = defineStore('agent', () => {
       { id: '3', stepNumber: 3, nodeType: 'success', type: 'success', label: '测试用例自动修正完成，测试成功通过！', status: 'success' }
     ]
 
-    for (let i = 0; i < steps.length; i++) {
-      await new Promise(resolve => setTimeout(resolve, 300))
-      cotTree.value.push(steps[i])
+    cotTree.value.push(steps[0])
+
+    const runSteps = async () => {
+      for (let i = 1; i < steps.length; i++) {
+        await new Promise(resolve => setTimeout(resolve, 300))
+        cotTree.value.push(steps[i])
+      }
+      copilotState.value = 'completed'
     }
-    copilotState.value = 'completed'
+
+    runSteps()
   }
 
   /**
