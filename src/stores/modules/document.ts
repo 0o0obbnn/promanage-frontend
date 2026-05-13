@@ -3,6 +3,9 @@
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { useCrudStore } from '@/composables/useCrudStore'
+import type { Result } from '@/types/result'
+import { ok, err } from '@/types/result'
 import type {
   Document,
   DocumentQueryParams,
@@ -17,30 +20,10 @@ import type {
 } from '@/types/document'
 import type { PageResult } from '@/types/global'
 import * as documentApi from '@/api/modules/document'
-import { notification } from '@/services/notificationService'
 
 export const useDocumentStore = defineStore('document', () => {
-  // State
-  const documentList = ref<Document[]>([])
-  const currentDocument = ref<Document | null>(null)
-  const versions = ref<DocumentVersion[]>([])
-  const comments = ref<DocumentComment[]>([])
-  const folders = ref<DocumentFolder[]>([])
-  const tags = ref<string[]>([])
-  const stats = ref<DocumentStats | null>(null)
-
-  const loading = ref(false)
-  const uploading = ref(false)
-  const downloadingIds = ref<Set<number>>(new Set())
-
-  const pagination = ref({
-    page: 1,
-    pageSize: 20,
-    total: 0,
-    totalPages: 0
-  })
-
-  const queryParams = ref<Partial<DocumentQueryParams>>({
+  // Generic CRUD state (list, current, loading, pagination, queryParams)
+  const crud = useCrudStore<Document, DocumentQueryParams>({
     keyword: '',
     projectId: undefined,
     folderId: undefined,
@@ -51,116 +34,91 @@ export const useDocumentStore = defineStore('document', () => {
     order: 'desc'
   })
 
+  // Domain-specific state
+  const versions = ref<DocumentVersion[]>([])
+  const comments = ref<DocumentComment[]>([])
+  const folders = ref<DocumentFolder[]>([])
+  const tags = ref<string[]>([])
+  const stats = ref<DocumentStats | null>(null)
+
+  const uploading = ref(false)
+  const downloadingIds = ref<Set<number>>(new Set())
+
   const viewMode = ref<ViewMode>('list')
   const selectedDocumentIds = ref<number[]>([])
 
   // Getters
-  const hasDocuments = computed(() => documentList.value.length > 0)
+  const hasDocuments = computed(() => crud.list.value.length > 0)
   const selectedDocuments = computed(() =>
-    documentList.value.filter(doc => selectedDocumentIds.value.includes(doc.id))
+    crud.list.value.filter(doc => selectedDocumentIds.value.includes(doc.id))
   )
   const selectedCount = computed(() => selectedDocumentIds.value.length)
 
   /**
    * 获取文档列表
    */
-  const fetchDocuments = async (params?: Partial<DocumentQueryParams>) => {
-    try {
-      loading.value = true
-
-      const mergedParams: DocumentQueryParams = {
-        page: pagination.value.page,
-        pageSize: pagination.value.pageSize,
-        ...queryParams.value,
-        ...params
-      }
-
-      const result = await documentApi.getDocumentList(mergedParams)
-
-      documentList.value = result.list
-      pagination.value.total = result.total
-      pagination.value.page = result.page
-      pagination.value.pageSize = result.pageSize
-      pagination.value.totalPages = result.totalPages
-
-      return result
-    } catch (error) {
-      console.error('Fetch documents failed:', error)
-      notification.error('获取文档列表失败')
-      throw error
-    } finally {
-      loading.value = false
-    }
+  const fetchDocuments = async (params?: Partial<DocumentQueryParams>): Promise<Result<PageResult<Document>, string>> => {
+    return crud.fetchList(documentApi.getDocumentList, params, '获取文档列表失败')
   }
 
   /**
    * 创建文档
    */
-  const createDocument = async (projectId: number, data: CreateDocumentRequest) => {
+  const createDocument = async (projectId: number, data: CreateDocumentRequest): Promise<Result<Document, string>> => {
     try {
       const document = await documentApi.createDocument(projectId, data)
-      notification.success('文档创建成功')
-
-      // 刷新列表
       await fetchDocuments()
-
-      return document
+      return ok(document)
     } catch (error) {
       console.error('Create document failed:', error)
-      notification.error('文档创建失败')
-      throw error
+      return err('文档创建失败')
     }
   }
 
   /**
    * 获取文档详情
    */
-  const fetchDocumentDetail = async (id: number) => {
+  const fetchDocumentDetail = async (id: number): Promise<Result<Document, string>> => {
     try {
-      loading.value = true
+      crud.loading.value = true
       const document = await documentApi.getDocumentDetail(id)
-      currentDocument.value = document
-      return document
+      crud.current.value = document
+      return ok(document)
     } catch (error) {
       console.error('Fetch document detail failed:', error)
-      notification.error('获取文档详情失败')
-      throw error
+      return err('获取文档详情失败')
     } finally {
-      loading.value = false
+      crud.loading.value = false
     }
   }
 
   /**
    * 更新文档
    */
-  const updateDocument = async (id: number, data: UpdateDocumentRequest) => {
+  const updateDocument = async (id: number, data: UpdateDocumentRequest): Promise<Result<Document, string>> => {
     try {
       const document = await documentApi.updateDocument(id, data)
 
-      // 更新列表中的文档
-      const index = documentList.value.findIndex(doc => doc.id === id)
+      const index = crud.list.value.findIndex(doc => doc.id === id)
       if (index !== -1) {
-        documentList.value[index] = document
+        crud.list.value[index] = document
       }
 
-      // 更新当前文档
-      if (currentDocument.value?.id === id) {
-        currentDocument.value = document
+      if (crud.current.value?.id === id) {
+        crud.current.value = document
       }
 
-      notification.success('文档更新成功')
-      return document
+      return ok(document)
     } catch (error) {
       console.error('Update document failed:', error)
-      notification.error('文档更新失败')
-      throw error
+      return err('文档更新失败')
     }
   }
 
   /**
    * 上传文档
    */
-  const uploadDocument = async (file: File, params: DocumentUploadParams) => {
+  const uploadDocument = async (file: File, params: DocumentUploadParams): Promise<Result<Document, string>> => {
     try {
       uploading.value = true
 
@@ -178,16 +136,11 @@ export const useDocumentStore = defineStore('document', () => {
       })
 
       const document = await documentApi.uploadDocument(formData)
-      notification.success('文档上传成功')
-
-      // 刷新列表
       await fetchDocuments()
-
-      return document
+      return ok(document)
     } catch (error) {
       console.error('Upload document failed:', error)
-      notification.error('文档上传失败')
-      throw error
+      return err('文档上传失败')
     } finally {
       uploading.value = false
     }
@@ -196,13 +149,12 @@ export const useDocumentStore = defineStore('document', () => {
   /**
    * 下载文档
    */
-  const downloadDocument = async (id: number, name: string) => {
+  const downloadDocument = async (id: number, name: string): Promise<Result<void, string>> => {
     try {
       downloadingIds.value.add(id)
 
       const blob = await documentApi.downloadDocument(id)
 
-      // 创建下载链接
       const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
@@ -212,11 +164,10 @@ export const useDocumentStore = defineStore('document', () => {
       document.body.removeChild(link)
       window.URL.revokeObjectURL(url)
 
-      notification.success('文档下载成功')
+      return ok(undefined)
     } catch (error) {
       console.error('Download document failed:', error)
-      notification.error('文档下载失败')
-      throw error
+      return err('文档下载失败')
     } finally {
       downloadingIds.value.delete(id)
     }
@@ -225,256 +176,194 @@ export const useDocumentStore = defineStore('document', () => {
   /**
    * 删除文档
    */
-  const deleteDocument = async (id: number) => {
+  const deleteDocument = async (id: number): Promise<Result<void, string>> => {
     try {
       await documentApi.deleteDocument(id)
-      notification.success('文档删除成功')
 
-      // 从列表中移除
-      documentList.value = documentList.value.filter(doc => doc.id !== id)
+      crud.list.value = crud.list.value.filter(doc => doc.id !== id)
+      crud.pagination.value.total -= 1
 
-      // 更新分页总数
-      pagination.value.total -= 1
-
-      return true
+      return ok(undefined)
     } catch (error) {
       console.error('Delete document failed:', error)
-      notification.error('文档删除失败')
-      throw error
+      return err('文档删除失败')
     }
   }
 
   /**
    * 批量删除文档
    */
-  const batchDeleteDocuments = async (ids: number[]) => {
+  const batchDeleteDocuments = async (ids: number[]): Promise<Result<void, string>> => {
     try {
       await documentApi.batchDeleteDocuments(ids)
-      notification.success(`成功删除 ${ids.length} 个文档`)
-
-      // 刷新列表
       await fetchDocuments()
-
-      // 清空选择
       selectedDocumentIds.value = []
-
-      return true
+      return ok(undefined)
     } catch (error) {
       console.error('Batch delete documents failed:', error)
-      notification.error('批量删除失败')
-      throw error
+      return err('批量删除失败')
     }
   }
 
   /**
    * 更新文档标签
    */
-  const updateDocumentTags = async (id: number, tags: string[]) => {
+  const updateDocumentTags = async (id: number, tags: string[]): Promise<Result<Document, string>> => {
     try {
       const document = await documentApi.updateDocumentTags(id, tags)
 
-      // 更新列表中的文档
-      const index = documentList.value.findIndex(doc => doc.id === id)
+      const index = crud.list.value.findIndex(doc => doc.id === id)
       if (index !== -1) {
-        documentList.value[index] = document
+        crud.list.value[index] = document
       }
 
-      notification.success('标签更新成功')
-      return document
+      return ok(document)
     } catch (error) {
       console.error('Update document tags failed:', error)
-      notification.error('标签更新失败')
-      throw error
+      return err('标签更新失败')
     }
   }
 
   /**
    * 获取版本历史
    */
-  const fetchVersions = async (id: number) => {
+  const fetchVersions = async (id: number): Promise<Result<DocumentVersion[], string>> => {
     try {
       const result = await documentApi.getDocumentVersions(id)
       versions.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch versions failed:', error)
-      notification.error('获取版本历史失败')
-      throw error
+      return err('获取版本历史失败')
     }
   }
 
   /**
    * 获取评论
    */
-  const fetchComments = async (id: number) => {
+  const fetchComments = async (id: number): Promise<Result<DocumentComment[], string>> => {
     try {
       const result = await documentApi.getDocumentComments(id)
       comments.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch comments failed:', error)
-      notification.error('获取评论失败')
-      throw error
+      return err('获取评论失败')
     }
   }
 
   /**
    * 添加评论
    */
-  const addComment = async (id: number, content: string, parentId?: number) => {
+  const addComment = async (id: number, content: string, parentId?: number): Promise<Result<DocumentComment, string>> => {
     try {
       const comment = await documentApi.addDocumentComment(id, { content, parentId })
       comments.value.unshift(comment)
-      notification.success('评论添加成功')
-      return comment
+      return ok(comment)
     } catch (error) {
       console.error('Add comment failed:', error)
-      notification.error('评论添加失败')
-      throw error
+      return err('评论添加失败')
     }
   }
 
   /**
    * 删除评论
    */
-  const deleteComment = async (documentId: number, commentId: number) => {
+  const deleteComment = async (documentId: number, commentId: number): Promise<Result<void, string>> => {
     try {
       await documentApi.deleteDocumentComment(documentId, commentId)
       comments.value = comments.value.filter(c => c.id !== commentId)
-      notification.success('评论删除成功')
+      return ok(undefined)
     } catch (error) {
       console.error('Delete comment failed:', error)
-      notification.error('评论删除失败')
-      throw error
+      return err('评论删除失败')
     }
   }
 
   /**
    * 获取文件夹树
    */
-  const fetchFolders = async (projectId?: number) => {
+  const fetchFolders = async (projectId?: number): Promise<Result<DocumentFolder[], string>> => {
     try {
       const result = await documentApi.getFolderTree(projectId)
       folders.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch folders failed:', error)
-      notification.error('获取文件夹失败')
-      throw error
+      return err('获取文件夹失败')
     }
   }
 
   /**
    * 创建文件夹
    */
-  const createFolder = async (name: string, parentId?: number, projectId?: number) => {
+  const createFolder = async (name: string, parentId?: number, projectId?: number): Promise<Result<DocumentFolder, string>> => {
     try {
       const folder = await documentApi.createFolder({
         name,
         parentId,
         projectId: projectId || 0
       })
-      notification.success('文件夹创建成功')
-
-      // 刷新文件夹树
       await fetchFolders(projectId)
-
-      return folder
+      return ok(folder)
     } catch (error) {
       console.error('Create folder failed:', error)
-      notification.error('文件夹创建失败')
-      throw error
+      return err('文件夹创建失败')
     }
   }
 
   /**
    * 获取标签列表
    */
-  const fetchTags = async (projectId?: number) => {
+  const fetchTags = async (projectId?: number): Promise<Result<string[], string>> => {
     try {
       const result = await documentApi.getTagList(projectId)
       tags.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch tags failed:', error)
-      throw error
+      return err('获取标签失败')
     }
   }
 
   /**
    * 获取统计信息
    */
-  const fetchStats = async (projectId?: number) => {
+  const fetchStats = async (projectId?: number): Promise<Result<DocumentStats, string>> => {
     try {
       const result = await documentApi.getDocumentStats(projectId)
       stats.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch stats failed:', error)
-      throw error
+      return err('获取统计失败')
     }
   }
 
   /**
    * 移动文档
    */
-  const moveDocument = async (id: number, folderId?: number) => {
+  const moveDocument = async (id: number, folderId?: number): Promise<Result<void, string>> => {
     try {
       await documentApi.moveDocument(id, folderId)
-      notification.success('文档移动成功')
       await fetchDocuments()
+      return ok(undefined)
     } catch (error) {
       console.error('Move document failed:', error)
-      notification.error('文档移动失败')
-      throw error
+      return err('文档移动失败')
     }
   }
 
   /**
    * 分享文档
    */
-  const shareDocument = async (id: number, expireAt?: string, password?: string) => {
+  const shareDocument = async (id: number, expireAt?: string, password?: string): Promise<Result<unknown, string>> => {
     try {
       const result = await documentApi.shareDocument(id, { expireAt, password })
-      notification.success('分享链接生成成功')
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Share document failed:', error)
-      notification.error('分享失败')
-      throw error
-    }
-  }
-
-  /**
-   * 设置查询参数
-   */
-  const setQueryParams = (params: Partial<DocumentQueryParams>) => {
-    queryParams.value = { ...queryParams.value, ...params }
-  }
-
-  /**
-   * 重置查询参数
-   */
-  const resetQueryParams = () => {
-    queryParams.value = {
-      keyword: '',
-      projectId: undefined,
-      folderId: undefined,
-      fileType: undefined,
-      tags: [],
-      status: undefined,
-      sort: 'createdAt',
-      order: 'desc'
-    }
-  }
-
-  /**
-   * 设置分页
-   */
-  const setPagination = (page: number, pageSize?: number) => {
-    pagination.value.page = page
-    if (pageSize) {
-      pagination.value.pageSize = pageSize
+      return err('分享失败')
     }
   }
 
@@ -517,7 +406,7 @@ export const useDocumentStore = defineStore('document', () => {
    * 全选
    */
   const selectAll = () => {
-    selectedDocumentIds.value = documentList.value.map(doc => doc.id)
+    selectedDocumentIds.value = crud.list.value.map(doc => doc.id)
   }
 
   /**
@@ -538,19 +427,19 @@ export const useDocumentStore = defineStore('document', () => {
   }
 
   return {
-    // State
-    documentList,
-    currentDocument,
+    // State (from crud + domain-specific)
+    documentList: crud.list,
+    currentDocument: crud.current,
     versions,
     comments,
     folders,
     tags,
     stats,
-    loading,
+    loading: crud.loading,
     uploading,
     downloadingIds,
-    pagination,
-    queryParams,
+    pagination: crud.pagination,
+    queryParams: crud.queryParams,
     viewMode,
     selectedDocumentIds,
     // Getters
@@ -577,9 +466,18 @@ export const useDocumentStore = defineStore('document', () => {
     fetchStats,
     moveDocument,
     shareDocument,
-    setQueryParams,
-    resetQueryParams,
-    setPagination,
+    setQueryParams: crud.setQueryParams,
+    resetQueryParams: () => crud.resetQueryParams({
+      keyword: '',
+      projectId: undefined,
+      folderId: undefined,
+      fileType: undefined,
+      tags: [],
+      status: undefined,
+      sort: 'createdAt',
+      order: 'desc'
+    }),
+    setPagination: crud.setPagination,
     setViewMode,
     selectDocument,
     unselectDocument,

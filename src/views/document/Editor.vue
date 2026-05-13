@@ -314,17 +314,21 @@ const fetchDocument = async () => {
   loading.value = true
 
   try {
-    const document = await documentStore.fetchDocumentDetail(id)
-    const editableDocument = document as any
+    const result = await documentStore.fetchDocumentDetail(id)
+    if (result.success) {
+      const editableDocument = result.data as any
 
-    documentTitle.value = editableDocument.name || editableDocument.title || ''
-    content.value = editableDocument.description || editableDocument.content || ''
-    editorMode.value = editableDocument.contentType === 'markdown' ? 'markdown' : 'richtext'
+      documentTitle.value = editableDocument.name || editableDocument.title || ''
+      content.value = editableDocument.description || editableDocument.content || ''
+      editorMode.value = editableDocument.contentType === 'markdown' ? 'markdown' : 'richtext'
 
-    const numericVersion = Number(editableDocument.version)
-    if (Number.isFinite(numericVersion)) {
-      serverVersion.value = numericVersion
-      localVersion.value = numericVersion
+      const numericVersion = Number(editableDocument.version)
+      if (Number.isFinite(numericVersion)) {
+        serverVersion.value = numericVersion
+        localVersion.value = numericVersion
+      }
+    } else {
+      message.error(result.error)
     }
   } finally {
     loading.value = false

@@ -1,7 +1,7 @@
 /**
  * 搜索API
  */
-import request from '../request'
+import { get } from '../request'
 
 /**
  * 搜索类型
@@ -76,66 +76,42 @@ export interface SearchSuggestion {
  * 全局搜索
  */
 export const search = (params: SearchParams) => {
-  return request<SearchResult>({
-    url: '/api/v1/search',
-    method: 'GET',
-    params
-  })
+  return get<SearchResult>('/api/v1/search', { params })
 }
 
 /**
  * 获取搜索建议
  */
 export const getSearchSuggestions = (keyword: string) => {
-  return request<SearchSuggestion[]>({
-    url: '/api/v1/search/suggestions',
-    method: 'GET',
-    params: { keyword }
-  })
+  return get<SearchSuggestion[]>('/api/v1/search/suggestions', { params: { keyword } })
 }
 
 /**
  * 搜索项目
  */
 export const searchProjects = (params: SearchParams) => {
-  return request<SearchResult>({
-    url: '/api/v1/search/projects',
-    method: 'GET',
-    params
-  })
+  return get<SearchResult>('/api/v1/search/projects', { params })
 }
 
 /**
  * 搜索文档
  */
 export const searchDocuments = (params: SearchParams) => {
-  return request<SearchResult>({
-    url: '/api/v1/search/documents',
-    method: 'GET',
-    params
-  })
+  return get<SearchResult>('/api/v1/search/documents', { params })
 }
 
 /**
  * 搜索任务
  */
 export const searchTasks = (params: SearchParams) => {
-  return request<SearchResult>({
-    url: '/api/v1/search/tasks',
-    method: 'GET',
-    params
-  })
+  return get<SearchResult>('/api/v1/search/tasks', { params })
 }
 
 /**
  * 搜索变更请求
  */
 export const searchChanges = (params: SearchParams) => {
-  return request<SearchResult>({
-    url: '/api/v1/search/changes',
-    method: 'GET',
-    params
-  })
+  return get<SearchResult>('/api/v1/search/changes', { params })
 }
 
 /**

@@ -399,22 +399,24 @@ const handleEdit = () => {
 
 const handleStatusMenuClick = async ({ key }: { key: string }) => {
   if (bug.value) {
-    try {
-      await testStore.updateBugStatus(bug.value.id, key)
+    const result = await testStore.updateBugStatus(bug.value.id, key)
+    if (result.success) {
+      message.success('缺陷状态更新成功')
       await loadData()
-    } catch (error) {
-      console.error('Update bug status failed:', error)
+    } else {
+      message.error(result.error)
     }
   }
 }
 
 const handleDelete = async () => {
   if (bug.value) {
-    try {
-      await testStore.deleteBug(bug.value.id)
+    const result = await testStore.deleteBug(bug.value.id)
+    if (result.success) {
+      message.success('缺陷删除成功')
       emit('update:visible', false)
-    } catch (error) {
-      console.error('Delete bug failed:', error)
+    } else {
+      message.error(result.error)
     }
   }
 }

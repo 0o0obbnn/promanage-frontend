@@ -321,13 +321,19 @@ const handleSubmit = async () => {
     await formRef.value.validate()
     submitting.value = true
 
+    let result
     if (isEdit.value && props.testCase) {
-      await testStore.updateTestCase(props.testCase.id, formData.value)
+      result = await testStore.updateTestCase(props.testCase.id, formData.value)
     } else {
-      await testStore.createTestCase(formData.value)
+      result = await testStore.createTestCase(formData.value)
     }
 
-    emit('success')
+    if (result.success) {
+      message.success(isEdit.value ? '测试用例更新成功' : '测试用例创建成功')
+      emit('success')
+    } else {
+      message.error(result.error)
+    }
   } catch (error) {
     console.error('Submit failed:', error)
   } finally {

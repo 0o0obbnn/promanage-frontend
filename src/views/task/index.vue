@@ -343,8 +343,13 @@ const handleDeleteTask = (task: Task) => {
     title: '确认删除',
     content: `确定要删除任务"${task.title}"吗？`,
     onOk: async () => {
-      await taskStore.deleteTask(task.id)
-      detailVisible.value = false
+      const result = await taskStore.deleteTask(task.id)
+      if (result.success) {
+        message.success('任务删除成功')
+        detailVisible.value = false
+      } else {
+        message.error(result.error)
+      }
     }
   })
 }

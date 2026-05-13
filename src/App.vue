@@ -40,7 +40,11 @@ onMounted(() => {
 
 <template>
   <ConfigProvider :theme="{ algorithm: antAlgorithm, token: antToken }">
-    <router-view />
+    <router-view v-slot="{ Component }">
+      <transition name="page-slide" mode="out-in">
+        <component :is="Component" />
+      </transition>
+    </router-view>
   </ConfigProvider>
 </template>
 

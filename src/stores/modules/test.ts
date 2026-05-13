@@ -3,6 +3,9 @@
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { useCrudStore } from '@/composables/useCrudStore'
+import type { Result } from '@/types/result'
+import { ok, err } from '@/types/result'
 import type {
   TestCase,
   TestCaseQueryParams,
@@ -14,20 +17,10 @@ import type {
 } from '@/types/test'
 import type { PageResult } from '@/types/global'
 import * as testApi from '@/api/modules/test'
-import { showSuccess, showError } from '@/services/notification'
 
 export const useTestStore = defineStore('test', () => {
-  // State - Test Cases
-  const testCaseList = ref<TestCase[]>([])
-  const currentTestCase = ref<TestCase | null>(null)
-  const testCaseExecutions = ref<TestExecution[]>([])
-  const testCasePagination = ref({
-    page: 1,
-    pageSize: 20,
-    total: 0,
-    totalPages: 0
-  })
-  const testCaseQueryParams = ref<Partial<TestCaseQueryParams>>({
+  // Generic CRUD state for test cases
+  const testCaseCrud = useCrudStore<TestCase, TestCaseQueryParams>({
     keyword: '',
     projectId: undefined,
     moduleId: undefined,
@@ -40,20 +33,8 @@ export const useTestStore = defineStore('test', () => {
     order: 'desc'
   })
 
-  // State - Test Plans
-  const testPlans = ref<TestPlan[]>([])
-  const currentTestPlan = ref<TestPlan | null>(null)
-
-  // State - Bugs
-  const bugList = ref<Bug[]>([])
-  const currentBug = ref<Bug | null>(null)
-  const bugPagination = ref({
-    page: 1,
-    pageSize: 20,
-    total: 0,
-    totalPages: 0
-  })
-  const bugQueryParams = ref<Partial<BugQueryParams>>({
+  // Generic CRUD state for bugs
+  const bugCrud = useCrudStore<Bug, BugQueryParams>({
     keyword: '',
     projectId: undefined,
     moduleId: undefined,
@@ -66,73 +47,55 @@ export const useTestStore = defineStore('test', () => {
     order: 'desc'
   })
 
-  // State - Common
+  // Domain-specific state
+  const testCaseExecutions = ref<TestExecution[]>([])
+  const testPlans = ref<TestPlan[]>([])
+  const currentTestPlan = ref<TestPlan | null>(null)
+
   const statistics = ref<TestStatistics | null>(null)
   const tags = ref<string[]>([])
   const modules = ref<{ id: number; name: string }[]>([])
+
   const loading = ref(false)
   const selectedTestCaseIds = ref<number[]>([])
   const selectedBugIds = ref<number[]>([])
 
   // Getters - Test Cases
-  const hasTestCases = computed(() => testCaseList.value.length > 0)
+  const hasTestCases = computed(() => testCaseCrud.list.value.length > 0)
   const selectedTestCases = computed(() =>
-    testCaseList.value.filter(tc => selectedTestCaseIds.value.includes(tc.id))
+    testCaseCrud.list.value.filter(tc => selectedTestCaseIds.value.includes(tc.id))
   )
   const selectedTestCaseCount = computed(() => selectedTestCaseIds.value.length)
 
   // Getters - Bugs
-  const hasBugs = computed(() => bugList.value.length > 0)
+  const hasBugs = computed(() => bugCrud.list.value.length > 0)
   const selectedBugs = computed(() =>
-    bugList.value.filter(bug => selectedBugIds.value.includes(bug.id))
+    bugCrud.list.value.filter(bug => selectedBugIds.value.includes(bug.id))
   )
   const selectedBugCount = computed(() => selectedBugIds.value.length)
 
   /**
    * 获取测试用例列表
    */
-  const fetchTestCases = async (params?: Partial<TestCaseQueryParams>) => {
-    try {
-      loading.value = true
-
-      const mergedParams: TestCaseQueryParams = {
-        page: testCasePagination.value.page,
-        pageSize: testCasePagination.value.pageSize,
-        ...testCaseQueryParams.value,
-        ...params
-      }
-
-      const result = await testApi.getTestCaseList(mergedParams)
-
-      testCaseList.value = result.list
-      testCasePagination.value.total = result.total
-      testCasePagination.value.page = result.page
-      testCasePagination.value.pageSize = result.pageSize
-      testCasePagination.value.totalPages = result.totalPages
-
-      return result
-    } catch (error) {
-      console.error('Fetch test cases failed:', error)
-      showError('获取测试用例列表失败')
-      throw error
-    } finally {
-      loading.value = false
-    }
+  const fetchTestCases = async (params?: Partial<TestCaseQueryParams>): Promise<Result<PageResult<TestCase>, string>> => {
+    loading.value = true
+    const result = await testCaseCrud.fetchList(testApi.getTestCaseList, params, '获取测试用例列表失败')
+    loading.value = false
+    return result
   }
 
   /**
    * 获取测试用例详情
    */
-  const fetchTestCaseDetail = async (id: number) => {
+  const fetchTestCaseDetail = async (id: number): Promise<Result<TestCase, string>> => {
     try {
       loading.value = true
       const testCase = await testApi.getTestCaseDetail(id)
-      currentTestCase.value = testCase
-      return testCase
+      testCaseCrud.current.value = testCase
+      return ok(testCase)
     } catch (error) {
       console.error('Fetch test case detail failed:', error)
-      showError('获取测试用例详情失败')
-      throw error
+      return err('获取测试用例详情失败')
     } finally {
       loading.value = false
     }
@@ -141,232 +104,190 @@ export const useTestStore = defineStore('test', () => {
   /**
    * 创建测试用例
    */
-  const createTestCase = async (data: any) => {
+  const createTestCase = async (data: any): Promise<Result<TestCase, string>> => {
     try {
       const testCase = await testApi.createTestCase(data)
-      showSuccess('测试用例创建成功')
       await fetchTestCases()
-      return testCase
+      return ok(testCase)
     } catch (error) {
       console.error('Create test case failed:', error)
-      showError('测试用例创建失败')
-      throw error
+      return err('测试用例创建失败')
     }
   }
 
   /**
    * 更新测试用例
    */
-  const updateTestCase = async (id: number, data: any) => {
+  const updateTestCase = async (id: number, data: any): Promise<Result<TestCase, string>> => {
     try {
       const testCase = await testApi.updateTestCase(id, data)
 
-      const index = testCaseList.value.findIndex(tc => tc.id === id)
+      const index = testCaseCrud.list.value.findIndex(tc => tc.id === id)
       if (index !== -1) {
-        testCaseList.value[index] = testCase
+        testCaseCrud.list.value[index] = testCase
       }
 
-      if (currentTestCase.value?.id === id) {
-        currentTestCase.value = testCase
+      if (testCaseCrud.current.value?.id === id) {
+        testCaseCrud.current.value = testCase
       }
 
-      showSuccess('测试用例更新成功')
-      return testCase
+      return ok(testCase)
     } catch (error) {
       console.error('Update test case failed:', error)
-      showError('测试用例更新失败')
-      throw error
+      return err('测试用例更新失败')
     }
   }
 
   /**
    * 删除测试用例
    */
-  const deleteTestCase = async (id: number) => {
+  const deleteTestCase = async (id: number): Promise<Result<void, string>> => {
     try {
       await testApi.deleteTestCase(id)
-      testCaseList.value = testCaseList.value.filter(tc => tc.id !== id)
-      testCasePagination.value.total -= 1
-      showSuccess('测试用例删除成功')
-      return true
+      testCaseCrud.list.value = testCaseCrud.list.value.filter(tc => tc.id !== id)
+      testCaseCrud.pagination.value.total -= 1
+      return ok(undefined)
     } catch (error) {
       console.error('Delete test case failed:', error)
-      showError('测试用例删除失败')
-      throw error
+      return err('测试用例删除失败')
     }
   }
 
   /**
    * 批量删除测试用例
    */
-  const batchDeleteTestCases = async (ids: number[]) => {
+  const batchDeleteTestCases = async (ids: number[]): Promise<Result<void, string>> => {
     try {
       await testApi.batchDeleteTestCases(ids)
-      showSuccess(`成功删除 ${ids.length} 个测试用例`)
       await fetchTestCases()
       selectedTestCaseIds.value = []
-      return true
+      return ok(undefined)
     } catch (error) {
       console.error('Batch delete test cases failed:', error)
-      showError('批量删除失败')
-      throw error
+      return err('批量删除失败')
     }
   }
 
   /**
    * 复制测试用例
    */
-  const copyTestCase = async (id: number) => {
+  const copyTestCase = async (id: number): Promise<Result<TestCase, string>> => {
     try {
       const testCase = await testApi.copyTestCase(id)
-      showSuccess('测试用例复制成功')
       await fetchTestCases()
-      return testCase
+      return ok(testCase)
     } catch (error) {
       console.error('Copy test case failed:', error)
-      showError('测试用例复制失败')
-      throw error
+      return err('测试用例复制失败')
     }
   }
 
   /**
    * 批量复制测试用例
    */
-  const batchCopyTestCases = async (ids: number[]) => {
+  const batchCopyTestCases = async (ids: number[]): Promise<Result<TestCase[], string>> => {
     try {
       const testCases = await testApi.batchCopyTestCases(ids)
-      showSuccess(`成功复制 ${ids.length} 个测试用例`)
       await fetchTestCases()
-      return testCases
+      return ok(testCases)
     } catch (error) {
       console.error('Batch copy test cases failed:', error)
-      showError('批量复制失败')
-      throw error
+      return err('批量复制失败')
     }
   }
 
   /**
    * 执行测试用例
    */
-  const executeTestCase = async (data: any) => {
+  const executeTestCase = async (data: any): Promise<Result<TestExecution, string>> => {
     try {
       const execution = await testApi.executeTestCase(data)
-      showSuccess('测试用例执行成功')
       await fetchTestCases()
-      return execution
+      return ok(execution)
     } catch (error) {
       console.error('Execute test case failed:', error)
-      showError('测试用例执行失败')
-      throw error
+      return err('测试用例执行失败')
     }
   }
 
   /**
    * 批量执行测试用例
    */
-  const batchExecuteTestCases = async (testCaseIds: number[], testPlanId?: number) => {
+  const batchExecuteTestCases = async (testCaseIds: number[], testPlanId?: number): Promise<Result<void, string>> => {
     try {
       await testApi.batchExecuteTestCases(testCaseIds, testPlanId)
-      showSuccess(`已开始执行 ${testCaseIds.length} 个测试用例`)
       await fetchTestCases()
+      return ok(undefined)
     } catch (error) {
       console.error('Batch execute test cases failed:', error)
-      showError('批量执行失败')
-      throw error
+      return err('批量执行失败')
     }
   }
 
   /**
    * 获取测试用例执行历史
    */
-  const fetchTestCaseExecutions = async (testCaseId: number) => {
+  const fetchTestCaseExecutions = async (testCaseId: number): Promise<Result<TestExecution[], string>> => {
     try {
       const executions = await testApi.getTestCaseExecutions(testCaseId)
       testCaseExecutions.value = executions
-      return executions
+      return ok(executions)
     } catch (error) {
       console.error('Fetch test case executions failed:', error)
-      showError('获取执行历史失败')
-      throw error
+      return err('获取执行历史失败')
     }
   }
 
   /**
    * 获取测试计划列表
    */
-  const fetchTestPlans = async (projectId?: number) => {
+  const fetchTestPlans = async (projectId?: number): Promise<Result<TestPlan[], string>> => {
     try {
       const plans = await testApi.getTestPlans(projectId)
       testPlans.value = plans
-      return plans
+      return ok(plans)
     } catch (error) {
       console.error('Fetch test plans failed:', error)
-      showError('获取测试计划失败')
-      throw error
+      return err('获取测试计划失败')
     }
   }
 
   /**
    * 创建测试计划
    */
-  const createTestPlan = async (data: any) => {
+  const createTestPlan = async (data: any): Promise<Result<TestPlan, string>> => {
     try {
       const plan = await testApi.createTestPlan(data)
-      showSuccess('测试计划创建成功')
       await fetchTestPlans(data.projectId)
-      return plan
+      return ok(plan)
     } catch (error) {
       console.error('Create test plan failed:', error)
-      showError('测试计划创建失败')
-      throw error
+      return err('测试计划创建失败')
     }
   }
 
   /**
    * 获取缺陷列表
    */
-  const fetchBugs = async (params?: Partial<BugQueryParams>) => {
-    try {
-      loading.value = true
-
-      const mergedParams: BugQueryParams = {
-        page: bugPagination.value.page,
-        pageSize: bugPagination.value.pageSize,
-        ...bugQueryParams.value,
-        ...params
-      }
-
-      const result = await testApi.getBugList(mergedParams)
-
-      bugList.value = result.list
-      bugPagination.value.total = result.total
-      bugPagination.value.page = result.page
-      bugPagination.value.pageSize = result.pageSize
-      bugPagination.value.totalPages = result.totalPages
-
-      return result
-    } catch (error) {
-      console.error('Fetch bugs failed:', error)
-      showError('获取缺陷列表失败')
-      throw error
-    } finally {
-      loading.value = false
-    }
+  const fetchBugs = async (params?: Partial<BugQueryParams>): Promise<Result<PageResult<Bug>, string>> => {
+    loading.value = true
+    const result = await bugCrud.fetchList(testApi.getBugList, params, '获取缺陷列表失败')
+    loading.value = false
+    return result
   }
 
   /**
    * 获取缺陷详情
    */
-  const fetchBugDetail = async (id: number) => {
+  const fetchBugDetail = async (id: number): Promise<Result<Bug, string>> => {
     try {
       loading.value = true
       const bug = await testApi.getBugDetail(id)
-      currentBug.value = bug
-      return bug
+      bugCrud.current.value = bug
+      return ok(bug)
     } catch (error) {
       console.error('Fetch bug detail failed:', error)
-      showError('获取缺陷详情失败')
-      throw error
+      return err('获取缺陷详情失败')
     } finally {
       loading.value = false
     }
@@ -375,212 +296,132 @@ export const useTestStore = defineStore('test', () => {
   /**
    * 创建缺陷
    */
-  const createBug = async (data: any) => {
+  const createBug = async (data: any): Promise<Result<Bug, string>> => {
     try {
       const bug = await testApi.createBug(data)
-      showSuccess('缺陷创建成功')
       await fetchBugs()
-      return bug
+      return ok(bug)
     } catch (error) {
       console.error('Create bug failed:', error)
-      showError('缺陷创建失败')
-      throw error
+      return err('缺陷创建失败')
     }
   }
 
   /**
    * 更新缺陷
    */
-  const updateBug = async (id: number, data: any) => {
+  const updateBug = async (id: number, data: any): Promise<Result<Bug, string>> => {
     try {
       const bug = await testApi.updateBug(id, data)
 
-      const index = bugList.value.findIndex(b => b.id === id)
+      const index = bugCrud.list.value.findIndex(b => b.id === id)
       if (index !== -1) {
-        bugList.value[index] = bug
+        bugCrud.list.value[index] = bug
       }
 
-      if (currentBug.value?.id === id) {
-        currentBug.value = bug
+      if (bugCrud.current.value?.id === id) {
+        bugCrud.current.value = bug
       }
 
-      showSuccess('缺陷更新成功')
-      return bug
+      return ok(bug)
     } catch (error) {
       console.error('Update bug failed:', error)
-      showError('缺陷更新失败')
-      throw error
+      return err('缺陷更新失败')
     }
   }
 
   /**
    * 更新缺陷状态
    */
-  const updateBugStatus = async (id: number, status: string, comment?: string) => {
+  const updateBugStatus = async (id: number, status: string, comment?: string): Promise<Result<Bug, string>> => {
     try {
       const bug = await testApi.updateBugStatus(id, status, comment)
 
-      const index = bugList.value.findIndex(b => b.id === id)
+      const index = bugCrud.list.value.findIndex(b => b.id === id)
       if (index !== -1) {
-        bugList.value[index] = bug
+        bugCrud.list.value[index] = bug
       }
 
-      if (currentBug.value?.id === id) {
-        currentBug.value = bug
+      if (bugCrud.current.value?.id === id) {
+        bugCrud.current.value = bug
       }
 
-      showSuccess('缺陷状态更新成功')
-      return bug
+      return ok(bug)
     } catch (error) {
       console.error('Update bug status failed:', error)
-      showError('缺陷状态更新失败')
-      throw error
+      return err('缺陷状态更新失败')
     }
   }
 
   /**
    * 删除缺陷
    */
-  const deleteBug = async (id: number) => {
+  const deleteBug = async (id: number): Promise<Result<void, string>> => {
     try {
       await testApi.deleteBug(id)
-      bugList.value = bugList.value.filter(b => b.id !== id)
-      bugPagination.value.total -= 1
-      showSuccess('缺陷删除成功')
-      return true
+      bugCrud.list.value = bugCrud.list.value.filter(b => b.id !== id)
+      bugCrud.pagination.value.total -= 1
+      return ok(undefined)
     } catch (error) {
       console.error('Delete bug failed:', error)
-      showError('缺陷删除失败')
-      throw error
+      return err('缺陷删除失败')
     }
   }
 
   /**
    * 批量删除缺陷
    */
-  const batchDeleteBugs = async (ids: number[]) => {
+  const batchDeleteBugs = async (ids: number[]): Promise<Result<void, string>> => {
     try {
       await testApi.batchDeleteBugs(ids)
-      showSuccess(`成功删除 ${ids.length} 个缺陷`)
       await fetchBugs()
       selectedBugIds.value = []
-      return true
+      return ok(undefined)
     } catch (error) {
       console.error('Batch delete bugs failed:', error)
-      showError('批量删除失败')
-      throw error
+      return err('批量删除失败')
     }
   }
 
   /**
    * 获取测试统计信息
    */
-  const fetchStatistics = async (projectId?: number) => {
+  const fetchStatistics = async (projectId?: number): Promise<Result<TestStatistics, string>> => {
     try {
       const stats = await testApi.getTestStatistics(projectId)
       statistics.value = stats
-      return stats
+      return ok(stats)
     } catch (error) {
       console.error('Fetch statistics failed:', error)
-      throw error
+      return err('获取统计信息失败')
     }
   }
 
   /**
    * 获取标签列表
    */
-  const fetchTags = async (projectId?: number) => {
+  const fetchTags = async (projectId?: number): Promise<Result<string[], string>> => {
     try {
       const result = await testApi.getTestTags(projectId)
       tags.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch tags failed:', error)
-      throw error
+      return err('获取标签失败')
     }
   }
 
   /**
    * 获取模块列表
    */
-  const fetchModules = async (projectId: number) => {
+  const fetchModules = async (projectId: number): Promise<Result<{ id: number; name: string }[], string>> => {
     try {
       const result = await testApi.getTestModules(projectId)
       modules.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch modules failed:', error)
-      throw error
-    }
-  }
-
-  /**
-   * 设置测试用例查询参数
-   */
-  const setTestCaseQueryParams = (params: Partial<TestCaseQueryParams>) => {
-    testCaseQueryParams.value = { ...testCaseQueryParams.value, ...params }
-  }
-
-  /**
-   * 重置测试用例查询参数
-   */
-  const resetTestCaseQueryParams = () => {
-    testCaseQueryParams.value = {
-      keyword: '',
-      projectId: undefined,
-      moduleId: undefined,
-      type: undefined,
-      priority: undefined,
-      status: undefined,
-      assigneeId: undefined,
-      tags: [],
-      sort: 'createdAt',
-      order: 'desc'
-    }
-  }
-
-  /**
-   * 设置缺陷查询参数
-   */
-  const setBugQueryParams = (params: Partial<BugQueryParams>) => {
-    bugQueryParams.value = { ...bugQueryParams.value, ...params }
-  }
-
-  /**
-   * 重置缺陷查询参数
-   */
-  const resetBugQueryParams = () => {
-    bugQueryParams.value = {
-      keyword: '',
-      projectId: undefined,
-      moduleId: undefined,
-      severity: undefined,
-      priority: undefined,
-      status: undefined,
-      assigneeId: undefined,
-      tags: [],
-      sort: 'createdAt',
-      order: 'desc'
-    }
-  }
-
-  /**
-   * 设置测试用例分页
-   */
-  const setTestCasePagination = (page: number, pageSize?: number) => {
-    testCasePagination.value.page = page
-    if (pageSize) {
-      testCasePagination.value.pageSize = pageSize
-    }
-  }
-
-  /**
-   * 设置缺陷分页
-   */
-  const setBugPagination = (page: number, pageSize?: number) => {
-    bugPagination.value.page = page
-    if (pageSize) {
-      bugPagination.value.pageSize = pageSize
+      return err('获取模块失败')
     }
   }
 
@@ -600,7 +441,7 @@ export const useTestStore = defineStore('test', () => {
    * 全选测试用例
    */
   const selectAllTestCases = () => {
-    selectedTestCaseIds.value = testCaseList.value.map(tc => tc.id)
+    selectedTestCaseIds.value = testCaseCrud.list.value.map(tc => tc.id)
   }
 
   /**
@@ -626,7 +467,7 @@ export const useTestStore = defineStore('test', () => {
    * 全选缺陷
    */
   const selectAllBugs = () => {
-    selectedBugIds.value = bugList.value.map(b => b.id)
+    selectedBugIds.value = bugCrud.list.value.map(b => b.id)
   }
 
   /**
@@ -637,18 +478,18 @@ export const useTestStore = defineStore('test', () => {
   }
 
   return {
-    // State
-    testCaseList,
-    currentTestCase,
+    // State (from crud + domain-specific)
+    testCaseList: testCaseCrud.list,
+    currentTestCase: testCaseCrud.current,
     testCaseExecutions,
-    testCasePagination,
-    testCaseQueryParams,
+    testCasePagination: testCaseCrud.pagination,
+    testCaseQueryParams: testCaseCrud.queryParams,
     testPlans,
     currentTestPlan,
-    bugList,
-    currentBug,
-    bugPagination,
-    bugQueryParams,
+    bugList: bugCrud.list,
+    currentBug: bugCrud.current,
+    bugPagination: bugCrud.pagination,
+    bugQueryParams: bugCrud.queryParams,
     statistics,
     tags,
     modules,
@@ -686,12 +527,34 @@ export const useTestStore = defineStore('test', () => {
     fetchStatistics,
     fetchTags,
     fetchModules,
-    setTestCaseQueryParams,
-    resetTestCaseQueryParams,
-    setBugQueryParams,
-    resetBugQueryParams,
-    setTestCasePagination,
-    setBugPagination,
+    setTestCaseQueryParams: testCaseCrud.setQueryParams,
+    resetTestCaseQueryParams: () => testCaseCrud.resetQueryParams({
+      keyword: '',
+      projectId: undefined,
+      moduleId: undefined,
+      type: undefined,
+      priority: undefined,
+      status: undefined,
+      assigneeId: undefined,
+      tags: [],
+      sort: 'createdAt',
+      order: 'desc'
+    }),
+    setBugQueryParams: bugCrud.setQueryParams,
+    resetBugQueryParams: () => bugCrud.resetQueryParams({
+      keyword: '',
+      projectId: undefined,
+      moduleId: undefined,
+      severity: undefined,
+      priority: undefined,
+      status: undefined,
+      assigneeId: undefined,
+      tags: [],
+      sort: 'createdAt',
+      order: 'desc'
+    }),
+    setTestCasePagination: testCaseCrud.setPagination,
+    setBugPagination: bugCrud.setPagination,
     toggleTestCaseSelect,
     selectAllTestCases,
     clearTestCaseSelection,

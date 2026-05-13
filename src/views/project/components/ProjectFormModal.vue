@@ -1,11 +1,10 @@
 <template>
-  <a-modal
+  <a-drawer
     :open="visible"
     :title="isEdit ? '编辑项目' : '创建项目'"
-    :confirm-loading="loading"
-    :width="720"
-    @ok="handleSubmit"
-    @cancel="handleCancel"
+    :width="600"
+    placement="right"
+    @close="handleCancel"
   >
     <a-form
       ref="formRef"
@@ -67,7 +66,9 @@
         <a-input
           v-model:value="formData.color"
           type="color"
-          style="width: 100px"
+          style="width: 100px; padding: 0; cursor: pointer;"
+          id="project-color-input"
+          aria-label="选择项目颜色"
         />
       </a-form-item>
 
@@ -79,7 +80,14 @@
         />
       </a-form-item>
     </a-form>
-  </a-modal>
+
+    <template #extra>
+      <a-space>
+        <a-button @click="handleCancel">取消</a-button>
+        <a-button type="primary" :loading="loading" @click="handleSubmit">确认</a-button>
+      </a-space>
+    </template>
+  </a-drawer>
 </template>
 
 <script setup lang="ts">
@@ -252,12 +260,22 @@ const handleSubmit = async () => {
         startDate: formData.value.startDate,
         endDate: formData.value.endDate
       }
-      await projectStore.updateProjectInfo(props.project.id, updateData)
-      // Store中已经有成功提示
+      const result = await projectStore.updateProjectInfo(props.project.id, updateData)
+      if (result.success) {
+        message.success('项目更新成功')
+      } else {
+        message.error(result.error)
+        return
+      }
     } else {
       // 创建项目
-      await projectStore.createNewProject(formData.value)
-      // Store中已经有成功提示
+      const result = await projectStore.createNewProject(formData.value)
+      if (result.success) {
+        message.success('项目创建成功')
+      } else {
+        message.error(result.error)
+        return
+      }
     }
 
     // 触发成功事件

@@ -10,32 +10,34 @@
     <a-empty v-if="activities.length === 0" description="暂无活动记录" />
 
     <a-timeline v-else>
-      <a-timeline-item
-        v-for="activity in activities"
-        :key="activity.id"
-        :color="getActivityColor(activity.type)"
-      >
-        <template #dot>
-          <component :is="getActivityIcon(activity.type)" />
-        </template>
+      <transition-group name="list">
+        <a-timeline-item
+          v-for="activity in activities"
+          :key="activity.id"
+          :color="getActivityColor(activity.type)"
+        >
+          <template #dot>
+            <component :is="getActivityIcon(activity.type)" />
+          </template>
 
-        <div class="activity-content">
-          <div class="activity-header">
-            <a-avatar
-              v-if="activity.user.avatar"
-              :src="activity.user.avatar"
-              :size="24"
-            />
-            <a-avatar v-else :size="24">
-              {{ activity.user.name.charAt(0) }}
-            </a-avatar>
-            <strong class="user-name">{{ activity.user.name }}</strong>
-            <span class="action">{{ activity.action }}</span>
-            <a class="target" @click="goToDetail(activity)">{{ activity.target }}</a>
+          <div class="activity-content">
+            <div class="activity-header">
+              <a-avatar
+                v-if="activity.user.avatar"
+                :src="activity.user.avatar"
+                :size="24"
+              />
+              <a-avatar v-else :size="24">
+                {{ activity.user.name.charAt(0) }}
+              </a-avatar>
+              <strong class="user-name">{{ activity.user.name }}</strong>
+              <span class="action">{{ activity.action }}</span>
+              <a class="target" @click="goToDetail(activity)">{{ activity.target }}</a>
+            </div>
+            <div class="activity-time">{{ formatTime(activity.createdAt) }}</div>
           </div>
-          <div class="activity-time">{{ formatTime(activity.createdAt) }}</div>
-        </div>
-      </a-timeline-item>
+        </a-timeline-item>
+      </transition-group>
     </a-timeline>
 
     <div v-if="hasMore" class="load-more">
@@ -201,6 +203,17 @@ const handleLoadMore = () => {
 
 :deep(.ant-timeline-item-content) {
   margin-left: 24px;
+}
+
+/* 列表过渡动画 */
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.5s ease;
+}
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
 }
 </style>
 

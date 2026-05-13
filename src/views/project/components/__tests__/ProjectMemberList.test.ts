@@ -116,7 +116,8 @@ describe('ProjectMemberList', () => {
       props: {
         projectId: 1,
         members: mockMembers,
-        loading: false
+        loading: false,
+        canManage: true
       },
       global: {
         stubs: {

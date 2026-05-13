@@ -387,22 +387,24 @@ const handleExecute = () => {
 
 const handleCopy = async () => {
   if (testCase.value) {
-    try {
-      await testStore.copyTestCase(testCase.value.id)
+    const result = await testStore.copyTestCase(testCase.value.id)
+    if (result.success) {
+      message.success('测试用例复制成功')
       emit('update:visible', false)
-    } catch (error) {
-      console.error('Copy test case failed:', error)
+    } else {
+      message.error(result.error)
     }
   }
 }
 
 const handleDelete = async () => {
   if (testCase.value) {
-    try {
-      await testStore.deleteTestCase(testCase.value.id)
+    const result = await testStore.deleteTestCase(testCase.value.id)
+    if (result.success) {
+      message.success('测试用例删除成功')
       emit('update:visible', false)
-    } catch (error) {
-      console.error('Delete test case failed:', error)
+    } else {
+      message.error(result.error)
     }
   }
 }

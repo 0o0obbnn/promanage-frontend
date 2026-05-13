@@ -347,13 +347,19 @@ const handleSubmit = async () => {
       stepsToReproduce: formData.value.stepsToReproduce.filter(s => s.trim())
     }
 
+    let result
     if (isEdit.value && props.bug) {
-      await testStore.updateBug(props.bug.id, submitData)
+      result = await testStore.updateBug(props.bug.id, submitData)
     } else {
-      await testStore.createBug(submitData)
+      result = await testStore.createBug(submitData)
     }
 
-    emit('success')
+    if (result.success) {
+      message.success(isEdit.value ? '缺陷更新成功' : '缺陷创建成功')
+      emit('success')
+    } else {
+      message.error(result.error)
+    }
   } catch (error) {
     console.error('Submit failed:', error)
   } finally {

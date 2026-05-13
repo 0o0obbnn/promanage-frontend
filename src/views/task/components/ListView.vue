@@ -136,6 +136,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { message } from 'ant-design-vue'
 import { useTaskStore } from '@/stores/modules/task'
 import type { Task, SubTask } from '@/types/task'
 import type { TableColumnsType, TableProps } from 'ant-design-vue'
@@ -273,15 +274,24 @@ const handleOpenTask = (task: Task) => {
 
 const handleTaskComplete = async (task: Task) => {
   const newStatus = task.completed ? 'done' : task.status
-  await taskStore.updateTaskStatus(task.id, newStatus as any)
+  const result = await taskStore.updateTaskStatus(task.id, newStatus as any)
+  if (!result.success) {
+    message.error(result.error)
+  }
 }
 
 const handleStatusChange = async (task: Task) => {
-  await taskStore.updateTaskStatus(task.id, task.status)
+  const result = await taskStore.updateTaskStatus(task.id, task.status)
+  if (!result.success) {
+    message.error(result.error)
+  }
 }
 
 const handleSubTaskToggle = async (subtask: SubTask) => {
-  await taskStore.toggleSubTaskComplete(subtask.id, !subtask.completed)
+  const result = await taskStore.toggleSubTaskComplete(subtask.id, !subtask.completed)
+  if (!result.success) {
+    message.error(result.error)
+  }
 }
 
 const handleDelete = (task: Task) => {

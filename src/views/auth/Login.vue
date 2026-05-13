@@ -1,66 +1,98 @@
 <template>
-  <div class="login-container">
-    <div class="login-box">
-      <div class="login-header">
-        <img src="/logo.svg" alt="ProManage" class="logo" />
-        <h1>ProManage</h1>
-        <p>智能项目管理系统</p>
-      </div>
-
-      <a-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        @finish="handleSubmit"
-        class="login-form"
-      >
-        <a-form-item name="username">
-          <a-input
-            v-model:value="formData.username"
-            size="large"
-            placeholder="用户名"
-          >
-            <template #prefix>
-              <user-outlined />
-            </template>
-          </a-input>
-        </a-form-item>
-
-        <a-form-item name="password">
-          <a-input-password
-            v-model:value="formData.password"
-            size="large"
-            placeholder="密码"
-          >
-            <template #prefix>
-              <lock-outlined />
-            </template>
-          </a-input-password>
-        </a-form-item>
-
-        <a-form-item>
-          <div class="login-options">
-            <a-checkbox v-model:checked="rememberMe">记住我</a-checkbox>
-            <router-link to="/forgot-password">忘记密码?</router-link>
-          </div>
-        </a-form-item>
-
-        <a-form-item>
-          <a-button
-            type="primary"
-            html-type="submit"
-            size="large"
-            block
-            :loading="loading"
-          >
-            登录
-          </a-button>
-        </a-form-item>
-
-        <div class="login-footer">
-          <span>还没有账号? <router-link to="/register">立即注册</router-link></span>
+  <div class="login-wrapper">
+    <!-- 左侧视觉区域 -->
+    <div class="login-visual">
+      <div class="visual-content stagger-children">
+        <div class="logo-container">
+          <img src="/logo.svg" alt="ProManage Logo" class="brand-logo" />
+          <span class="brand-text">ProManage</span>
         </div>
-      </a-form>
+        <h1 class="visual-title">构建高效的<br/>现代项目流</h1>
+        <p class="visual-subtitle">
+          融合直觉美学与专业级项目管理能力，为卓越开发团队打造的全景化智能工作台。
+        </p>
+        <div class="visual-features">
+          <div class="feature-item glass"><check-circle-outlined /> 多维任务追踪</div>
+          <div class="feature-item glass"><check-circle-outlined /> 全景变更管理</div>
+          <div class="feature-item glass"><check-circle-outlined /> 极速测试执行</div>
+        </div>
+      </div>
+      <!-- 动态装饰元素 -->
+      <div class="decoration-circle circle-1"></div>
+      <div class="decoration-circle circle-2"></div>
+    </div>
+
+    <!-- 右侧表单区域 -->
+    <div class="login-form-container">
+      <div class="login-card glass-card">
+        <div class="form-header">
+          <h2>欢迎回来</h2>
+          <p>请输入您的账号密码登录系统</p>
+        </div>
+
+        <a-form
+          ref="formRef"
+          :model="formData"
+          :rules="rules"
+          @finish="handleSubmit"
+          layout="vertical"
+          class="login-form"
+        >
+          <a-form-item name="username">
+            <a-input
+              v-model:value="formData.username"
+              size="large"
+              placeholder="请输入用户名 (如: admin)"
+              :class="{ 'error-shake': loginError }"
+              @input="loginError = false"
+            >
+              <template #prefix>
+                <user-outlined />
+              </template>
+            </a-input>
+          </a-form-item>
+
+          <a-form-item name="password">
+            <a-input-password
+              v-model:value="formData.password"
+              size="large"
+              placeholder="请输入密码"
+              :class="{ 'error-shake': loginError }"
+              @input="loginError = false"
+            >
+              <template #prefix>
+                <lock-outlined />
+              </template>
+            </a-input-password>
+          </a-form-item>
+
+          <div v-if="errorMessage" class="inline-error">
+            <exclamation-circle-outlined /> {{ errorMessage }}
+          </div>
+
+          <div class="form-actions">
+            <a-checkbox v-model:checked="rememberMe">保持登录状态</a-checkbox>
+            <router-link to="/forgot-password" class="forgot-link">忘记密码?</router-link>
+          </div>
+
+          <a-form-item class="submit-item">
+            <a-button
+              type="primary"
+              html-type="submit"
+              size="large"
+              block
+              :loading="loading"
+              class="submit-btn hover-lift"
+            >
+              立即登录
+            </a-button>
+          </a-form-item>
+        </a-form>
+        
+        <div class="form-footer">
+          还没有账号？<router-link to="/register">立即注册</router-link>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -70,29 +102,24 @@ import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { useUserStore } from '@/stores/modules/user'
-import { UserOutlined, LockOutlined } from '@ant-design/icons-vue'
+import { UserOutlined, LockOutlined, CheckCircleOutlined, ExclamationCircleOutlined } from '@ant-design/icons-vue'
 import type { FormInstance } from 'ant-design-vue'
 
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 
-// 表单引用
 const formRef = ref<FormInstance>()
+const loading = ref(false)
+const rememberMe = ref(true)
+const loginError = ref(false)
+const errorMessage = ref('')
 
-// 表单数据
 const formData = reactive({
   username: '',
   password: ''
 })
 
-// 记住我
-const rememberMe = ref(false)
-
-// 加载状态
-const loading = ref(false)
-
-// 表单验证规则
 const rules = {
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
@@ -104,103 +131,263 @@ const rules = {
   ]
 }
 
-// 提交登录
 const handleSubmit = async () => {
+  loginError.value = false
+  errorMessage.value = ''
+  
   try {
     loading.value = true
-
     await userStore.login(formData.username, formData.password, rememberMe.value)
-
-    message.success('登录成功')
-
-    // 跳转到重定向地址或首页
+    message.success('登录成功，欢迎回来')
     const redirect = (route.query.redirect as string) || '/dashboard'
     router.push(redirect)
   } catch (error: any) {
-    message.error(error.message || '登录失败')
+    loginError.value = true
+    errorMessage.value = error.message || '用户名或密码不正确'
+    // Let the shake animation finish, then remove class (handled by resetting it on input)
   } finally {
     loading.value = false
-  }
-}
-
-// 使用测试账号登录（开发环境）
-const loginWithTestAccount = async () => {
-  if (import.meta.env.DEV) {
-    formData.username = 'admin'
-    formData.password = 'admin123'
-    await handleSubmit()
   }
 }
 </script>
 
 <style lang="scss" scoped>
-.login-container {
-  min-height: 100vh;
+.login-wrapper {
   display: flex;
-  justify-content: center;
+  min-height: 100vh;
+  width: 100vw;
+  background-color: var(--bg-primary);
+  overflow: hidden;
+}
+
+.login-visual {
+  flex: 1;
+  position: relative;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  display: flex;
   align-items: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: var(--space-6);
+  justify-content: center;
+  padding: var(--space-12);
+  color: white;
+  overflow: hidden;
+  
+  @media (max-width: 992px) {
+    display: none;
+  }
 
-  .login-box {
-    width: 100%;
-    max-width: 400px;
-    background: var(--color-bg-white);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xl);
-    padding: var(--space-8);
+  .decoration-circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    z-index: 0;
+  }
+  
+  .circle-1 {
+    width: 400px;
+    height: 400px;
+    background: #4f46e5;
+    top: -100px;
+    left: -100px;
+    animation: float 15s ease-in-out infinite;
+  }
+  
+  .circle-2 {
+    width: 300px;
+    height: 300px;
+    background: #0ea5e9;
+    bottom: -50px;
+    right: 10%;
+    animation: float 20s ease-in-out infinite reverse;
+  }
 
-    .login-header {
-      text-align: center;
-      margin-bottom: var(--space-8);
+  .visual-content {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+  }
 
-      .logo {
-        width: 64px;
-        height: 64px;
-        margin-bottom: var(--space-4);
-      }
-
-      h1 {
-        font-size: var(--font-size-4xl);
-        color: var(--color-text-primary);
-        margin-bottom: var(--space-2);
-      }
-
-      p {
-        color: var(--color-text-secondary);
-        font-size: var(--font-size-base);
-      }
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-12);
+    
+    .brand-logo {
+      width: 48px;
+      height: 48px;
     }
+    
+    .brand-text {
+      font-family: var(--font-display);
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      letter-spacing: -0.02em;
+    }
+  }
 
-    .login-form {
-      .login-options {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
+  .visual-title {
+    font-size: var(--font-size-5xl);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: var(--space-6);
+    background: linear-gradient(to right, #fff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 
-      .login-footer {
-        text-align: center;
-        color: var(--color-text-secondary);
-        font-size: var(--font-size-sm);
+  .visual-subtitle {
+    font-size: var(--font-size-lg);
+    color: #cbd5e1;
+    line-height: 1.6;
+    margin-bottom: var(--space-10);
+  }
 
-        a {
-          color: var(--color-primary-600);
-          font-weight: var(--font-weight-medium);
-        }
+  .visual-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      color: rgba(255, 255, 255, 0.9);
+      
+      .anticon {
+        color: #38bdf8;
       }
     }
   }
 }
 
-// 响应式设计
-@media (max-width: 768px) {
-  .login-container {
-    padding: var(--space-4);
+.login-form-container {
+  flex: 0 0 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+  background: var(--bg-secondary);
+  position: relative;
+  
+  @media (max-width: 992px) {
+    flex: 1;
+  }
+}
 
-    .login-box {
-      padding: var(--space-6);
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-xl);
+  /* Override glass-card for light theme side panel integration */
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
+  
+  .form-header {
+    margin-bottom: var(--space-8);
+    text-align: center;
+    
+    h2 {
+      font-size: var(--font-size-3xl);
+      color: var(--text-primary);
+      margin-bottom: var(--space-2);
+    }
+    
+    p {
+      color: var(--text-tertiary);
+      font-size: var(--font-size-base);
     }
   }
+
+  .login-form {
+    :deep(.ant-input-affix-wrapper) {
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-tertiary);
+      
+      .anticon {
+        color: var(--text-muted);
+      }
+      
+      &:focus, &:focus-within {
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 2px var(--accent-primary-dim);
+      }
+    }
+  }
+
+  .inline-error {
+    color: var(--accent-error);
+    font-size: var(--font-size-sm);
+    margin-top: -12px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-6);
+    
+    .forgot-link {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+    }
+  }
+  
+  .submit-item {
+    margin-bottom: var(--space-6);
+    
+    .submit-btn {
+      border-radius: var(--radius-md);
+      height: 44px;
+      font-weight: var(--font-weight-medium);
+      letter-spacing: 0.5px;
+    }
+  }
+
+  .form-footer {
+    text-align: center;
+    font-size: var(--font-size-sm);
+    color: var(--text-tertiary);
+    
+    a {
+      font-weight: var(--font-weight-medium);
+      color: var(--accent-primary);
+    }
+  }
+}
+
+.error-shake {
+  animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+@keyframes float {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-20px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

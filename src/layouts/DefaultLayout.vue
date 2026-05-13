@@ -129,7 +129,8 @@ import {
   UserOutlined,
   SettingOutlined,
   LogoutOutlined,
-  IdcardOutlined
+  IdcardOutlined,
+  ThunderboltOutlined
 } from '@ant-design/icons-vue'
 
 const route = useRoute()
@@ -187,6 +188,12 @@ const menuItems = [
     icon: () => h(SwapOutlined),
     path: '/changes'
   },
+  {
+    key: 'hermes',
+    label: 'Hermes 智能体',
+    icon: () => h(ThunderboltOutlined),
+    path: '/hermes'
+  },
   { type: 'divider' as const, key: 'divider-settings' },
   {
     key: 'profile',
@@ -236,7 +243,7 @@ const handleUserMenuClick = async ({ key }: { key: string }) => {
 watch(
   () => route.path,
   (path) => {
-    const matchedMenuItem = menuItems.find((item) => path.startsWith(item.path))
+    const matchedMenuItem = menuItems.find((item) => 'path' in item && item.path && path.startsWith(item.path))
     if (matchedMenuItem) {
       selectedKeys.value = [matchedMenuItem.key]
     }

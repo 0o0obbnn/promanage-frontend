@@ -33,7 +33,7 @@
     </a-result>
 
     <!-- 项目详情内容 -->
-    <div v-else-if="project" class="project-detail__content">
+    <div v-else-if="project" class="project-detail__content stagger-children">
       <!-- 项目头部 -->
       <div class="project-detail__header">
         <div class="project-detail__header-left">
@@ -298,22 +298,24 @@ const handleArchive = () => {
     title: '确认归档',
     content: '确定要归档这个项目吗?归档后可以恢复。',
     onOk: async () => {
-      try {
-        await projectStore.archiveProjectById(projectId.value)
+      const result = await projectStore.archiveProjectById(projectId.value)
+      if (result.success) {
+        message.success('项目已归档')
         await loadProjectDetail()
-      } catch (error) {
-        console.error('Archive project failed:', error)
+      } else {
+        message.error(result.error)
       }
     }
   })
 }
 
 const handleRestore = async () => {
-  try {
-    await projectStore.restoreProjectById(projectId.value)
+  const result = await projectStore.restoreProjectById(projectId.value)
+  if (result.success) {
+    message.success('项目已恢复')
     await loadProjectDetail()
-  } catch (error) {
-    console.error('Restore project failed:', error)
+  } else {
+    message.error(result.error)
   }
 }
 
@@ -325,12 +327,12 @@ const handleDelete = () => {
     okType: 'danger',
     cancelText: '取消',
     onOk: async () => {
-      try {
-        await projectStore.deleteProjectById(projectId.value)
+      const result = await projectStore.deleteProjectById(projectId.value)
+      if (result.success) {
         message.success('项目删除成功')
         router.push('/projects')
-      } catch (error) {
-        console.error('Delete project failed:', error)
+      } else {
+        message.error(result.error)
       }
     }
   })
@@ -368,6 +370,7 @@ onMounted(() => {
   &__breadcrumb {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--space-3);
     margin-bottom: var(--space-5);
     padding: var(--space-3) var(--space-4);
@@ -409,6 +412,8 @@ onMounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
     margin-bottom: var(--space-5);
     padding: var(--space-5);
     background: var(--bg-secondary);
@@ -419,6 +424,7 @@ onMounted(() => {
       display: flex;
       align-items: center;
       gap: var(--space-4);
+      flex-wrap: wrap;
     }
 
     &-info {

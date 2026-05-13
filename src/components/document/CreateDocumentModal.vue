@@ -154,11 +154,15 @@ const handleOk = async () => {
     await formRef.value?.validate()
     
     // 调用创建文档接口
-    await documentStore.createDocument(formState.projectId!, formState)
+    const result = await documentStore.createDocument(formState.projectId!, formState)
     
-    message.success('文档创建成功')
-    emit('success')
-    handleCancel()
+    if (result.success) {
+      message.success('文档创建成功')
+      emit('success')
+      handleCancel()
+    } else {
+      message.error(result.error)
+    }
   } catch (error) {
     console.error('创建文档失败:', error)
     message.error('文档创建失败')

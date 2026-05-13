@@ -452,8 +452,13 @@ const handleDelete = () => {
     cancelText: '取消',
     onOk: async () => {
       if (document.value) {
-        await documentStore.deleteDocument(document.value.id)
-        router.push('/documents')
+        const result = await documentStore.deleteDocument(document.value.id)
+        if (result.success) {
+          message.success('文档删除成功')
+          router.push('/documents')
+        } else {
+          message.error(result.error)
+        }
       }
     }
   })
@@ -503,7 +508,12 @@ const handleDeleteComment = (comment: any) => {
     cancelText: '取消',
     onOk: async () => {
       if (document.value) {
-        await documentStore.deleteComment(document.value.id, comment.id)
+        const result = await documentStore.deleteComment(document.value.id, comment.id)
+        if (result.success) {
+          message.success('评论删除成功')
+        } else {
+          message.error(result.error)
+        }
       }
     }
   })
@@ -522,8 +532,10 @@ const handleRollback = (version: any) => {
         message.success('版本回滚成功')
         // 重新加载文档详情
         if (document.value) {
-          await documentStore.fetchDocumentDetail(document.value.id)
-          await documentStore.fetchVersions(document.value.id)
+          const detailResult = await documentStore.fetchDocumentDetail(document.value.id)
+          if (detailResult.success) {
+            await documentStore.fetchVersions(document.value.id)
+          }
         }
       } catch (error) {
         message.error('版本回滚失败')

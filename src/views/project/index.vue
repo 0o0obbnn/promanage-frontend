@@ -308,12 +308,12 @@ const handleEditProject = (project: Project) => {
 }
 
 const handleDeleteProject = async (project: Project) => {
-  try {
-    await projectStore.deleteProjectById(project.id)
+  const result = await projectStore.deleteProjectById(project.id)
+  if (result.success) {
     message.success('项目删除成功')
     fetchProjects()
-  } catch (error) {
-    console.error('Delete project failed:', error)
+  } else {
+    message.error(result.error)
   }
 }
 
@@ -322,23 +322,26 @@ const handleArchiveProject = async (project: Project) => {
     title: '确认归档',
     content: '确定要归档这个项目吗?归档后可以恢复。',
     onOk: async () => {
-      try {
-        await projectStore.archiveProjectById(project.id)
+      const result = await projectStore.archiveProjectById(project.id)
+      if (result.success) {
+        message.success('项目已归档')
         fetchProjects()
-      } catch (error) {
-        console.error('Archive project failed:', error)
+      } else {
+        message.error(result.error)
       }
     }
   })
 }
 
 const handleRestoreProject = async (project: Project) => {
-  try {
-    await projectStore.restoreProjectById(project.id)
+  const result = await projectStore.restoreProjectById(project.id)
+  if (result.success) {
+    message.success('项目已恢复')
     fetchProjects()
-  } catch (error) {
-    console.error('Restore project failed:', error)
+  } else {
+    message.error(result.error)
   }
+}
 }
 
 const handleFormSuccess = () => {

@@ -306,6 +306,7 @@ export const useAgentStore = defineStore('agent', () => {
     currentContext.value = { routePath: '/', routeName: 'Dashboard' }
     cotTree.value = []
     pendingApproval.value = null
+    activeDraftType.value = null
   }
 
   /**
@@ -478,7 +479,7 @@ export const useAgentStore = defineStore('agent', () => {
 
     copilotState.value = 'thinking'
     
-    const isTest = typeof process !== 'undefined' && process.env.NODE_ENV === 'test'
+    const isTest = typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process.env?.NODE_ENV === 'test'
     await new Promise(resolve => setTimeout(resolve, isTest ? 1 : 500))
 
     if (activeDraftType.value === 'requirement_split') {

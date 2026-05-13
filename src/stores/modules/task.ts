@@ -3,6 +3,9 @@
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { useCrudStore } from '@/composables/useCrudStore'
+import type { Result } from '@/types/result'
+import { ok, err } from '@/types/result'
 import type {
   Task,
   TaskStatus,
@@ -21,7 +24,6 @@ import type {
 } from '@/types/task'
 import type { PageResult } from '@/types/global'
 import * as taskApi from '@/api/modules/task'
-import { showSuccess, showError } from '@/services/notification'
 
 const TaskStatusValue = {
   TODO: 'todo' as TaskStatus,
@@ -33,9 +35,20 @@ const TaskStatusValue = {
 }
 
 export const useTaskStore = defineStore('task', () => {
-  // State
-  const taskList = ref<Task[]>([])
-  const currentTask = ref<Task | null>(null)
+  // Generic CRUD state (list, current, loading, pagination, queryParams)
+  const crud = useCrudStore<Task, TaskQueryParams>({
+    keyword: '',
+    projectId: undefined,
+    sprintId: undefined,
+    status: undefined,
+    priority: undefined,
+    assigneeId: undefined,
+    tags: [],
+    sort: 'createdAt',
+    order: 'desc'
+  }, 50)
+
+  // Domain-specific state
   const kanbanColumns = ref<TaskColumn[]>([
     {
       id: 'todo',
@@ -78,31 +91,11 @@ export const useTaskStore = defineStore('task', () => {
   const stats = ref<TaskStats | null>(null)
   const tags = ref<string[]>([])
 
-  const loading = ref(false)
   const dragging = ref(false)
   const draggedTask = ref<Task | null>(null)
 
   const viewMode = ref<TaskViewMode>('kanban')
   const groupBy = ref<TaskGroupBy>('status')
-
-  const pagination = ref({
-    page: 1,
-    pageSize: 50,
-    total: 0,
-    totalPages: 0
-  })
-
-  const queryParams = ref<Partial<TaskQueryParams>>({
-    keyword: '',
-    projectId: undefined,
-    sprintId: undefined,
-    status: undefined,
-    priority: undefined,
-    assigneeId: undefined,
-    tags: [],
-    sort: 'createdAt',
-    order: 'desc'
-  })
 
   const filterParams = ref({
     assignees: [] as number[],
@@ -111,200 +104,147 @@ export const useTaskStore = defineStore('task', () => {
   })
 
   // Getters
-  const hasTasks = computed(() => taskList.value.length > 0)
-  const todoTasks = computed(() => taskList.value.filter(t => t.status === TaskStatusValue.TODO))
-  const inProgressTasks = computed(() => taskList.value.filter(t => t.status === TaskStatusValue.IN_PROGRESS))
-  const testingTasks = computed(() => taskList.value.filter(t => t.status === TaskStatusValue.TESTING))
-  const doneTasks = computed(() => taskList.value.filter(t => t.status === TaskStatusValue.DONE))
+  const hasTasks = computed(() => crud.list.value.length > 0)
+  const todoTasks = computed(() => crud.list.value.filter(t => t.status === TaskStatusValue.TODO))
+  const inProgressTasks = computed(() => crud.list.value.filter(t => t.status === TaskStatusValue.IN_PROGRESS))
+  const testingTasks = computed(() => crud.list.value.filter(t => t.status === TaskStatusValue.TESTING))
+  const doneTasks = computed(() => crud.list.value.filter(t => t.status === TaskStatusValue.DONE))
 
   const activeSprint = computed(() => sprints.value.find(s => s.status === 'active'))
 
   /**
    * 获取任务列表
    */
-  const fetchTasks = async (params?: Partial<TaskQueryParams>) => {
-    try {
-      loading.value = true
-
-      const mergedParams: TaskQueryParams = {
-        page: pagination.value.page,
-        pageSize: pagination.value.pageSize,
-        ...queryParams.value,
-        ...params
-      }
-
-      const result = await taskApi.getTaskList(mergedParams)
-
-      taskList.value = result.list
-      pagination.value.total = result.total
-      pagination.value.page = result.page
-      pagination.value.pageSize = result.pageSize
-      pagination.value.totalPages = result.totalPages
-
-      // 更新看板列
+  const fetchTasks = async (params?: Partial<TaskQueryParams>): Promise<Result<PageResult<Task>, string>> => {
+    const result = await crud.fetchList(taskApi.getTaskList, params, '获取任务列表失败')
+    if (result.success) {
       updateKanbanColumns()
-
-      return result
-    } catch (error) {
-      console.error('Fetch tasks failed:', error)
-      showError('获取任务列表失败')
-      throw error
-    } finally {
-      loading.value = false
     }
+    return result
   }
 
   /**
    * 获取任务详情
    */
-  const fetchTaskDetail = async (id: number) => {
+  const fetchTaskDetail = async (id: number): Promise<Result<Task, string>> => {
     try {
-      loading.value = true
+      crud.loading.value = true
       const task = await taskApi.getTaskDetail(id)
-      currentTask.value = task
-      return task
+      crud.current.value = task
+      return ok(task)
     } catch (error) {
       console.error('Fetch task detail failed:', error)
-      showError('获取任务详情失败')
-      throw error
+      return err('获取任务详情失败')
     } finally {
-      loading.value = false
+      crud.loading.value = false
     }
   }
 
   /**
    * 创建任务
    */
-  const createTask = async (data: TaskFormData) => {
+  const createTask = async (data: TaskFormData): Promise<Result<Task, string>> => {
     try {
       const task = await taskApi.createTask(data)
-      showSuccess('任务创建成功')
-
-      // 刷新列表
       await fetchTasks()
-
-      return task
+      return ok(task)
     } catch (error) {
       console.error('Create task failed:', error)
-      showError('任务创建失败')
-      throw error
+      return err('任务创建失败')
     }
   }
 
   /**
    * 更新任务
    */
-  const updateTask = async (id: number, data: Partial<TaskFormData>) => {
+  const updateTask = async (id: number, data: Partial<TaskFormData>): Promise<Result<Task, string>> => {
     try {
       const task = await taskApi.updateTask(id, data)
 
-      // 更新列表中的任务
-      const index = taskList.value.findIndex(t => t.id === id)
+      const index = crud.list.value.findIndex(t => t.id === id)
       if (index !== -1) {
-        taskList.value[index] = task
+        crud.list.value[index] = task
       }
 
-      // 更新当前任务
-      if (currentTask.value?.id === id) {
-        currentTask.value = task
+      if (crud.current.value?.id === id) {
+        crud.current.value = task
       }
 
-      // 更新看板列
       updateKanbanColumns()
-
-      showSuccess('任务更新成功')
-      return task
+      return ok(task)
     } catch (error) {
       console.error('Update task failed:', error)
-      showError('任务更新失败')
-      throw error
+      return err('任务更新失败')
     }
   }
 
   /**
    * 删除任务
    */
-  const deleteTask = async (id: number) => {
+  const deleteTask = async (id: number): Promise<Result<void, string>> => {
     try {
       await taskApi.deleteTask(id)
-      showSuccess('任务删除成功')
 
-      // 从列表中移除
-      taskList.value = taskList.value.filter(t => t.id !== id)
-
-      // 更新看板列
+      crud.list.value = crud.list.value.filter(t => t.id !== id)
       updateKanbanColumns()
 
-      return true
+      return ok(undefined)
     } catch (error) {
       console.error('Delete task failed:', error)
-      showError('任务删除失败')
-      throw error
+      return err('任务删除失败')
     }
   }
 
   /**
    * 批量删除任务
    */
-  const batchDeleteTasks = async (ids: number[]) => {
+  const batchDeleteTasks = async (ids: number[]): Promise<Result<void, string>> => {
     try {
       await taskApi.batchDeleteTasks(ids)
-      showSuccess(`成功删除 ${ids.length} 个任务`)
-
-      // 刷新列表
       await fetchTasks()
-
-      return true
+      return ok(undefined)
     } catch (error) {
       console.error('Batch delete tasks failed:', error)
-      showError('批量删除失败')
-      throw error
+      return err('批量删除失败')
     }
   }
 
   /**
    * 更新任务状态
    */
-  const updateTaskStatus = async (id: number, status: TaskStatus) => {
+  const updateTaskStatus = async (id: number, status: TaskStatus): Promise<Result<Task, string>> => {
     try {
       const task = await taskApi.updateTaskStatus(id, status)
 
-      // 更新列表中的任务
-      const index = taskList.value.findIndex(t => t.id === id)
+      const index = crud.list.value.findIndex(t => t.id === id)
       if (index !== -1) {
-        taskList.value[index] = task
+        crud.list.value[index] = task
       }
 
-      // 更新看板列
       updateKanbanColumns()
-
-      return task
+      return ok(task)
     } catch (error) {
       console.error('Update task status failed:', error)
-      showError('更新任务状态失败')
-      throw error
+      return err('更新任务状态失败')
     }
   }
 
   /**
    * 分配任务
    */
-  const assignTask = async (id: number, userId: number) => {
+  const assignTask = async (id: number, userId: number): Promise<Result<Task, string>> => {
     try {
       const task = await taskApi.assignTask(id, userId)
 
-      // 更新列表中的任务
-      const index = taskList.value.findIndex(t => t.id === id)
+      const index = crud.list.value.findIndex(t => t.id === id)
       if (index !== -1) {
-        taskList.value[index] = task
+        crud.list.value[index] = task
       }
 
-      showSuccess('任务分配成功')
-      return task
+      return ok(task)
     } catch (error) {
       console.error('Assign task failed:', error)
-      showError('任务分配失败')
-      throw error
+      return err('任务分配失败')
     }
   }
 
@@ -327,25 +267,20 @@ export const useTaskStore = defineStore('task', () => {
   /**
    * 拖拽到新列
    */
-  const handleDrop = async (targetStatus: TaskStatus) => {
-    if (!draggedTask.value) return
+  const handleDrop = async (targetStatus: TaskStatus): Promise<Result<void, string>> => {
+    if (!draggedTask.value) return ok(undefined)
 
     const task = draggedTask.value
     const oldStatus = task.status
 
     if (oldStatus === targetStatus) {
       handleDragEnd()
-      return
+      return ok(undefined)
     }
 
-    try {
-      await updateTaskStatus(task.id, targetStatus)
-      showSuccess('任务状态已更新')
-    } catch (error) {
-      console.error('Drop task failed:', error)
-    } finally {
-      handleDragEnd()
-    }
+    const result = await updateTaskStatus(task.id, targetStatus)
+    handleDragEnd()
+    return result.success ? ok(undefined) : err(result.error)
   }
 
   /**
@@ -353,229 +288,181 @@ export const useTaskStore = defineStore('task', () => {
    */
   const updateKanbanColumns = () => {
     kanbanColumns.value.forEach(column => {
-      column.tasks = taskList.value.filter(task => task.status === column.status)
+      column.tasks = crud.list.value.filter(task => task.status === column.status)
     })
   }
 
   /**
    * 获取迭代列表
    */
-  const fetchSprints = async (projectId?: number) => {
+  const fetchSprints = async (projectId?: number): Promise<Result<Sprint[], string>> => {
     try {
       const result = await taskApi.getSprintList(projectId)
       sprints.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch sprints failed:', error)
-      showError('获取迭代列表失败')
-      throw error
+      return err('获取迭代列表失败')
     }
   }
 
   /**
    * 创建迭代
    */
-  const createSprint = async (data: SprintCreateRequest) => {
+  const createSprint = async (data: SprintCreateRequest): Promise<Result<Sprint, string>> => {
     try {
       const sprint = await taskApi.createSprint(data)
       sprints.value.push(sprint)
-      showSuccess('迭代创建成功')
-      return sprint
+      return ok(sprint)
     } catch (error) {
       console.error('Create sprint failed:', error)
-      showError('迭代创建失败')
-      throw error
+      return err('迭代创建失败')
     }
   }
 
   /**
    * 获取任务评论
    */
-  const fetchComments = async (taskId: number) => {
+  const fetchComments = async (taskId: number): Promise<Result<TaskComment[], string>> => {
     try {
       const result = await taskApi.getTaskComments(taskId)
       comments.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch comments failed:', error)
-      showError('获取评论失败')
-      throw error
+      return err('获取评论失败')
     }
   }
 
   /**
    * 添加评论
    */
-  const addComment = async (taskId: number, content: string, parentId?: number) => {
+  const addComment = async (taskId: number, content: string, parentId?: number): Promise<Result<TaskComment, string>> => {
     try {
       const comment = await taskApi.addTaskComment(taskId, { content, parentId })
       comments.value.unshift(comment)
-      showSuccess('评论添加成功')
-      return comment
+      return ok(comment)
     } catch (error) {
       console.error('Add comment failed:', error)
-      showError('评论添加失败')
-      throw error
+      return err('评论添加失败')
     }
   }
 
   /**
    * 删除评论
    */
-  const deleteComment = async (taskId: number, commentId: number) => {
+  const deleteComment = async (taskId: number, commentId: number): Promise<Result<void, string>> => {
     try {
       await taskApi.deleteTaskComment(taskId, commentId)
       comments.value = comments.value.filter(c => c.id !== commentId)
-      showSuccess('评论删除成功')
+      return ok(undefined)
     } catch (error) {
       console.error('Delete comment failed:', error)
-      showError('评论删除失败')
-      throw error
+      return err('评论删除失败')
     }
   }
 
   /**
    * 获取子任务
    */
-  const fetchSubTasks = async (taskId: number) => {
+  const fetchSubTasks = async (taskId: number): Promise<Result<SubTask[], string>> => {
     try {
       const result = await taskApi.getSubTasks(taskId)
       subtasks.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch subtasks failed:', error)
-      showError('获取子任务失败')
-      throw error
+      return err('获取子任务失败')
     }
   }
 
   /**
    * 创建子任务
    */
-  const createSubTask = async (taskId: number, data: SubTaskCreateRequest) => {
+  const createSubTask = async (taskId: number, data: SubTaskCreateRequest): Promise<Result<SubTask, string>> => {
     try {
       const subtask = await taskApi.createSubTask(taskId, data)
       subtasks.value.push(subtask)
-      showSuccess('子任务创建成功')
-      return subtask
+      return ok(subtask)
     } catch (error) {
       console.error('Create subtask failed:', error)
-      showError('子任务创建失败')
-      throw error
+      return err('子任务创建失败')
     }
   }
 
   /**
    * 更新子任务
    */
-  const updateSubTask = async (id: number, data: Partial<SubTask>) => {
+  const updateSubTask = async (id: number, data: Partial<SubTask>): Promise<Result<SubTask, string>> => {
     try {
       const subtask = await taskApi.updateSubTask(id, data)
       const index = subtasks.value.findIndex(s => s.id === id)
       if (index !== -1) {
         subtasks.value[index] = subtask
       }
-      showSuccess('子任务更新成功')
-      return subtask
+      return ok(subtask)
     } catch (error) {
       console.error('Update subtask failed:', error)
-      showError('子任务更新失败')
-      throw error
+      return err('子任务更新失败')
     }
   }
 
   /**
    * 删除子任务
    */
-  const deleteSubTask = async (id: number) => {
+  const deleteSubTask = async (id: number): Promise<Result<void, string>> => {
     try {
       await taskApi.deleteSubTask(id)
       subtasks.value = subtasks.value.filter(s => s.id !== id)
-      showSuccess('子任务删除成功')
+      return ok(undefined)
     } catch (error) {
       console.error('Delete subtask failed:', error)
-      showError('子任务删除失败')
-      throw error
+      return err('子任务删除失败')
     }
   }
 
   /**
    * 切换子任务完成状态
    */
-  const toggleSubTaskComplete = async (id: number, completed: boolean) => {
+  const toggleSubTaskComplete = async (id: number, completed: boolean): Promise<Result<SubTask, string>> => {
     try {
       const subtask = await taskApi.toggleSubTaskComplete(id, completed)
       const index = subtasks.value.findIndex(s => s.id === id)
       if (index !== -1) {
         subtasks.value[index] = subtask
       }
-      return subtask
+      return ok(subtask)
     } catch (error) {
       console.error('Toggle subtask failed:', error)
-      showError('更新子任务状态失败')
-      throw error
+      return err('更新子任务状态失败')
     }
   }
 
   /**
    * 获取统计信息
    */
-  const fetchStats = async (projectId?: number, sprintId?: number) => {
+  const fetchStats = async (projectId?: number, sprintId?: number): Promise<Result<TaskStats, string>> => {
     try {
       const result = await taskApi.getTaskStats(projectId, sprintId)
       stats.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch stats failed:', error)
-      throw error
+      return err('获取统计信息失败')
     }
   }
 
   /**
    * 获取标签列表
    */
-  const fetchTags = async (projectId?: number) => {
+  const fetchTags = async (projectId?: number): Promise<Result<string[], string>> => {
     try {
       const result = await taskApi.getTaskTags(projectId)
       tags.value = result
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch tags failed:', error)
-      throw error
-    }
-  }
-
-  /**
-   * 设置查询参数
-   */
-  const setQueryParams = (params: Partial<TaskQueryParams>) => {
-    queryParams.value = { ...queryParams.value, ...params }
-  }
-
-  /**
-   * 重置查询参数
-   */
-  const resetQueryParams = () => {
-    queryParams.value = {
-      keyword: '',
-      projectId: undefined,
-      sprintId: undefined,
-      status: undefined,
-      priority: undefined,
-      assigneeId: undefined,
-      tags: [],
-      sort: 'createdAt',
-      order: 'desc'
-    }
-  }
-
-  /**
-   * 设置分页
-   */
-  const setPagination = (page: number, pageSize?: number) => {
-    pagination.value.page = page
-    if (pageSize) {
-      pagination.value.pageSize = pageSize
+      return err('获取标签失败')
     }
   }
 
@@ -615,16 +502,14 @@ export const useTaskStore = defineStore('task', () => {
   /**
    * 应用筛选
    */
-  const applyFilters = async () => {
+  const applyFilters = async (): Promise<Result<PageResult<Task>, string>> => {
     const params: Partial<TaskQueryParams> = {}
 
     if (filterParams.value.assignees.length > 0) {
-      // 传递所有选中的负责人 IDs，不仅是第一个（修复 H6）
       params.assigneeIds = [...filterParams.value.assignees]
     }
 
     if (filterParams.value.priorities.length > 0) {
-      // 传递所有选中的优先级，不仅是第一个（修复 H6）
       params.priorities = [...filterParams.value.priorities] as TaskQueryParams['priorities']
     }
 
@@ -632,8 +517,8 @@ export const useTaskStore = defineStore('task', () => {
       params.tags = filterParams.value.tags
     }
 
-    setQueryParams(params)
-    await fetchTasks()
+    crud.setQueryParams(params)
+    return fetchTasks()
   }
 
   /**
@@ -647,9 +532,9 @@ export const useTaskStore = defineStore('task', () => {
   }
 
   return {
-    // State
-    taskList,
-    currentTask,
+    // State (from crud + domain-specific)
+    taskList: crud.list,
+    currentTask: crud.current,
     kanbanColumns,
     sprints,
     currentSprintId,
@@ -657,13 +542,13 @@ export const useTaskStore = defineStore('task', () => {
     subtasks,
     stats,
     tags,
-    loading,
+    loading: crud.loading,
     dragging,
     draggedTask,
     viewMode,
     groupBy,
-    pagination,
-    queryParams,
+    pagination: crud.pagination,
+    queryParams: crud.queryParams,
     filterParams,
     // Getters
     hasTasks,
@@ -697,9 +582,19 @@ export const useTaskStore = defineStore('task', () => {
     toggleSubTaskComplete,
     fetchStats,
     fetchTags,
-    setQueryParams,
-    resetQueryParams,
-    setPagination,
+    setQueryParams: crud.setQueryParams,
+    resetQueryParams: () => crud.resetQueryParams({
+      keyword: '',
+      projectId: undefined,
+      sprintId: undefined,
+      status: undefined,
+      priority: undefined,
+      assigneeId: undefined,
+      tags: [],
+      sort: 'createdAt',
+      order: 'desc'
+    }),
+    setPagination: crud.setPagination,
     setViewMode,
     setGroupBy,
     setFilterParams,

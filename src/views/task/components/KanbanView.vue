@@ -128,6 +128,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { message } from 'ant-design-vue'
 import { useTaskStore } from '@/stores/modules/task'
 import type { Task, TaskStatus } from '@/types/task'
 import {
@@ -172,7 +173,10 @@ const handleDragEnd = () => {
 
 const handleDrop = async (event: DragEvent, status: TaskStatus) => {
   event.preventDefault()
-  await taskStore.handleDrop(status)
+  const result = await taskStore.handleDrop(status)
+  if (!result.success) {
+    message.error(result.error)
+  }
 }
 
 const handleOpenTask = (task: Task) => {
@@ -185,7 +189,10 @@ const handleAddTask = (status: TaskStatus) => {
 
 const handleTaskComplete = async (task: Task) => {
   const newStatus = task.completed ? TaskStatusValue.DONE : task.status
-  await taskStore.updateTaskStatus(task.id, newStatus)
+  const result = await taskStore.updateTaskStatus(task.id, newStatus)
+  if (!result.success) {
+    message.error(result.error)
+  }
 }
 
 const truncateText = (text: string, maxLength: number) => {

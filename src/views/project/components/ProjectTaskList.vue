@@ -373,25 +373,25 @@ const handleDeleteTask = (task: Task) => {
     okType: 'danger',
     cancelText: '取消',
     onOk: async () => {
-      try {
-        await taskStore.deleteTask(task.id)
+      const result = await taskStore.deleteTask(task.id)
+      if (result.success) {
         message.success('任务删除成功')
         await loadTasks()
-      } catch (error) {
-        console.error('Delete task failed:', error)
+      } else {
+        message.error(result.error)
       }
     }
   })
 }
 
 const handleTaskComplete = async (task: Task) => {
-  try {
-    await taskStore.updateTask(task.id, {
-      completed: task.completed
-    } as any)
+  const result = await taskStore.updateTask(task.id, {
+    completed: task.completed
+  } as any)
+  if (result.success) {
     message.success(task.completed ? '任务已完成' : '任务已取消完成')
-  } catch (error) {
-    console.error('Update task failed:', error)
+  } else {
+    message.error(result.error)
     task.completed = !task.completed // 回滚
   }
 }

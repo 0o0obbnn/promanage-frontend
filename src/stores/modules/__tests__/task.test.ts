@@ -23,10 +23,7 @@ vi.mock('@/api/modules/task', () => ({
   getTaskTags: vi.fn().mockResolvedValue([])
 }))
 
-vi.mock('@/services/notification', () => ({
-  showSuccess: vi.fn(),
-  showError: vi.fn()
-}))
+
 
 describe('useTaskStore - applyFilters multi-value', () => {
   beforeEach(() => {

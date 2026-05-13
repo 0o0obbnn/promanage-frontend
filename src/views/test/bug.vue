@@ -514,10 +514,11 @@ const handleViewDetail = (bug: Bug) => {
 }
 
 const handleStatusChange = async (bug: Bug, status: string) => {
-  try {
-    await testStore.updateBugStatus(bug.id, status)
-  } catch (error) {
-    console.error('Update bug status failed:', error)
+  const result = await testStore.updateBugStatus(bug.id, status)
+  if (result.success) {
+    message.success('缺陷状态更新成功')
+  } else {
+    message.error(result.error)
   }
 }
 

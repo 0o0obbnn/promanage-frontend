@@ -55,6 +55,8 @@ export class WebSocketClient {
       reconnectInterval: 5000,
       maxReconnectAttempts: 10,
       heartbeatInterval: 30000,
+      onConnect: () => {},
+      onDisconnect: () => {},
       ...options,
     };
   }

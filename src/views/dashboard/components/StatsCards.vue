@@ -127,30 +127,35 @@ const props = withDefaults(defineProps<Props>(), {
   justify-content: space-between;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--border-subtle);
 
   .detail-item {
     display: flex;
     flex-direction: column;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
 
     .label {
-      color: rgba(0, 0, 0, 0.45);
+      color: var(--text-tertiary);
       margin-bottom: 4px;
     }
 
     .value {
-      color: rgba(0, 0, 0, 0.85);
-      font-weight: 500;
+      color: var(--text-primary);
+      font-weight: var(--font-weight-medium);
     }
   }
 }
 
 :deep(.ant-card) {
-  transition: all 0.3s;
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
 
   &:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-default);
   }
 }
 </style>

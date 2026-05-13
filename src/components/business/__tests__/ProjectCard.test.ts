@@ -146,7 +146,7 @@ describe('ProjectCard', () => {
       }
     })
 
-    expect(wrapper.text()).toContain('高')
+    expect(wrapper.text()).toContain('高优先级')
   })
 
   it('should display project statistics', () => {
@@ -170,9 +170,9 @@ describe('ProjectCard', () => {
       }
     })
 
-    expect(wrapper.text()).toContain('5')
-    expect(wrapper.text()).toContain('20')
-    expect(wrapper.text()).toContain('10')
+    expect(wrapper.text()).toContain('5 成员')
+    expect(wrapper.text()).toContain('20 任务')
+    expect(wrapper.text()).toContain('10 文档')
   })
 
   it('should display progress correctly', () => {
@@ -233,7 +233,7 @@ describe('ProjectCard', () => {
 
     expect(wrapper.text()).toContain('最小项目')
     expect(wrapper.text()).toContain('暂无描述')
-    expect(wrapper.text()).toContain('0')
+    expect(wrapper.text()).toContain('0 成员')
   })
 
   it('should emit edit event when edit menu item is clicked', async () => {

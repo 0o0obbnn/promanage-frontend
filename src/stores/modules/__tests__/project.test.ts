@@ -9,12 +9,6 @@ import * as projectApi from '@/api/modules/project'
 
 // Mock API
 vi.mock('@/api/modules/project')
-vi.mock('ant-design-vue', () => ({
-  message: {
-    success: vi.fn(),
-    error: vi.fn()
-  }
-}))
 
 describe('Project Store', () => {
   beforeEach(() => {
@@ -60,8 +54,9 @@ describe('Project Store', () => {
 
     vi.mocked(projectApi.getProjectList).mockResolvedValue(mockResponse)
 
-    await store.fetchProjects()
+    const result = await store.fetchProjects()
 
+    expect(result.success).toBe(true)
     expect(store.projectList).toEqual(mockProjectList)
     expect(store.pagination.total).toBe(1)
     expect(store.loading).toBe(false)
@@ -73,7 +68,10 @@ describe('Project Store', () => {
 
     vi.mocked(projectApi.getProjectList).mockRejectedValue(error)
 
-    await expect(store.fetchProjects()).rejects.toThrow('Network error')
+    const result = await store.fetchProjects()
+
+    expect(result.success).toBe(false)
+    expect(result.error).toBe('获取项目列表失败')
     expect(store.loading).toBe(false)
   })
 
@@ -83,8 +81,9 @@ describe('Project Store', () => {
 
     vi.mocked(projectApi.getProjectDetail).mockResolvedValue(mockDetail)
 
-    await store.fetchProjectDetail(1)
+    const result = await store.fetchProjectDetail(1)
 
+    expect(result.success).toBe(true)
     expect(store.currentProject).toEqual(mockDetail)
     expect(store.loading).toBe(false)
   })
@@ -109,7 +108,8 @@ describe('Project Store', () => {
 
     const result = await store.createNewProject(createData)
 
-    expect(result).toEqual(mockProject)
+    expect(result.success).toBe(true)
+    expect(result.data).toEqual(mockProject)
     expect(projectApi.createProject).toHaveBeenCalledWith(createData)
   })
 
@@ -125,7 +125,8 @@ describe('Project Store', () => {
 
     const result = await store.createNewProject(createData)
 
-    expect(result).toBeNull()
+    expect(result.success).toBe(false)
+    expect(result.error).toBe('项目编码已存在')
     expect(projectApi.createProject).not.toHaveBeenCalled()
   })
 
@@ -138,8 +139,9 @@ describe('Project Store', () => {
 
     vi.mocked(projectApi.updateProject).mockResolvedValue(updatedProject)
 
-    await store.updateProjectInfo(1, updateData)
+    const result = await store.updateProjectInfo(1, updateData)
 
+    expect(result.success).toBe(true)
     expect(projectApi.updateProject).toHaveBeenCalledWith(1, updateData)
   })
 
@@ -149,8 +151,9 @@ describe('Project Store', () => {
 
     vi.mocked(projectApi.deleteProject).mockResolvedValue(undefined)
 
-    await store.deleteProjectById(1)
+    const result = await store.deleteProjectById(1)
 
+    expect(result.success).toBe(true)
     expect(store.projectList).toEqual([])
     expect(projectApi.deleteProject).toHaveBeenCalledWith(1)
   })
@@ -167,8 +170,9 @@ describe('Project Store', () => {
       totalPages: 0
     })
 
-    await store.archiveProjectById(1)
+    const result = await store.archiveProjectById(1)
 
+    expect(result.success).toBe(true)
     expect(projectApi.archiveProject).toHaveBeenCalledWith(1)
   })
 
@@ -184,8 +188,9 @@ describe('Project Store', () => {
       totalPages: 1
     })
 
-    await store.restoreProjectById(1)
+    const result = await store.restoreProjectById(1)
 
+    expect(result.success).toBe(true)
     expect(projectApi.restoreProject).toHaveBeenCalledWith(1)
   })
 
@@ -255,4 +260,3 @@ describe('Project Store', () => {
     expect(store.currentProject).toEqual(projectDetail)
   })
 })
-

@@ -1,7 +1,7 @@
 /**
  * Dashboard API
  */
-import request from '../request'
+import { get } from '../request'
 
 /**
  * 统计数据
@@ -73,42 +73,28 @@ export interface Activity {
  * 获取Dashboard统计数据
  */
 export const getDashboardStats = () => {
-  return request<DashboardStats>({
-    url: '/api/v1/dashboard/stats',
-    method: 'GET'
-  })
+  return get<DashboardStats>('/api/v1/dashboard/stats')
 }
 
 /**
  * 获取项目进度数据
  */
 export const getProjectProgress = () => {
-  return request<ProjectProgress[]>({
-    url: '/api/v1/dashboard/project-progress',
-    method: 'GET'
-  })
+  return get<ProjectProgress[]>('/api/v1/dashboard/project-progress')
 }
 
 /**
  * 获取团队活跃度数据
  */
 export const getTeamActivity = (days: number = 30) => {
-  return request<TeamActivity[]>({
-    url: '/api/v1/dashboard/team-activity',
-    method: 'GET',
-    params: { days }
-  })
+  return get<TeamActivity[]>('/api/v1/dashboard/team-activity', { params: { days } })
 }
 
 /**
  * 获取最近活动
  */
 export const getRecentActivities = (limit: number = 20) => {
-  return request<Activity[]>({
-    url: '/api/v1/dashboard/activities',
-    method: 'GET',
-    params: { limit }
-  })
+  return get<Activity[]>('/api/v1/dashboard/activities', { params: { limit } })
 }
 
 /**

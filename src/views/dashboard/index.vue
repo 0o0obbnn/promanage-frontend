@@ -30,8 +30,8 @@
     </div>
 
     <!-- 双轨双驱自适应网格 -->
-    <div class="dashboard-grid-layout">
-      <!-- 左栏 75% 区域: 动态挂载角色专属面板 -->
+    <div class="dashboard-grid-layout" :class="{ 'full-width-workbench': agentStore.activeRole === 'ROLE_PROJECT_MANAGER' }">
+      <!-- 左栏 区域: 动态挂载角色专属面板 -->
       <div class="left-workbench-zone">
         <transition name="workbench-fade" mode="out-in">
           <PMWorkbench v-if="agentStore.activeRole === 'ROLE_PROJECT_MANAGER'" />
@@ -40,11 +40,14 @@
         </transition>
       </div>
 
-      <!-- 右栏 25% 区域: 常驻 Hermes 智能副驾驶 -->
-      <div class="right-copilot-zone">
+      <!-- 右栏 区域: 常驻 Hermes 智能副驾驶 (仅非 PM 角色显示) -->
+      <div v-if="agentStore.activeRole !== 'ROLE_PROJECT_MANAGER'" class="right-copilot-zone">
         <HermesCopilotCard />
       </div>
     </div>
+
+    <!-- HIL 人机对齐纠错 Staging Area 蒙层 -->
+    <AIDraftOverlay />
   </div>
 </template>
 
@@ -54,6 +57,7 @@ import PMWorkbench from './components/PMWorkbench.vue'
 import DevWorkbench from './components/DevWorkbench.vue'
 import QAWorkbench from './components/QAWorkbench.vue'
 import HermesCopilotCard from './components/HermesCopilotCard.vue'
+import AIDraftOverlay from './components/AIDraftOverlay.vue'
 
 const agentStore = useAgentStore()
 
@@ -68,6 +72,7 @@ const handleRoleChange = () => {
   min-height: calc(100vh - 64px);
   padding: 24px;
   overflow: hidden;
+  box-sizing: border-box;
 }
 .warp-tunnel-bg {
   position: absolute;
@@ -138,6 +143,10 @@ const handleRoleChange = () => {
   gap: 24px;
   position: relative;
   z-index: 10;
+  
+  &.full-width-workbench {
+    grid-template-columns: 1fr;
+  }
 }
 .left-workbench-zone {
   min-width: 0; // prevent flex / grid blowout

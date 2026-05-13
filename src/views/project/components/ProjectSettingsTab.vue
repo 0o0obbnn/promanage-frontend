@@ -278,9 +278,13 @@ const handleSaveBasicInfo = async () => {
       endDate: basicForm.value.endDate
     }
 
-    await projectStore.updateProjectInfo(props.project!.id, updateData)
-    message.success('项目信息更新成功')
-    emit('refresh')
+    const result = await projectStore.updateProjectInfo(props.project!.id, updateData)
+    if (result.success) {
+      message.success('项目信息更新成功')
+      emit('refresh')
+    } else {
+      message.error(result.error)
+    }
   } catch (error) {
     console.error('Save basic info failed:', error)
   } finally {
@@ -302,9 +306,13 @@ const handleSaveVisibility = async () => {
       allowJoin: visibilityForm.value.allowJoin
     }
 
-    await projectStore.updateProjectInfo(props.project!.id, updateData)
-    message.success('可见性设置更新成功')
-    emit('refresh')
+    const result = await projectStore.updateProjectInfo(props.project!.id, updateData)
+    if (result.success) {
+      message.success('可见性设置更新成功')
+      emit('refresh')
+    } else {
+      message.error(result.error)
+    }
   } catch (error) {
     console.error('Save visibility failed:', error)
   } finally {
@@ -319,24 +327,24 @@ const handleArchive = () => {
     okText: '确定',
     cancelText: '取消',
     onOk: async () => {
-      try {
-        await projectStore.archiveProjectById(props.project!.id)
+      const result = await projectStore.archiveProjectById(props.project!.id)
+      if (result.success) {
         message.success('项目已归档')
         emit('refresh')
-      } catch (error) {
-        console.error('Archive project failed:', error)
+      } else {
+        message.error(result.error)
       }
     }
   })
 }
 
 const handleRestore = async () => {
-  try {
-    await projectStore.restoreProjectById(props.project!.id)
+  const result = await projectStore.restoreProjectById(props.project!.id)
+  if (result.success) {
     message.success('项目已恢复')
     emit('refresh')
-  } catch (error) {
-    console.error('Restore project failed:', error)
+  } else {
+    message.error(result.error)
   }
 }
 
@@ -348,11 +356,14 @@ const handleDelete = () => {
     okType: 'danger',
     cancelText: '取消',
     onOk: async () => {
-      try {
-        await projectStore.deleteProjectById(props.project!.id)
+      const result = await projectStore.deleteProjectById(props.project!.id)
+      if (result.success) {
         message.success('项目删除成功')
         router.push('/projects')
-      } catch (error) {
+      } else {
+        message.error(result.error)
+      }
+    }
         console.error('Delete project failed:', error)
       }
     }

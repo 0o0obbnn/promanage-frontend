@@ -325,11 +325,21 @@ const handleSubmit = async () => {
     await formRef.value?.validate()
 
     if (isEdit.value && props.task) {
-      await taskStore.updateTask(props.task.id, formData)
-      message.success('任务更新成功')
+      const result = await taskStore.updateTask(props.task.id, formData)
+      if (result.success) {
+        message.success('任务更新成功')
+      } else {
+        message.error(result.error)
+        return
+      }
     } else {
-      await taskStore.createTask(formData)
-      message.success('任务创建成功')
+      const result = await taskStore.createTask(formData)
+      if (result.success) {
+        message.success('任务创建成功')
+      } else {
+        message.error(result.error)
+        return
+      }
     }
 
     emit('success')

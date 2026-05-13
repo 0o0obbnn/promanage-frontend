@@ -1,57 +1,81 @@
 /**
- * ProManage 设计系统 - CSS 变量定义
- * 基于 ProManage_UIUX_Design_Part1_DesignSystem.md
+ * ProManage 设计系统 v2 - 精密暗色工具感 (Precision Dark Tool)
+ * 融合 Linear 的开发者极简美学与 Asana 的易用性
  */
 
+/* ==================== Theme-Aware Tokens ==================== */
+/* 默认暗色主题（用户可通过 body class 切换浅色） */
 :root {
-  /* ==================== Primary Colors ==================== */
-  --color-primary-50: #f0f9ff;
-  --color-primary-100: #e6f7ff;
-  --color-primary-400: #69c0ff;
-  --color-primary-500: #40a9ff;
-  --color-primary-600: #1890ff;
-  --color-primary-700: #096dd9;
+  /* ----- Background Scale ----- */
+  --bg-primary: #0f0f12;
+  --bg-secondary: #1a1a1e;
+  --bg-tertiary: #232328;
+  --bg-elevated: #2a2a30;
+  --bg-overlay: rgba(0, 0, 0, 0.6);
 
-  /* ==================== Semantic Colors ==================== */
-  --color-success: #52c41a;
-  --color-success-100: #f6ffed;
+  /* ----- Text Scale ----- */
+  --text-primary: #f1f1f4;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --text-muted: #52525b;
+  --text-inverse: #0f0f12;
 
-  --color-warning: #faad14;
-  --color-warning-100: #fffbe6;
+  /* ----- Accent / Brand ----- */
+  --accent-primary: #22d3ee;
+  --accent-primary-dim: rgba(34, 211, 238, 0.15);
+  --accent-secondary: #818cf8;
+  --accent-secondary-dim: rgba(129, 140, 248, 0.15);
 
-  --color-error: #ff4d4f;
-  --color-error-100: #fff1f0;
+  /* ----- Semantic ----- */
+  --accent-success: #34d399;
+  --accent-success-dim: rgba(52, 211, 153, 0.15);
+  --accent-warning: #fbbf24;
+  --accent-warning-dim: rgba(251, 191, 36, 0.15);
+  --accent-error: #f87171;
+  --accent-error-dim: rgba(248, 113, 113, 0.15);
 
-  --color-info: #13c2c2;
-  --color-info-100: #e6fffb;
+  /* ----- Border ----- */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.15);
 
-  /* ==================== Text Colors ==================== */
-  --color-text-primary: #262626;
-  --color-text-secondary: #595959;
-  --color-text-tertiary: #8c8c8c;
-  --color-text-disabled: #bfbfbf;
+  /* ----- Shadows (subtle for dark mode) ----- */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-base: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.7);
+  --shadow-glow-primary: 0 0 20px rgba(34, 211, 238, 0.15);
+  --shadow-glow-success: 0 0 20px rgba(52, 211, 153, 0.15);
 
-  /* ==================== Background Colors ==================== */
-  --color-bg-white: #ffffff;
-  --color-bg-layout: #f0f2f5;
-  --color-bg-container: #fafafa;
-  --color-bg-hover: #f5f5f5;
+  /* ----- Typography ----- */
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', Monaco, 'Cascadia Code', 'Roboto Mono',
+    Consolas, 'Courier New', monospace;
 
-  /* ==================== Border Colors ==================== */
-  --color-border-base: #d9d9d9;
-  --color-border-light: #f0f0f0;
-  --color-border-dark: #bfbfbf;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 22px;
+  --font-size-3xl: 28px;
+  --font-size-4xl: 36px;
+  --font-size-5xl: 48px;
 
-  /* ==================== Role Theme Colors ==================== */
-  --color-role-superadmin: #722ed1;
-  --color-role-pm: #1890ff;
-  --color-role-developer: #52c41a;
-  --color-role-tester: #fa8c16;
-  --color-role-designer: #eb2f96;
-  --color-role-ops: #13c2c2;
-  --color-role-thirdparty: #8c8c8c;
+  --line-height-tight: 1.25;
+  --line-height-base: 1.5;
+  --line-height-relaxed: 1.625;
 
-  /* ==================== Spacing System ==================== */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ----- Spacing ----- */
   --space-0: 0px;
   --space-1: 4px;
   --space-2: 8px;
@@ -65,36 +89,27 @@
   --space-16: 64px;
   --space-20: 80px;
 
-  /* ==================== Border Radius ==================== */
+  /* ----- Border Radius ----- */
   --radius-none: 0px;
-  --radius-sm: 2px;
-  --radius-base: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-sm: 4px;
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
 
-  /* ==================== Shadows ==================== */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-base: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.10);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
-  --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.15);
-  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.06);
-
-  /* ==================== Animation ==================== */
-  --duration-fast: 100ms;
-  --duration-base: 200ms;
-  --duration-slow: 300ms;
+  /* ----- Animation ----- */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 350ms;
   --duration-slower: 500ms;
 
-  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.45, 0, 0.15, 1);
-  --ease-out-back: cubic-bezier(0.12, 0.4, 0.29, 1.46);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* ==================== Z-index ==================== */
+  /* ----- Z-index ----- */
   --z-base: 0;
   --z-dropdown: 1000;
   --z-sticky: 1020;
@@ -104,36 +119,72 @@
   --z-popover: 1060;
   --z-tooltip: 1070;
   --z-notification: 1080;
-  --z-loading: 1090;
+  --z-command-palette: 1090;
 
-  /* ==================== Typography ==================== */
-  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-family-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono',
-    Consolas, 'Courier New', monospace;
+  /* ----- Layout ----- */
+  --header-height: 56px;
+  --sidebar-width: 220px;
+  --sidebar-collapsed-width: 64px;
+  --footer-height: 0px;
 
-  --font-size-xs: 12px;
-  --font-size-sm: 12px;
-  --font-size-base: 14px;
-  --font-size-lg: 16px;
-  --font-size-xl: 16px;
-  --font-size-2xl: 20px;
-  --font-size-3xl: 24px;
-  --font-size-4xl: 30px;
-  --font-size-5xl: 38px;
+  /* Legacy aliases for gradual migration */
+  --color-primary-600: var(--accent-primary);
+  --color-primary-500: var(--accent-primary);
+  --color-primary-400: var(--accent-primary);
+  --color-primary-700: var(--accent-primary);
+  --color-success: var(--accent-success);
+  --color-warning: var(--accent-warning);
+  --color-error: var(--accent-error);
+  --color-info: var(--accent-secondary);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-disabled: var(--text-muted);
+  --color-bg-white: var(--bg-secondary);
+  --color-bg-layout: var(--bg-primary);
+  --color-bg-container: var(--bg-secondary);
+  --color-bg-hover: var(--bg-tertiary);
+  --color-border-base: var(--border-default);
+  --color-border-light: var(--border-subtle);
+  --color-border-dark: var(--border-strong);
+  --font-family: var(--font-body);
+}
 
-  --line-height-tight: 1.25;
-  --line-height-base: 1.571;
-  --line-height-relaxed: 1.667;
+/* ==================== Light Theme Override ==================== */
+[data-theme='light'] {
+  --bg-primary: #fafafa;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f4f4f5;
+  --bg-elevated: #ffffff;
+  --bg-overlay: rgba(0, 0, 0, 0.4);
 
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-tertiary: #71717a;
+  --text-muted: #a1a1aa;
+  --text-inverse: #ffffff;
 
-  /* ==================== Layout ==================== */
-  --header-height: 64px;
-  --sidebar-width: 200px;
-  --sidebar-collapsed-width: 80px;
-  --footer-height: 64px;
+  --accent-primary: #0891b2;
+  --accent-primary-dim: rgba(8, 145, 178, 0.1);
+  --accent-secondary: #4f46e5;
+  --accent-secondary-dim: rgba(79, 70, 229, 0.1);
+
+  --accent-success: #059669;
+  --accent-success-dim: rgba(5, 150, 105, 0.1);
+  --accent-warning: #d97706;
+  --accent-warning-dim: rgba(217, 119, 6, 0.1);
+  --accent-error: #dc2626;
+  --accent-error-dim: rgba(220, 38, 38, 0.1);
+
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-default: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.15);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-base: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
+  --shadow-glow-primary: 0 0 20px rgba(8, 145, 178, 0.1);
+  --shadow-glow-success: 0 0 20px rgba(5, 150, 105, 0.1);
 }

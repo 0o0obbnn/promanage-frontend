@@ -401,12 +401,12 @@ const handleDeleteDocument = (doc: Document) => {
     okType: 'danger',
     cancelText: '取消',
     onOk: async () => {
-      try {
-        await documentStore.deleteDocument(doc.id)
+      const result = await documentStore.deleteDocument(doc.id)
+      if (result.success) {
         message.success('文档删除成功')
         await loadDocuments()
-      } catch (error) {
-        console.error('Delete document failed:', error)
+      } else {
+        message.error(result.error)
       }
     }
   })

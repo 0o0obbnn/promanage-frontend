@@ -302,8 +302,13 @@ const handleSubmit = async () => {
         : undefined
     }
 
-    await testStore.executeTestCase(executionData)
-    emit('success')
+    const result = await testStore.executeTestCase(executionData)
+    if (result.success) {
+      message.success('测试执行成功')
+      emit('success')
+    } else {
+      message.error(result.error)
+    }
   } catch (error) {
     console.error('Submit failed:', error)
   } finally {

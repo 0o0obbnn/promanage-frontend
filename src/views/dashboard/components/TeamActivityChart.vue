@@ -1,11 +1,15 @@
 <template>
   <a-card title="团队活跃度" :loading="loading">
     <template #extra>
-      <a-radio-group v-model:value="days" button-style="solid" size="small" @change="handleDaysChange">
-        <a-radio-button :value="7">7天</a-radio-button>
-        <a-radio-button :value="30">30天</a-radio-button>
-        <a-radio-button :value="90">90天</a-radio-button>
-      </a-radio-group>
+      <a-segmented 
+        v-model:value="days" 
+        :options="[
+          { label: '7天', value: 7 },
+          { label: '30天', value: 30 },
+          { label: '90天', value: 90 }
+        ]" 
+        @change="handleDaysChange"
+      />
     </template>
 
     <div ref="chartRef" :style="{ height: `${height}px` }"></div>

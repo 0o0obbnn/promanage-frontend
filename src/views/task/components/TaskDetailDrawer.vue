@@ -369,7 +369,7 @@ const handleEdit = () => {
 
 const handleCopy = async () => {
   if (task.value) {
-    await taskStore.createTask({
+    const result = await taskStore.createTask({
       title: task.value.title + ' (副本)',
       description: task.value.description,
       status: task.value.status,
@@ -378,7 +378,11 @@ const handleCopy = async () => {
       sprintId: task.value.sprintId,
       tags: task.value.tags
     })
-    message.success('任务复制成功')
+    if (result.success) {
+      message.success('任务复制成功')
+    } else {
+      message.error(result.error)
+    }
   }
 }
 
@@ -388,30 +392,41 @@ const handleDelete = () => {
       title: '确认删除',
       content: '确定要删除这个任务吗？',
       onOk: async () => {
-        await taskStore.deleteTask(task.value!.id)
-        emit('delete', task.value!)
-        handleClose()
+        const result = await taskStore.deleteTask(task.value!.id)
+        if (result.success) {
+          message.success('任务删除成功')
+          emit('delete', task.value!)
+          handleClose()
+        } else {
+          message.error(result.error)
+        }
       }
     })
   }
 }
 
 const handleSubTaskToggle = async (subtask: SubTask) => {
-  await taskStore.toggleSubTaskComplete(subtask.id, !subtask.completed)
-  if (props.taskId) {
+  const result = await taskStore.toggleSubTaskComplete(subtask.id, !subtask.completed)
+  if (result.success && props.taskId) {
     await taskStore.fetchTaskDetail(props.taskId)
+  } else if (!result.success) {
+    message.error(result.error)
   }
 }
 
 const handleAddSubTask = async () => {
   if (!newSubTaskTitle.value.trim() || !props.taskId) return
 
-  await taskStore.createSubTask(props.taskId, {
+  const result = await taskStore.createSubTask(props.taskId, {
     title: newSubTaskTitle.value.trim()
   })
 
-  newSubTaskTitle.value = ''
-  await taskStore.fetchTaskDetail(props.taskId)
+  if (result.success) {
+    newSubTaskTitle.value = ''
+    await taskStore.fetchTaskDetail(props.taskId)
+  } else {
+    message.error(result.error)
+  }
 }
 
 const handleEditSubTask = (_subtask: SubTask) => {
@@ -424,9 +439,11 @@ const handleDeleteSubTask = async (subtask: SubTask) => {
     title: '确认删除',
     content: '确定要删除这个子任务吗？',
     onOk: async () => {
-      await taskStore.deleteSubTask(subtask.id)
-      if (props.taskId) {
+      const result = await taskStore.deleteSubTask(subtask.id)
+      if (result.success && props.taskId) {
         await taskStore.fetchTaskDetail(props.taskId)
+      } else if (!result.success) {
+        message.error(result.error)
       }
     }
   })
@@ -464,7 +481,12 @@ const handleDeleteComment = (comment: TaskComment) => {
     content: '确定要删除这条评论吗？',
     onOk: async () => {
       if (props.taskId) {
-        await taskStore.deleteComment(props.taskId, comment.id)
+        const result = await taskStore.deleteComment(props.taskId, comment.id)
+        if (result.success) {
+          message.success('评论删除成功')
+        } else {
+          message.error(result.error)
+        }
       }
     }
   })

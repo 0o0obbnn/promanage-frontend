@@ -2,11 +2,11 @@
 import { setActivePinia, createPinia } from 'pinia';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useNotificationStore } from '../notification';
-import * as notificationApi from '@/api/modules/notification';
-import { createWebSocketClient } from '@/utils/websocket-client';
+import * as notificationApi from '../../../api/modules/notification';
+import { createWebSocketClient } from '../../../utils/websocket-client';
 
 // Mock the API module
-vi.mock('@/api/modules/notification', () => ({
+vi.mock('../../../api/modules/notification', () => ({
   getNotifications: vi.fn(),
   getUnreadCount: vi.fn(),
   markAsRead: vi.fn(),
@@ -28,7 +28,7 @@ const mockWsClient = {
   disconnect: vi.fn(),
   isConnected: vi.fn(() => true),
 };
-vi.mock('@/utils/websocket-client', () => ({
+vi.mock('../../../utils/websocket-client', () => ({
   createWebSocketClient: vi.fn(() => mockWsClient),
   WebSocketMessageType: {
     NOTIFICATION: 'notification',
@@ -40,7 +40,7 @@ vi.mock('@/utils/websocket-client', () => ({
   },
 }));
 
-vi.mock('@/services/notificationService', () => ({
+vi.mock('../../../services/notificationService', () => ({
   notification: {
     info: vi.fn(),
     warning: vi.fn(),
@@ -74,7 +74,7 @@ describe('Notification Store', () => {
     vi.clearAllMocks();
     localStorage.clear();
     // Reset static properties on mocks
-    vi.spyOn(window, 'Notification', 'get').mockReturnValue(Object.assign(NotificationMock, { permission: 'granted' }));
+    vi.spyOn(window, 'Notification', 'get').mockReturnValue(Object.assign(NotificationMock, { permission: 'granted', requestPermission: vi.fn() }) as unknown as typeof Notification);
   });
 
   it('initializes with default values', () => {
@@ -179,7 +179,7 @@ describe('Notification Store', () => {
         await store.markAllAsRead();
 
         expect(notificationApi.notificationApi.markAllAsRead).toHaveBeenCalled();
-        expect(store.notifications.every(n => n.isRead)).toBe(true);
+        expect(store.notifications.every((n: any) => n.isRead)).toBe(true);
         expect(store.unreadCount).toBe(0);
     });
 
@@ -208,7 +208,7 @@ describe('Notification Store', () => {
     });
 
     it('requests permission when enabling desktop notifications', async () => {
-        vi.spyOn(window, 'Notification', 'get').mockReturnValue(Object.assign(NotificationMock, { permission: 'default' }));
+        vi.spyOn(window, 'Notification', 'get').mockReturnValue(Object.assign(NotificationMock, { permission: 'default', requestPermission: vi.fn() }) as unknown as typeof Notification);
         const store = useNotificationStore();
         store.desktopNotificationEnabled = false;
 

@@ -145,6 +145,16 @@ const routes: RouteRecordRaw[] = [
           icon: 'BugOutlined',
           permissions: ['test:view']
         }
+      },
+      {
+        path: 'hermes',
+        name: 'Hermes',
+        component: () => import('@/views/hermes/index.vue'),
+        meta: {
+          title: 'Hermes 智能体',
+          requiresAuth: true,
+          icon: 'SparklesOutlined'
+        }
       }
     ]
   },

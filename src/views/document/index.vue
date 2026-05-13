@@ -352,9 +352,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { Modal, message } from 'ant-design-vue'
+import { computed } from 'vue'
 import {
   FileAddOutlined,
   UploadOutlined,
@@ -380,214 +378,38 @@ import {
   FileZipOutlined,
   FileOutlined
 } from '@ant-design/icons-vue'
-import { useDocumentStore } from '@/stores/modules/document'
-import { storeToRefs } from 'pinia'
-import type { Document, FileType, ViewMode } from '@/types/document'
+import { useDocumentView } from '@/composables/useDocumentView'
+import type { FileType } from '@/types/document'
 import CreateDocumentModal from '@/components/document/CreateDocumentModal.vue'
 import UploadModal from '@/components/document/UploadModal.vue'
 import FilterDrawer from '@/components/document/FilterDrawer.vue'
 import FolderModal from '@/components/document/FolderModal.vue'
 import dayjs from 'dayjs'
 
-const router = useRouter()
-const documentStore = useDocumentStore()
+const view = useDocumentView()
 
-const {
-  documentList,
-  loading,
-  pagination,
-  queryParams,
-  viewMode,
-  selectedDocumentIds,
-  selectedCount,
-  folders
-} = storeToRefs(documentStore)
-
-// 本地状态
-const searchKeyword = ref('')
-const searchScope = ref('title')
-const createModalVisible = ref(false)
-const uploadModalVisible = ref(false)
-const filterDrawerVisible = ref(false)
-const showFolderTree = ref(true)
-const selectedFolderKeys = ref<number[]>([])
-const currentViewMode = ref<ViewMode>(viewMode.value)
-const currentFolderPath = ref<any[]>([])
-
-// 表格列配置
+// 表格列配置（View-specific presentation）
 const columns = [
-  {
-    title: '文档名称',
-    key: 'name',
-    dataIndex: 'name',
-    width: 300,
-    ellipsis: true,
-    sorter: true
-  },
-  {
-    title: '大小',
-    key: 'size',
-    dataIndex: 'size',
-    width: 100,
-    sorter: true
-  },
-  {
-    title: '优先级',
-    key: 'priority',
-    dataIndex: 'priority',
-    width: 100
-  },
-  {
-    title: '标签',
-    key: 'tags',
-    dataIndex: 'tags',
-    width: 200
-  },
-  {
-    title: '状态',
-    key: 'status',
-    dataIndex: 'status',
-    width: 120
-  },
-  {
-    title: '上传者',
-    key: 'author',
-    dataIndex: 'author',
-    width: 150
-  },
-  {
-    title: '上传时间',
-    key: 'createdAt',
-    dataIndex: 'createdAt',
-    width: 180,
-    sorter: true
-  },
-  {
-    title: '更新时间',
-    key: 'updatedAt',
-    dataIndex: 'updatedAt',
-    width: 180,
-    sorter: true
-  },
-  {
-    title: '操作',
-    key: 'actions',
-    width: 150,
-    fixed: 'right'
-  }
+  { title: '文档名称', key: 'name', dataIndex: 'name', width: 300, ellipsis: true, sorter: true },
+  { title: '大小', key: 'size', dataIndex: 'size', width: 100, sorter: true },
+  { title: '优先级', key: 'priority', dataIndex: 'priority', width: 100 },
+  { title: '标签', key: 'tags', dataIndex: 'tags', width: 200 },
+  { title: '状态', key: 'status', dataIndex: 'status', width: 120 },
+  { title: '上传者', key: 'author', dataIndex: 'author', width: 150 },
+  { title: '上传时间', key: 'createdAt', dataIndex: 'createdAt', width: 180, sorter: true },
+  { title: '更新时间', key: 'updatedAt', dataIndex: 'updatedAt', width: 180, sorter: true },
+  { title: '操作', key: 'actions', width: 150, fixed: 'right' }
 ]
 
 // 行选择配置
 const rowSelection = {
-  selectedRowKeys: selectedDocumentIds,
+  selectedRowKeys: view.selectedDocumentIds,
   onChange: (selectedKeys: number[]) => {
-    selectedDocumentIds.value = selectedKeys
+    view.selectedDocumentIds.value = selectedKeys
   }
 }
 
-// 文件夹树数据
-const folderTreeData = computed(() => {
-  return [
-    {
-      id: 0,
-      name: '全部文档',
-      documentCount: pagination.value.total,
-      children: folders.value
-    }
-  ]
-})
-
-// 文档树形数据（按文件夹分组）
-const documentTreeData = computed(() => {
-  const folderMap = new Map<number, any>()
-  
-  // 创建文件夹节点
-  folders.value.forEach((folder: any) => {
-    folderMap.set(folder.id, {
-      id: `folder-${folder.id}`,
-      name: folder.name,
-      children: []
-    })
-  })
-  
-  // 将文档放入对应文件夹
-  const rootDocs: any[] = []
-  documentList.value.forEach((doc: Document) => {
-    const docNode = {
-      id: `doc-${doc.id}`,
-      name: doc.name,
-      fileType: doc.fileType,
-      isLeaf: true
-    }
-    if (doc.folderId && folderMap.has(doc.folderId)) {
-      folderMap.get(doc.folderId)!.children.push(docNode)
-    } else {
-      rootDocs.push(docNode)
-    }
-  })
-  
-  const result = Array.from(folderMap.values())
-  if (rootDocs.length > 0) {
-    result.unshift({
-      id: 'folder-0',
-      name: '未分类',
-      children: rootDocs
-    })
-  }
-  return result
-})
-
-// 活跃的筛选条件
-const activeFilters = computed(() => {
-  const filters: { key: string; label: string; value: string }[] = []
-
-  if (queryParams.value.fileType) {
-    filters.push({
-      key: 'fileType',
-      label: '文件类型',
-      value: queryParams.value.fileType
-    })
-  }
-
-  if (queryParams.value.tags && queryParams.value.tags.length > 0) {
-    filters.push({
-      key: 'tags',
-      label: '标签',
-      value: queryParams.value.tags.join(', ')
-    })
-  }
-
-  if (queryParams.value.status) {
-    filters.push({
-      key: 'status',
-      label: '状态',
-      value: queryParams.value.status
-    })
-  }
-
-  if (queryParams.value.priority) {
-    const priorityMap: Record<number, string> = { 1: '低', 2: '中', 3: '高' }
-    filters.push({
-      key: 'priority',
-      label: '优先级',
-      value: priorityMap[queryParams.value.priority as number] ?? String(queryParams.value.priority)
-    })
-  }
-
-  if (queryParams.value.startDate) {
-    filters.push({
-      key: 'dateRange',
-      label: '时间范围',
-      value: `${queryParams.value.startDate} ~ ${queryParams.value.endDate}`
-    })
-  }
-
-  return filters
-})
-
-const hasActiveFilters = computed(() => activeFilters.value.length > 0)
-
-// 获取文件图标
+// 获取文件图标（View-specific icon mapping）
 const getFileIcon = (fileType: FileType) => {
   const iconMap: Record<FileType, any> = {
     PDF: FilePdfOutlined,
@@ -616,225 +438,6 @@ const formatFileSize = (bytes: number): string => {
 const formatDate = (date: string): string => {
   return dayjs(date).format('YYYY-MM-DD HH:mm')
 }
-
-// 搜索
-const handleSearch = () => {
-  const params: any = { keyword: searchKeyword.value }
-
-  // 根据搜索范围设置参数
-  if (searchScope.value === 'content') {
-    params.searchInContent = true
-  } else if (searchScope.value === 'all') {
-    params.searchInContent = true
-    params.searchInTags = true
-  }
-
-  documentStore.setQueryParams(params)
-  documentStore.setPagination(1)
-  documentStore.fetchDocuments()
-}
-
-// 显示新建文档模态框
-const showCreateModal = () => {
-  createModalVisible.value = true
-}
-
-// 显示上传模态框
-const showUploadModal = () => {
-  uploadModalVisible.value = true
-}
-
-// 文件夹模态框
-const folderModalVisible = ref(false)
-const currentFolder = ref<any>(null)
-
-// 显示创建文件夹模态框
-const showCreateFolderModal = () => {
-  currentFolder.value = null
-  folderModalVisible.value = true
-}
-
-// 文件夹操作成功
-const handleFolderSuccess = () => {
-  documentStore.fetchFolders()
-  documentStore.fetchDocuments()
-}
-
-// 显示筛选抽屉
-const showFilterDrawer = () => {
-  filterDrawerVisible.value = true
-}
-
-// 应用筛选
-const handleFilterApply = (filters: any) => {
-  documentStore.setQueryParams(filters)
-  documentStore.setPagination(1)
-  documentStore.fetchDocuments()
-  filterDrawerVisible.value = false
-}
-
-// 移除筛选条件
-const removeFilter = (key: string) => {
-  const updates: any = {}
-  if (key === 'dateRange') {
-    updates.startDate = undefined
-    updates.endDate = undefined
-  } else {
-    updates[key] = undefined
-  }
-  documentStore.setQueryParams(updates)
-  documentStore.fetchDocuments()
-}
-
-// 清空所有筛选
-const clearAllFilters = () => {
-  documentStore.resetQueryParams()
-  searchKeyword.value = ''
-  documentStore.fetchDocuments()
-}
-
-// 切换视图模式
-const handleViewModeChange = () => {
-  documentStore.setViewMode(currentViewMode.value)
-}
-
-// 文件夹选择
-const handleFolderSelect = (keys: number[]) => {
-  selectedFolderKeys.value = keys
-  const folderId = keys[0] || undefined
-  documentStore.setQueryParams({ folderId })
-  documentStore.setPagination(1)
-  documentStore.fetchDocuments()
-}
-
-// 表格变化
-const handleTableChange = (pagination: any, filters: any, sorter: any) => {
-  if (sorter.field) {
-    documentStore.setQueryParams({
-      sort: sorter.field,
-      order: sorter.order === 'ascend' ? 'asc' : 'desc'
-    })
-    documentStore.fetchDocuments()
-  }
-}
-
-// 分页变化
-const handlePageChange = (page: number, pageSize: number) => {
-  documentStore.setPagination(page, pageSize)
-  documentStore.fetchDocuments()
-}
-
-// 卡片点击
-const handleCardClick = (doc: Document) => {
-  documentStore.toggleDocumentSelect(doc.id)
-}
-
-// 跳转到详情
-const goToDetail = (id: number) => {
-  router.push(`/documents/${id}`)
-}
-
-// 树形视图选择
-const handleTreeSelect = (selectedKeys: any[], info: any) => {
-  const key = info.node?.id as string
-  if (key?.startsWith('doc-')) {
-    const docId = Number(key.replace('doc-', ''))
-    if (Number.isFinite(docId)) {
-      goToDetail(docId)
-    }
-  }
-}
-
-// 下载文档
-const handleDownload = async (doc: Document) => {
-  await documentStore.downloadDocument(doc.id, doc.name)
-}
-
-// 批量下载
-const handleBatchDownload = () => {
-  Modal.info({
-    title: '批量下载',
-    content: '批量下载功能待实现'
-  })
-}
-
-// 删除文档
-const handleDelete = (doc: Document) => {
-  Modal.confirm({
-    title: '确认删除',
-    content: `确定要删除文档"${doc.name}"吗？此操作不可恢复。`,
-    okText: '确定',
-    okType: 'danger',
-    cancelText: '取消',
-    onOk: async () => {
-      await documentStore.deleteDocument(doc.id)
-    }
-  })
-}
-
-// 批量删除
-const handleBatchDelete = () => {
-  Modal.confirm({
-    title: '确认删除',
-    content: `确定要删除选中的 ${selectedCount.value} 个文档吗？此操作不可恢复。`,
-    okText: '确定',
-    okType: 'danger',
-    cancelText: '取消',
-    onOk: async () => {
-      await documentStore.batchDeleteDocuments(selectedDocumentIds.value)
-    }
-  })
-}
-
-// 分享文档
-const handleShare = (doc: Document) => {
-  Modal.info({
-    title: '分享文档',
-    content: `分享文档"${doc.name}"功能待实现`
-  })
-}
-
-// 移动文档
-const handleMove = (doc: Document) => {
-  Modal.info({
-    title: '移动文档',
-    content: `移动文档"${doc.name}"功能待实现`
-  })
-}
-
-// 批量移动
-const showBatchMoveModal = () => {
-  Modal.info({
-    title: '批量移动',
-    content: '批量移动功能待实现'
-  })
-}
-
-// 复制文档
-const handleCopy = (doc: Document) => {
-  Modal.info({
-    title: '复制文档',
-    content: `复制文档"${doc.name}"功能待实现`
-  })
-}
-
-// 新建文档成功
-const handleCreateSuccess = () => {
-  documentStore.fetchDocuments()
-}
-
-// 上传成功
-const handleUploadSuccess = () => {
-  documentStore.fetchDocuments()
-}
-
-// 初始化
-onMounted(async () => {
-  documentStore.restoreViewMode()
-  currentViewMode.value = viewMode.value
-  await documentStore.fetchDocuments()
-  await documentStore.fetchFolders()
-})
 </script>
 
 <style scoped lang="scss">
