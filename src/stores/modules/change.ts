@@ -6,7 +6,9 @@ import { ok, err } from '@/types/result'
 import type {
   ChangeRequest,
   ChangeQueryParams,
-  ChangeStatistics
+  ChangeStatistics,
+  CreateChangeRequest,
+  ApproveChangeRequest
 } from '@/types/change'
 
 export const useChangeStore = defineStore('change', () => {
@@ -47,7 +49,7 @@ export const useChangeStore = defineStore('change', () => {
     }
   }
 
-  async function createChange(data: any): Promise<Result<any, string>> {
+  async function createChange(data: CreateChangeRequest): Promise<Result<ChangeRequest, string>> {
     try {
       const res = await request.post('/api/v1/changes', data)
       return ok(res)
@@ -57,7 +59,7 @@ export const useChangeStore = defineStore('change', () => {
     }
   }
 
-  async function approveChange(id: number, status: 'APPROVED' | 'REJECTED', comment?: string): Promise<Result<any, string>> {
+  async function approveChange(id: number, status: 'APPROVED' | 'REJECTED', comment?: string): Promise<Result<ApproveChangeRequest, string>> {
     try {
       const res = await request.post(`/api/v1/changes/${id}/approve`, { status, comment })
       return ok(res)
@@ -67,7 +69,7 @@ export const useChangeStore = defineStore('change', () => {
     }
   }
 
-  async function implementChange(id: number): Promise<Result<any, string>> {
+  async function implementChange(id: number): Promise<Result<ChangeRequest, string>> {
     try {
       const res = await request.post(`/api/v1/changes/${id}/implement`)
       return ok(res)
@@ -77,7 +79,7 @@ export const useChangeStore = defineStore('change', () => {
     }
   }
 
-  async function completeChange(id: number): Promise<Result<any, string>> {
+  async function completeChange(id: number): Promise<Result<ChangeRequest, string>> {
     try {
       const res = await request.post(`/api/v1/changes/${id}/complete`)
       return ok(res)

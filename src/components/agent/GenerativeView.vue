@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ChatMessage } from '@/stores/modules/agent'
+import type { ChatMessage } from '@/types/agent'
 
 const props = defineProps<{
   message: ChatMessage
