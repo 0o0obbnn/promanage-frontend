@@ -55,12 +55,12 @@ export function setupRouterGuards(router: Router) {
 
       // 已登录但没有用户信息，尝试获取
       if (!userStore.userInfo && fetchUserInfoRetries < MAX_FETCH_RETRIES) {
-        try {
-          await userStore.fetchUserInfo()
+        const result = await userStore.fetchUserInfo()
+        if (result.success) {
           fetchUserInfoRetries = 0 // 成功后重置计数
-        } catch (error) {
+        } else {
           fetchUserInfoRetries++
-          console.error(`获取用户信息失败 (${fetchUserInfoRetries}/${MAX_FETCH_RETRIES}):`, error)
+          console.error(`获取用户信息失败 (${fetchUserInfoRetries}/${MAX_FETCH_RETRIES}):`, result.error)
           
           if (fetchUserInfoRetries >= MAX_FETCH_RETRIES) {
             message.error('登录状态已失效，请重新登录')

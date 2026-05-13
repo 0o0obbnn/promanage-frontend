@@ -135,19 +135,17 @@ const handleSubmit = async () => {
   loginError.value = false
   errorMessage.value = ''
   
-  try {
     loading.value = true
-    await userStore.login(formData.username, formData.password, rememberMe.value)
-    message.success('登录成功，欢迎回来')
-    const redirect = (route.query.redirect as string) || '/dashboard'
-    router.push(redirect)
-  } catch (error: any) {
-    loginError.value = true
-    errorMessage.value = error.message || '用户名或密码不正确'
-    // Let the shake animation finish, then remove class (handled by resetting it on input)
-  } finally {
+    const result = await userStore.login(formData.username, formData.password, rememberMe.value)
+    if (result.success) {
+      message.success('登录成功，欢迎回来')
+      const redirect = (route.query.redirect as string) || '/dashboard'
+      router.push(redirect)
+    } else {
+      loginError.value = true
+      errorMessage.value = result.error || '用户名或密码不正确'
+    }
     loading.value = false
-  }
 }
 </script>
 

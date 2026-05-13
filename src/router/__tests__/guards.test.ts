@@ -83,7 +83,7 @@ describe('setupRouterGuards - retry counter isolation', () => {
 
   it('resets retry counter to 0 after a successful navigation', async () => {
     // Setup: first navigation succeeds
-    mockFetchUserInfo.mockResolvedValueOnce({ id: 1, name: 'Alice' })
+    mockFetchUserInfo.mockResolvedValueOnce({ success: true, data: { id: 1, name: 'Alice' } })
 
     const { setupRouterGuards } = await import('../guards')
     const { router, navigate, completeNavigation } = createMockRouter()
@@ -98,7 +98,7 @@ describe('setupRouterGuards - retry counter isolation', () => {
     expect(loginRedirects).toHaveLength(0)
 
     // Verify: second nav with fresh mock also works (counter was reset, not stuck at 0)
-    mockFetchUserInfo.mockResolvedValueOnce({ id: 1, name: 'Alice' })
+    mockFetchUserInfo.mockResolvedValueOnce({ success: true, data: { id: 1, name: 'Alice' } })
     const next2 = await navigate()
     const loginRedirects2 = next2.mock.calls.filter((c: any[]) => c[0]?.name === 'Login')
     expect(loginRedirects2).toHaveLength(0)
@@ -106,7 +106,7 @@ describe('setupRouterGuards - retry counter isolation', () => {
 
   it('leaks retry counter if navigation fails but does not reach max, and resets only if afterEach cleans it up', async () => {
     // Setup: fetch fails ONCE
-    mockFetchUserInfo.mockRejectedValueOnce(new Error('network error'))
+    mockFetchUserInfo.mockResolvedValueOnce({ success: false, error: 'network error' })
 
     const { setupRouterGuards } = await import('../guards')
     const { router, navigate, completeNavigation } = createMockRouter()
@@ -122,10 +122,10 @@ describe('setupRouterGuards - retry counter isolation', () => {
     await navigate({ meta: { requiresAuth: false }, name: 'Public' })
     completeNavigation()
 
-    // Nav 3 & 4: if the counter wasn't reset by the public navigation's afterEach, 
+    // Nav 3 & 4: if the counter wasn't reset by the public navigation's afterEach,
     // it will start at 1. Two more failures will hit 3 and redirect to Login.
-    mockFetchUserInfo.mockRejectedValueOnce(new Error('network error'))
-    mockFetchUserInfo.mockRejectedValueOnce(new Error('network error'))
+    mockFetchUserInfo.mockResolvedValueOnce({ success: false, error: 'network error' })
+    mockFetchUserInfo.mockResolvedValueOnce({ success: false, error: 'network error' })
     
     await navigate()
     completeNavigation()

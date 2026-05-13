@@ -179,10 +179,14 @@ const handleOk = async () => {
       saveAsTemplate: formData.saveAsTemplate
     }
 
-    await analyticsStore.createCustomReport(config)
-    message.success('报告创建成功')
-    emit('success')
-    handleCancel()
+    const result = await analyticsStore.createCustomReport(config)
+    if (result.success) {
+      message.success('报告创建成功')
+      emit('success')
+      handleCancel()
+    } else {
+      message.error(result.error)
+    }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : '创建报告失败，请重试'
     message.error(errorMessage)

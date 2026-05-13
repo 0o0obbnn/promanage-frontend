@@ -96,7 +96,9 @@ describe('User Store', () => {
       const error = new Error('Invalid credentials');
       vi.mocked(authApi.login).mockRejectedValue(error);
 
-      await expect(store.login('testuser', 'wrong-password')).rejects.toThrow('Invalid credentials');
+      const result = await store.login('testuser', 'wrong-password');
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Invalid credentials');
 
       expect(store.isLoggedIn).toBe(false);
       expect(setToken).not.toHaveBeenCalled();

@@ -392,9 +392,13 @@ function handleApprove(change: ChangeRequest) {
     title: '审批变更',
     content: `确定批准变更 "${change.title}" 吗？`,
     onOk: async () => {
-      await changeStore.approveChange(change.id, 'APPROVED')
-      message.success('变更已批准')
-      fetchData()
+      const result = await changeStore.approveChange(change.id, 'APPROVED')
+      if (result.success) {
+        message.success('变更已批准')
+        fetchData()
+      } else {
+        message.error(result.error)
+      }
     }
   })
 }
@@ -404,9 +408,13 @@ function handleImplement(change: ChangeRequest) {
     title: '开始实施',
     content: `确定开始实施变更 "${change.title}" 吗？`,
     onOk: async () => {
-      await changeStore.implementChange(change.id)
-      message.success('变更已开始实施')
-      fetchData()
+      const result = await changeStore.implementChange(change.id)
+      if (result.success) {
+        message.success('变更已开始实施')
+        fetchData()
+      } else {
+        message.error(result.error)
+      }
     }
   })
 }
@@ -416,9 +424,13 @@ function handleComplete(change: ChangeRequest) {
     title: '完成变更',
     content: `确定变更 "${change.title}" 已实施完成吗？`,
     onOk: async () => {
-      await changeStore.completeChange(change.id)
-      message.success('变更已完成')
-      fetchData()
+      const result = await changeStore.completeChange(change.id)
+      if (result.success) {
+        message.success('变更已完成')
+        fetchData()
+      } else {
+        message.error(result.error)
+      }
     }
   })
 }

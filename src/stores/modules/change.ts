@@ -1,13 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import request from '@/api/request'
+import type { Result } from '@/types/result'
+import { ok, err } from '@/types/result'
 import type {
   ChangeRequest,
   ChangeQueryParams,
-  ChangeStatistics,
-  ChangeStatus,
-  ChangeType,
-  ChangePriority
+  ChangeStatistics
 } from '@/types/change'
 
 export const useChangeStore = defineStore('change', () => {
@@ -21,46 +20,71 @@ export const useChangeStore = defineStore('change', () => {
 
   const total = computed(() => statistics.value?.total || 0)
 
-  async function fetchChanges(params?: Partial<ChangeQueryParams>) {
+  async function fetchChanges(params?: Partial<ChangeQueryParams>): Promise<Result<any, string>> {
     loading.value = true
     try {
       const merged = { ...queryParams.value, ...params }
       const res = await request.get('/api/v1/changes', { params: merged })
       const list = (res as any)?.list || []
       changes.value = list
-      return res
+      return ok(res)
+    } catch (e) {
+      console.error('Fetch changes failed:', e)
+      return err('获取变更列表失败')
     } finally {
       loading.value = false
     }
   }
 
-  async function fetchStatistics() {
+  async function fetchStatistics(): Promise<Result<ChangeStatistics, string>> {
     try {
       const res = await request.get('/api/v1/changes/statistics')
       statistics.value = res as unknown as ChangeStatistics
-    } catch (err) {
-      console.error('Fetch change statistics failed:', err)
+      return ok(statistics.value)
+    } catch (e) {
+      console.error('Fetch change statistics failed:', e)
+      return err('获取变更统计失败')
     }
   }
 
-  async function createChange(data: any) {
-    const res = await request.post('/api/v1/changes', data)
-    return res
+  async function createChange(data: any): Promise<Result<any, string>> {
+    try {
+      const res = await request.post('/api/v1/changes', data)
+      return ok(res)
+    } catch (e) {
+      console.error('Create change failed:', e)
+      return err('创建变更失败')
+    }
   }
 
-  async function approveChange(id: number, status: 'APPROVED' | 'REJECTED', comment?: string) {
-    const res = await request.post(`/api/v1/changes/${id}/approve`, { status, comment })
-    return res
+  async function approveChange(id: number, status: 'APPROVED' | 'REJECTED', comment?: string): Promise<Result<any, string>> {
+    try {
+      const res = await request.post(`/api/v1/changes/${id}/approve`, { status, comment })
+      return ok(res)
+    } catch (e) {
+      console.error('Approve change failed:', e)
+      return err('审批变更失败')
+    }
   }
 
-  async function implementChange(id: number) {
-    const res = await request.post(`/api/v1/changes/${id}/implement`)
-    return res
+  async function implementChange(id: number): Promise<Result<any, string>> {
+    try {
+      const res = await request.post(`/api/v1/changes/${id}/implement`)
+      return ok(res)
+    } catch (e) {
+      console.error('Implement change failed:', e)
+      return err('开始实施变更失败')
+    }
   }
 
-  async function completeChange(id: number) {
-    const res = await request.post(`/api/v1/changes/${id}/complete`)
-    return res
+  async function completeChange(id: number): Promise<Result<any, string>> {
+    try {
+      const res = await request.post(`/api/v1/changes/${id}/complete`)
+      return ok(res)
+    } catch (e) {
+      console.error('Complete change failed:', e)
+      return err('完成变更失败')
+    }
   }
 
   function setQueryParams(params: Partial<ChangeQueryParams>) {

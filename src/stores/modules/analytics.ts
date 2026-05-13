@@ -3,6 +3,8 @@
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import type { Result } from '@/types/result'
+import { ok, err } from '@/types/result'
 import type {
   DashboardStats,
   ProjectProgress,
@@ -23,7 +25,6 @@ import type {
 import { TimeRange } from '@/types/analytics'
 import type { PageResult } from '@/types/global'
 import * as analyticsApi from '@/api/modules/analytics'
-import { notification } from '@/services/notificationService'
 import dayjs from 'dayjs'
 
 export const useAnalyticsStore = defineStore('analytics', () => {
@@ -103,16 +104,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取仪表板统计
    */
-  const fetchDashboardStats = async (projectId?: string) => {
+  const fetchDashboardStats = async (projectId?: string): Promise<Result<DashboardStats, string>> => {
     try {
       statsLoading.value = true
       const stats = await analyticsApi.getDashboardStats(projectId)
       dashboardStats.value = stats
-      return stats
+      return ok(stats)
     } catch (error) {
       console.error('Fetch dashboard stats failed:', error)
-      notification.error('获取仪表板统计失败')
-      throw error
+      return err('获取仪表板统计失败')
     } finally {
       statsLoading.value = false
     }
@@ -121,16 +121,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取项目进度
    */
-  const fetchProjectProgress = async (projectId?: string) => {
+  const fetchProjectProgress = async (projectId?: string): Promise<Result<ProjectProgress[], string>> => {
     try {
       chartLoading.value = true
       const progress = await analyticsApi.getProjectProgress(projectId)
       projectProgress.value = progress
-      return progress
+      return ok(progress)
     } catch (error) {
       console.error('Fetch project progress failed:', error)
-      notification.error('获取项目进度失败')
-      throw error
+      return err('获取项目进度失败')
     } finally {
       chartLoading.value = false
     }
@@ -139,16 +138,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取任务趋势
    */
-  const fetchTaskTrend = async (projectId?: string, period: TimeRange = TimeRange.MONTH) => {
+  const fetchTaskTrend = async (projectId?: string, period: TimeRange = TimeRange.MONTH): Promise<Result<TaskTrendData, string>> => {
     try {
       chartLoading.value = true
       const trend = await analyticsApi.getTaskTrend(projectId, period)
       taskTrendData.value = trend
-      return trend
+      return ok(trend)
     } catch (error) {
       console.error('Fetch task trend failed:', error)
-      notification.error('获取任务趋势失败')
-      throw error
+      return err('获取任务趋势失败')
     } finally {
       chartLoading.value = false
     }
@@ -157,16 +155,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取团队工作量
    */
-  const fetchTeamWorkload = async (projectId?: string) => {
+  const fetchTeamWorkload = async (projectId?: string): Promise<Result<TeamWorkload, string>> => {
     try {
       chartLoading.value = true
       const workload = await analyticsApi.getTeamWorkload(projectId)
       teamWorkload.value = workload
-      return workload
+      return ok(workload)
     } catch (error) {
       console.error('Fetch team workload failed:', error)
-      notification.error('获取团队工作量失败')
-      throw error
+      return err('获取团队工作量失败')
     } finally {
       chartLoading.value = false
     }
@@ -175,16 +172,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取缺陷分析
    */
-  const fetchBugAnalysis = async (projectId?: string, type: 'severity' | 'module' | 'status' = 'severity') => {
+  const fetchBugAnalysis = async (projectId?: string, type: 'severity' | 'module' | 'status' = 'severity'): Promise<Result<BugAnalysis, string>> => {
     try {
       chartLoading.value = true
       const analysis = await analyticsApi.getBugAnalysis(projectId, type)
       bugAnalysis.value = analysis
-      return analysis
+      return ok(analysis)
     } catch (error) {
       console.error('Fetch bug analysis failed:', error)
-      notification.error('获取缺陷分析失败')
-      throw error
+      return err('获取缺陷分析失败')
     } finally {
       chartLoading.value = false
     }
@@ -193,16 +189,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取文档活跃度
    */
-  const fetchDocumentActivity = async (projectId?: string, days: number = 30) => {
+  const fetchDocumentActivity = async (projectId?: string, days: number = 30): Promise<Result<DocumentActivity, string>> => {
     try {
       chartLoading.value = true
       const activity = await analyticsApi.getDocumentActivity(projectId, days)
       documentActivity.value = activity
-      return activity
+      return ok(activity)
     } catch (error) {
       console.error('Fetch document activity failed:', error)
-      notification.error('获取文档活跃度失败')
-      throw error
+      return err('获取文档活跃度失败')
     } finally {
       chartLoading.value = false
     }
@@ -211,16 +206,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取变更影响
    */
-  const fetchChangeImpact = async (projectId?: string, days: number = 30) => {
+  const fetchChangeImpact = async (projectId?: string, days: number = 30): Promise<Result<ChangeImpactData, string>> => {
     try {
       chartLoading.value = true
       const impact = await analyticsApi.getChangeImpact(projectId, days)
       changeImpactData.value = impact
-      return impact
+      return ok(impact)
     } catch (error) {
       console.error('Fetch change impact failed:', error)
-      notification.error('获取变更影响失败')
-      throw error
+      return err('获取变更影响失败')
     } finally {
       chartLoading.value = false
     }
@@ -229,7 +223,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取任务明细
    */
-  const fetchTaskDetails = async (params?: Partial<TaskDetailsParams>) => {
+  const fetchTaskDetails = async (params?: Partial<TaskDetailsParams>): Promise<Result<PageResult<TaskDetail>, string>> => {
     try {
       tableLoading.value = true
       const result = await analyticsApi.getTaskDetails({
@@ -245,11 +239,10 @@ export const useAnalyticsStore = defineStore('analytics', () => {
       taskDetails.value = result.list
       taskDetailPagination.value.total = result.total
       taskDetailPagination.value.totalPages = result.totalPages
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Fetch task details failed:', error)
-      notification.error('获取任务明细失败')
-      throw error
+      return err('获取任务明细失败')
     } finally {
       tableLoading.value = false
     }
@@ -258,7 +251,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取成员贡献
    */
-  const fetchMemberContribution = async () => {
+  const fetchMemberContribution = async (): Promise<Result<MemberContribution[], string>> => {
     try {
       tableLoading.value = true
       const contributions = await analyticsApi.getMemberContribution({
@@ -269,11 +262,10 @@ export const useAnalyticsStore = defineStore('analytics', () => {
         }
       })
       memberContributions.value = contributions
-      return contributions
+      return ok(contributions)
     } catch (error) {
       console.error('Fetch member contribution failed:', error)
-      notification.error('获取成员贡献失败')
-      throw error
+      return err('获取成员贡献失败')
     } finally {
       tableLoading.value = false
     }
@@ -282,7 +274,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取质量指标
    */
-  const fetchQualityMetrics = async () => {
+  const fetchQualityMetrics = async (): Promise<Result<QualityMetrics[], string>> => {
     try {
       tableLoading.value = true
       const metrics = await analyticsApi.getQualityMetrics({
@@ -293,11 +285,10 @@ export const useAnalyticsStore = defineStore('analytics', () => {
         }
       })
       qualityMetrics.value = metrics
-      return metrics
+      return ok(metrics)
     } catch (error) {
       console.error('Fetch quality metrics failed:', error)
-      notification.error('获取质量指标失败')
-      throw error
+      return err('获取质量指标失败')
     } finally {
       tableLoading.value = false
     }
@@ -306,7 +297,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取时间线分析
    */
-  const fetchTimelineAnalysis = async () => {
+  const fetchTimelineAnalysis = async (): Promise<Result<TimelineAnalysis, string>> => {
     try {
       tableLoading.value = true
       const analysis = await analyticsApi.getTimelineAnalysis({
@@ -317,11 +308,10 @@ export const useAnalyticsStore = defineStore('analytics', () => {
         }
       })
       timelineAnalysis.value = analysis
-      return analysis
+      return ok(analysis)
     } catch (error) {
       console.error('Fetch timeline analysis failed:', error)
-      notification.error('获取时间线分析失败')
-      throw error
+      return err('获取时间线分析失败')
     } finally {
       tableLoading.value = false
     }
@@ -330,16 +320,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 获取自定义报告列表
    */
-  const fetchCustomReports = async (projectId?: string) => {
+  const fetchCustomReports = async (projectId?: string): Promise<Result<CustomReport[], string>> => {
     try {
       reportLoading.value = true
       const reports = await analyticsApi.getCustomReports(projectId)
       customReports.value = reports
-      return reports
+      return ok(reports)
     } catch (error) {
       console.error('Fetch custom reports failed:', error)
-      notification.error('获取自定义报告失败')
-      throw error
+      return err('获取自定义报告失败')
     } finally {
       reportLoading.value = false
     }
@@ -348,17 +337,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 创建自定义报告
    */
-  const createCustomReport = async (config: ReportConfig) => {
+  const createCustomReport = async (config: ReportConfig): Promise<Result<CustomReport, string>> => {
     try {
       reportLoading.value = true
       const report = await analyticsApi.createCustomReport(config)
       customReports.value.unshift(report)
-      notification.success('报告创建成功')
-      return report
+      return ok(report)
     } catch (error) {
       console.error('Create custom report failed:', error)
-      notification.error('创建报告失败')
-      throw error
+      return err('创建报告失败')
     } finally {
       reportLoading.value = false
     }
@@ -367,7 +354,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 更新自定义报告
    */
-  const updateCustomReport = async (id: string, config: Partial<ReportConfig>) => {
+  const updateCustomReport = async (id: string, config: Partial<ReportConfig>): Promise<Result<CustomReport, string>> => {
     try {
       reportLoading.value = true
       const report = await analyticsApi.updateCustomReport(id, config)
@@ -375,12 +362,10 @@ export const useAnalyticsStore = defineStore('analytics', () => {
       if (index !== -1) {
         customReports.value[index] = report
       }
-      notification.success('报告更新成功')
-      return report
+      return ok(report)
     } catch (error) {
       console.error('Update custom report failed:', error)
-      notification.error('更新报告失败')
-      throw error
+      return err('更新报告失败')
     } finally {
       reportLoading.value = false
     }
@@ -389,16 +374,15 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 删除自定义报告
    */
-  const deleteCustomReport = async (id: string) => {
+  const deleteCustomReport = async (id: string): Promise<Result<void, string>> => {
     try {
       reportLoading.value = true
       await analyticsApi.deleteCustomReport(id)
       customReports.value = customReports.value.filter(r => r.id !== id)
-      notification.success('报告删除成功')
+      return ok(undefined)
     } catch (error) {
       console.error('Delete custom report failed:', error)
-      notification.error('删除报告失败')
-      throw error
+      return err('删除报告失败')
     } finally {
       reportLoading.value = false
     }
@@ -407,16 +391,14 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 生成报告
    */
-  const generateReport = async (id: string) => {
+  const generateReport = async (id: string): Promise<Result<unknown, string>> => {
     try {
       reportLoading.value = true
       const result = await analyticsApi.generateReport(id)
-      notification.success('报告生成成功')
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Generate report failed:', error)
-      notification.error('生成报告失败')
-      throw error
+      return err('生成报告失败')
     } finally {
       reportLoading.value = false
     }
@@ -425,16 +407,14 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 导出报告
    */
-  const exportReport = async (params: ExportReportParams) => {
+  const exportReport = async (params: ExportReportParams): Promise<Result<unknown, string>> => {
     try {
       reportLoading.value = true
       const result = await analyticsApi.exportReport(params)
-      notification.success('报告导出成功')
-      return result
+      return ok(result)
     } catch (error) {
       console.error('Export report failed:', error)
-      notification.error('导出报告失败')
-      throw error
+      return err('导出报告失败')
     } finally {
       reportLoading.value = false
     }
@@ -443,7 +423,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   /**
    * 刷新所有数据
    */
-  const refreshAllData = async () => {
+  const refreshAllData = async (): Promise<Result<void, string>> => {
     try {
       loading.value = true
       await Promise.all([
@@ -455,10 +435,10 @@ export const useAnalyticsStore = defineStore('analytics', () => {
         fetchDocumentActivity(selectedProjectId.value),
         fetchChangeImpact(selectedProjectId.value)
       ])
-      notification.success('数据刷新成功')
+      return ok(undefined)
     } catch (error) {
       console.error('Refresh all data failed:', error)
-      notification.error('刷新数据失败')
+      return err('刷新数据失败')
     } finally {
       loading.value = false
     }
