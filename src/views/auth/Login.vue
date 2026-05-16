@@ -215,19 +215,20 @@ const handleSubmit = async () => {
 
   .visual-content {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     max-width: 560px;
   }
 
-  .logo-container {
+  .logo-area {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     margin-bottom: var(--space-12);
     
-    .brand-logo {
+    .pulse-logo {
       width: 48px;
       height: 48px;
+      filter: drop-shadow(0 0 15px var(--tactical-cyan));
     }
     
     .brand-text {
@@ -235,44 +236,84 @@ const handleSubmit = async () => {
       font-size: var(--font-size-2xl);
       font-weight: var(--font-weight-bold);
       letter-spacing: -0.02em;
+      color: white;
     }
   }
 
-  .visual-title {
-    font-size: var(--font-size-5xl);
-    font-weight: 700;
-    line-height: 1.1;
-    margin-bottom: var(--space-6);
-    background: linear-gradient(to right, #fff, #94a3b8);
+  .display-title {
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 800;
+    line-height: 0.9;
+    margin-bottom: var(--space-10);
+    letter-spacing: -0.05em;
+    font-family: var(--font-display);
+    background: linear-gradient(to bottom, #fff 30%, rgba(255,255,255,0.3));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
-  .visual-subtitle {
-    font-size: var(--font-size-lg);
-    color: #cbd5e1;
-    line-height: 1.6;
-    margin-bottom: var(--space-10);
-  }
-
-  .visual-features {
+  .system-status-panel {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 2px solid var(--tactical-cyan);
+    backdrop-filter: blur(10px);
     
-    .feature-item {
+    .status-item {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-4);
-      border-radius: var(--radius-full);
-      font-size: var(--font-size-sm);
-      font-weight: var(--font-weight-medium);
-      color: rgba(255, 255, 255, 0.9);
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: var(--font-size-xs);
+      color: rgba(255, 255, 255, 0.4);
+      transition: all 0.3s ease;
       
-      .anticon {
+      &.active {
         color: var(--tactical-cyan);
+        text-shadow: 0 0 8px var(--tactical-cyan);
+      }
+      
+      .status-code {
+        letter-spacing: 1px;
+      }
+    }
+  }
+
+  .visual-bg-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    perspective: 1000px;
+    overflow: hidden;
+
+    .kanban-slice-3d {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotateX(20deg) rotateY(-20deg);
+      display: flex;
+      gap: 20px;
+      opacity: 0.15;
+      pointer-events: none;
+
+      .kanban-column-ghost {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+
+        .kanban-card-ghost {
+          width: 180px;
+          height: 100px;
+          background: rgba(255, 255, 255, 0.1);
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          border-radius: var(--radius-md);
+        }
       }
     }
   }
@@ -292,7 +333,7 @@ const handleSubmit = async () => {
   }
 }
 
-.login-card {
+.login-card.glass-panel {
   width: 100%;
   max-width: 380px;
   padding: var(--space-8) var(--space-6);
@@ -301,6 +342,8 @@ const handleSubmit = async () => {
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   
   .form-header {
     margin-bottom: var(--space-8);
