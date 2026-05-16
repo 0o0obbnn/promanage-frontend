@@ -1,30 +1,42 @@
 <template>
-  <div class="login-wrapper">
-    <!-- 左侧视觉区域 -->
+  <div class="login-wrapper v2-outpost">
+    <!-- Visual Outpost (Left) -->
     <div class="login-visual">
-      <div class="visual-content stagger-children">
-        <div class="logo-container">
-          <img src="/logo.svg" alt="ProManage Logo" class="brand-logo" />
-          <span class="brand-text">ProManage</span>
-        </div>
-        <h1 class="visual-title">构建高效的<br/>现代项目流</h1>
-        <p class="visual-subtitle">
-          融合直觉美学与专业级项目管理能力，为卓越开发团队打造的全景化智能工作台。
-        </p>
-        <div class="visual-features">
-          <div class="feature-item glass"><check-circle-outlined /> 多维任务追踪</div>
-          <div class="feature-item glass"><check-circle-outlined /> 全景变更管理</div>
-          <div class="feature-item glass"><check-circle-outlined /> 极速测试执行</div>
+      <div class="visual-bg-container">
+        <!-- 3D Kanban Slice Placeholder -->
+        <div class="kanban-slice-3d">
+          <div v-for="i in 5" :key="i" class="kanban-column-ghost">
+            <div v-for="j in 3" :key="j" class="kanban-card-ghost"></div>
+          </div>
         </div>
       </div>
-      <!-- 动态装饰元素 -->
-      <div class="decoration-circle circle-1"></div>
-      <div class="decoration-circle circle-2"></div>
+      
+      <div class="visual-content">
+        <div class="logo-area">
+          <img src="/logo.svg" alt="Logo" class="pulse-logo" />
+          <span class="brand-text">ProManage</span>
+        </div>
+        <h1 class="display-title">INITIATE<br/>PROTOCOL</h1>
+        <div class="system-status-panel">
+          <div class="status-item" :class="{ 'active': statusIndex >= 0 }">
+            <span class="status-code">CLUSTER_MOUNTED</span>
+            <check-outlined v-if="statusIndex >= 0" />
+          </div>
+          <div class="status-item" :class="{ 'active': statusIndex >= 1 }">
+            <span class="status-code">HERMES_CORE_ONLINE</span>
+            <check-outlined v-if="statusIndex >= 1" />
+          </div>
+          <div class="status-item" :class="{ 'active': statusIndex >= 2 }">
+            <span class="status-code">AUDIT_LINK_ENCRYPTED</span>
+            <check-outlined v-if="statusIndex >= 2" />
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- 右侧表单区域 -->
+    <!-- Command Center (Right) -->
     <div class="login-form-container">
-      <div class="login-card glass-card">
+      <div class="login-card glass-panel">
         <div class="form-header">
           <h2>欢迎回来</h2>
           <p>请输入您的账号密码登录系统</p>
@@ -102,7 +114,7 @@ import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { useUserStore } from '@/stores/modules/user'
-import { UserOutlined, LockOutlined, CheckCircleOutlined, ExclamationCircleOutlined } from '@ant-design/icons-vue'
+import { UserOutlined, LockOutlined, CheckOutlined, ExclamationCircleOutlined } from '@ant-design/icons-vue'
 import type { FormInstance } from 'ant-design-vue'
 
 const router = useRouter()
@@ -114,6 +126,7 @@ const loading = ref(false)
 const rememberMe = ref(true)
 const loginError = ref(false)
 const errorMessage = ref('')
+const statusIndex = ref(-1)
 
 const formData = reactive({
   username: '',
