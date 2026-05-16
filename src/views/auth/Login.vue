@@ -6,7 +6,11 @@
         <!-- 3D Kanban Slice Placeholder -->
         <div class="kanban-slice-3d" :style="parallaxStyle">
           <div v-for="i in 5" :key="i" class="kanban-column-ghost">
-            <div v-for="j in 3" :key="j" class="kanban-card-ghost"></div>
+            <template v-for="j in 3" :key="j">
+              <div class="kanban-card-ghost"></div>
+              <!-- Add pulsing connector between cards -->
+              <div v-if="j < 3" class="kanban-connector"></div>
+            </template>
           </div>
         </div>
       </div>
@@ -18,18 +22,20 @@
         </div>
         <h1 class="display-title">INITIATE<br/>PROTOCOL</h1>
         <div class="system-status-panel">
-          <div class="status-item" :class="{ 'active': statusIndex >= 0 }">
-            <span class="status-code">CLUSTER_MOUNTED</span>
-            <check-outlined v-if="statusIndex >= 0" />
-          </div>
-          <div class="status-item" :class="{ 'active': statusIndex >= 1 }">
-            <span class="status-code">HERMES_CORE_ONLINE</span>
-            <check-outlined v-if="statusIndex >= 1" />
-          </div>
-          <div class="status-item" :class="{ 'active': statusIndex >= 2 }">
-            <span class="status-code">AUDIT_LINK_ENCRYPTED</span>
-            <check-outlined v-if="statusIndex >= 2" />
-          </div>
+          <TransitionGroup name="status-fade">
+            <div 
+              v-for="(label, index) in statusItems" 
+              v-show="statusIndex >= index - 1"
+              :key="label"
+              class="status-item" 
+              :class="{ 'active': statusIndex >= index, 'scanning': statusIndex === index - 1 }"
+            >
+              <div v-if="statusIndex >= index" class="status-indicator"></div>
+              <span class="status-code">{{ label }}</span>
+              <check-outlined v-if="statusIndex >= index" class="status-check" />
+              <loading-outlined v-else-if="statusIndex === index - 1" class="status-spinner" />
+            </div>
+          </TransitionGroup>
         </div>
       </div>
     </div>
@@ -114,7 +120,13 @@ import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { useUserStore } from '@/stores/modules/user'
-import { UserOutlined, LockOutlined, CheckOutlined, ExclamationCircleOutlined } from '@ant-design/icons-vue'
+import { 
+  UserOutlined, 
+  LockOutlined, 
+  CheckOutlined, 
+  ExclamationCircleOutlined,
+  LoadingOutlined
+} from '@ant-design/icons-vue'
 import type { FormInstance } from 'ant-design-vue'
 
 const router = useRouter()
@@ -127,6 +139,13 @@ const rememberMe = ref(true)
 const loginError = ref(false)
 const errorMessage = ref('')
 const statusIndex = ref(-1)
+const scanTimer = ref<number | null>(null)
+
+const statusItems = [
+  'CLUSTER_MOUNTED',
+  'HERMES_CORE_ONLINE',
+  'AUDIT_LINK_ENCRYPTED'
+]
 
 const formData = reactive({
   username: '',
@@ -157,17 +176,23 @@ onMounted(() => {
   window.addEventListener('mousemove', handleMouseMove)
   
   // Simulation for system scan animation
-  const timer = setInterval(() => {
-    if (statusIndex.value < 2) {
+  scanTimer.value = window.setInterval(() => {
+    if (statusIndex.value < statusItems.length - 1) {
       statusIndex.value++
     } else {
-      clearInterval(timer)
+      if (scanTimer.value) {
+        clearInterval(scanTimer.value)
+        scanTimer.value = null
+      }
     }
-  }, 600)
+  }, 800)
 })
 
 onUnmounted(() => {
   window.removeEventListener('mousemove', handleMouseMove)
+  if (scanTimer.value) {
+    clearInterval(scanTimer.value)
+  }
 })
 
 const handleSubmit = async () => {
@@ -284,28 +309,77 @@ const handleSubmit = async () => {
     flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-4);
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.03);
     border-left: 2px solid var(--tactical-cyan);
     backdrop-filter: blur(10px);
+    width: 280px;
     
     .status-item {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: var(--space-3);
       font-family: var(--font-mono);
       font-size: var(--font-size-xs);
-      color: rgba(255, 255, 255, 0.4);
-      transition: all 0.3s ease;
+      color: rgba(255, 255, 255, 0.3);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      height: 24px;
       
       &.active {
         color: var(--tactical-cyan);
-        text-shadow: 0 0 8px var(--tactical-cyan);
+        text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+      }
+
+      &.scanning {
+        color: rgba(255, 255, 255, 0.6);
+        background: linear-gradient(90deg, rgba(6, 182, 212, 0.1), transparent);
+        padding-left: 4px;
       }
       
+      .status-indicator {
+        width: 4px;
+        height: 4px;
+        background: var(--tactical-cyan);
+        box-shadow: 0 0 8px var(--tactical-cyan);
+        animation: status-pulse 1.5s infinite;
+      }
+
       .status-code {
         letter-spacing: 1px;
+        flex: 1;
+      }
+
+      .status-check {
+        font-size: 14px;
+        color: var(--tactical-cyan);
+        animation: check-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .status-spinner {
+        font-size: 12px;
+        color: var(--tactical-cyan);
       }
     }
+  }
+
+  /* Status Fade Transition */
+  .status-fade-enter-active,
+  .status-fade-leave-active {
+    transition: all 0.5s ease;
+  }
+  .status-fade-enter-from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  @keyframes status-pulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  @keyframes check-pop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
   }
 
   .visual-bg-container {
@@ -375,8 +449,31 @@ const handleSubmit = async () => {
             animation: pulse-sweep 4s infinite cubic-bezier(0.4, 0, 0.2, 1);
           }
         }
+
+        .kanban-connector {
+          width: 4px;
+          height: 4px;
+          background: var(--tactical-cyan);
+          border-radius: 50%;
+          align-self: center;
+          box-shadow: 0 0 8px var(--tactical-cyan);
+          animation: pulse-light 2s infinite ease-in-out;
+          z-index: 2;
+        }
       }
     }
+  }
+}
+
+@keyframes pulse-light {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 1;
+    box-shadow: 0 0 15px var(--tactical-cyan);
   }
 }
 
