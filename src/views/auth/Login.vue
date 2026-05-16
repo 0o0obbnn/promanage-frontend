@@ -489,7 +489,7 @@ const handleSubmit = async () => {
   align-items: center;
   justify-content: center;
   padding: var(--space-8);
-  background: var(--bg-secondary);
+  background: #020617;
   position: relative;
   
   @media (max-width: 992px) {
@@ -501,50 +501,103 @@ const handleSubmit = async () => {
   width: 100%;
   max-width: 380px;
   padding: var(--space-8) var(--space-6);
-  border-radius: var(--radius-xl);
-  /* Override glass-card for light theme side panel integration */
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid transparent;
+  border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 248, 0.3)) 1;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+
+  /* Industrial Accent: 45-degree corner notch */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    background: var(--tactical-cyan);
+    clip-path: polygon(100% 0, 100% 100%, 0 0);
+    opacity: 0.2;
+    z-index: 1;
+  }
   
   .form-header {
     margin-bottom: var(--space-8);
     text-align: center;
+    position: relative;
+    z-index: 2;
     
     h2 {
       font-size: var(--font-size-3xl);
-      color: var(--text-primary);
+      color: #ffffff;
       margin-bottom: var(--space-2);
+      font-family: var(--font-display);
+      letter-spacing: 1px;
     }
     
     p {
-      color: var(--text-tertiary);
+      color: rgba(255, 255, 255, 0.5);
       font-size: var(--font-size-base);
     }
   }
 
   .login-form {
+    position: relative;
+    z-index: 2;
+
     :deep(.ant-input-affix-wrapper) {
-      border-radius: var(--radius-md);
+      border-radius: 0; // Sharp industrial look
       padding: 10px 14px;
-      border: 1px solid var(--border-default);
-      background: var(--bg-tertiary);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(30, 41, 59, 0.4);
+      transition: all 0.3s ease;
       
       .anticon {
-        color: var(--text-muted);
+        color: rgba(255, 255, 255, 0.4);
+      }
+
+      input {
+        background: transparent;
+        color: #ffffff;
+        &::placeholder {
+          color: rgba(255, 255, 255, 0.3);
+        }
+      }
+      
+      &:hover {
+        border-color: rgba(14, 165, 233, 0.5);
       }
       
       &:focus, &:focus-within {
-        border-color: var(--accent-primary);
-        box-shadow: 0 0 0 2px var(--accent-primary-dim);
+        border-color: var(--electric-blue);
+        box-shadow: 0 0 15px rgba(14, 165, 233, 0.2);
+        
+        /* Scanner Sweep Animation */
+        &::after {
+          content: '';
+          position: absolute;
+          top: -1px;
+          left: -1px;
+          right: -1px;
+          bottom: -1px;
+          border: 1px solid var(--electric-blue);
+          animation: scanner-sweep 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+          pointer-events: none;
+        }
       }
     }
   }
 
+  @keyframes scanner-sweep {
+    0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); opacity: 0; }
+  }
+
   .inline-error {
-    color: var(--accent-error);
+    color: #f87171;
     font-size: var(--font-size-sm);
     margin-top: -12px;
     margin-bottom: 16px;
@@ -560,9 +613,20 @@ const handleSubmit = async () => {
     align-items: center;
     margin-bottom: var(--space-6);
     
+    :deep(.ant-checkbox-wrapper) {
+      color: rgba(255, 255, 255, 0.6);
+      &:hover .ant-checkbox-inner {
+        border-color: var(--electric-blue);
+      }
+    }
+
     .forgot-link {
       font-size: var(--font-size-sm);
       font-weight: var(--font-weight-medium);
+      color: var(--electric-blue);
+      &:hover {
+        color: var(--tactical-cyan);
+      }
     }
   }
   
@@ -570,21 +634,62 @@ const handleSubmit = async () => {
     margin-bottom: var(--space-6);
     
     .submit-btn {
-      border-radius: var(--radius-md);
-      height: 44px;
-      font-weight: var(--font-weight-medium);
-      letter-spacing: 0.5px;
+      border-radius: 2px; // Sharp industrial look
+      height: 46px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      border: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: none;
+      }
+      
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 0 20px rgba(14, 165, 233, 0.6);
+        background: linear-gradient(135deg, #0fb5ff 0%, #0ea5e9 100%);
+        
+        &::before {
+          left: 100%;
+          transition: left 0.6s ease;
+        }
+      }
+
+      &:active {
+        transform: scale(0.98);
+        box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.4);
+      }
     }
   }
 
   .form-footer {
     text-align: center;
     font-size: var(--font-size-sm);
-    color: var(--text-tertiary);
+    color: rgba(255, 255, 255, 0.4);
     
     a {
       font-weight: var(--font-weight-medium);
-      color: var(--accent-primary);
+      color: var(--electric-blue);
+      &:hover {
+        color: var(--tactical-cyan);
+      }
     }
   }
 }
