@@ -42,6 +42,11 @@
 
     <!-- Command Center (Right) -->
     <div class="login-form-container">
+      <div class="mobile-branding">
+        <img src="/logo.svg" alt="Logo" class="pulse-logo" />
+        <span class="brand-text">ProManage</span>
+      </div>
+
       <div class="login-card glass-panel">
         <div class="form-header">
           <h2>欢迎回来</h2>
@@ -234,7 +239,7 @@ const handleSubmit = async () => {
   color: white;
   overflow: hidden;
   
-  @media (max-width: 992px) {
+  @media (max-width: 1024px) {
     display: none;
   }
 
@@ -392,6 +397,10 @@ const handleSubmit = async () => {
     perspective: 2000px;
     overflow: hidden;
 
+    @media (max-width: 1024px) {
+      display: none;
+    }
+
     .kanban-slice-3d {
       position: absolute;
       top: 50%;
@@ -437,7 +446,7 @@ const handleSubmit = async () => {
             content: '';
             position: absolute;
             top: 0;
-            left: -100%;
+            left: 0;
             width: 50%;
             height: 100%;
             background: linear-gradient(
@@ -446,6 +455,7 @@ const handleSubmit = async () => {
               rgba(14, 165, 233, 0.2),
               transparent
             );
+            transform: translateX(-100%);
             animation: pulse-sweep 4s infinite cubic-bezier(0.4, 0, 0.2, 1);
           }
         }
@@ -478,22 +488,51 @@ const handleSubmit = async () => {
 }
 
 @keyframes pulse-sweep {
-  0% { left: -100%; }
-  40% { left: 150%; }
-  100% { left: 150%; }
+  0% { transform: translateX(-100%); }
+  40% { transform: translateX(300%); }
+  100% { transform: translateX(300%); }
 }
 
 .login-form-container {
   flex: 0 0 480px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: var(--space-8);
   background: #020617;
   position: relative;
   
-  @media (max-width: 992px) {
+  @media (max-width: 1024px) {
     flex: 1;
+    padding: var(--space-4);
+    background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+  }
+
+  .mobile-branding {
+    display: none;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-10);
+    z-index: 10;
+    
+    @media (max-width: 1024px) {
+      display: flex;
+    }
+    
+    .pulse-logo {
+      width: 40px;
+      height: 40px;
+      filter: drop-shadow(0 0 10px var(--tactical-cyan));
+    }
+    
+    .brand-text {
+      font-family: var(--font-display);
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      letter-spacing: -0.01em;
+      color: white;
+    }
   }
 }
 
@@ -509,6 +548,12 @@ const handleSubmit = async () => {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   position: relative;
   overflow: hidden;
+
+  @media (max-width: 480px) {
+    padding: var(--space-6) var(--space-4);
+    background: rgba(15, 23, 42, 0.8); // Slightly darker for better readability on small screens
+    backdrop-filter: blur(20px);
+  }
 
   /* Industrial Accent: 45-degree corner notch */
   &::before {
@@ -539,7 +584,7 @@ const handleSubmit = async () => {
     }
     
     p {
-      color: rgba(255, 255, 255, 0.5);
+      color: rgba(255, 255, 255, 0.7);
       font-size: var(--font-size-base);
     }
   }
@@ -563,7 +608,7 @@ const handleSubmit = async () => {
         background: transparent;
         color: #ffffff;
         &::placeholder {
-          color: rgba(255, 255, 255, 0.3);
+          color: rgba(255, 255, 255, 0.5);
         }
       }
       
@@ -649,7 +694,7 @@ const handleSubmit = async () => {
         content: '';
         position: absolute;
         top: 0;
-        left: -100%;
+        left: 0;
         width: 100%;
         height: 100%;
         background: linear-gradient(
@@ -658,6 +703,7 @@ const handleSubmit = async () => {
           rgba(255, 255, 255, 0.2),
           transparent
         );
+        transform: translateX(-100%);
         transition: none;
       }
       
@@ -667,8 +713,8 @@ const handleSubmit = async () => {
         background: linear-gradient(135deg, #0fb5ff 0%, #0ea5e9 100%);
         
         &::before {
-          left: 100%;
-          transition: left 0.6s ease;
+          transform: translateX(200%);
+          transition: transform 0.6s ease;
         }
       }
 
