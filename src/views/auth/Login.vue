@@ -34,9 +34,9 @@
           ref="formRef"
           :model="formData"
           :rules="rules"
-          @finish="handleSubmit"
           layout="vertical"
           class="login-form"
+          @finish="handleSubmit"
         >
           <a-form-item name="username">
             <a-input
@@ -161,7 +161,8 @@ const handleSubmit = async () => {
 .login-visual {
   flex: 1;
   position: relative;
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(30, 27, 75, 0.7)), url('/images/auth-bg.png') no-repeat center center;
+  background-size: cover;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -231,6 +232,7 @@ const handleSubmit = async () => {
     margin-bottom: var(--space-6);
     background: linear-gradient(to right, #fff, #94a3b8);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
@@ -257,7 +259,7 @@ const handleSubmit = async () => {
       color: rgba(255, 255, 255, 0.9);
       
       .anticon {
-        color: #38bdf8;
+        color: var(--tactical-cyan);
       }
     }
   }
