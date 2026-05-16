@@ -4,7 +4,7 @@
     <div class="login-visual">
       <div class="visual-bg-container">
         <!-- 3D Kanban Slice Placeholder -->
-        <div class="kanban-slice-3d">
+        <div class="kanban-slice-3d" :style="parallaxStyle">
           <div v-for="i in 5" :key="i" class="kanban-column-ghost">
             <div v-for="j in 3" :key="j" class="kanban-card-ghost"></div>
           </div>
@@ -110,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { useUserStore } from '@/stores/modules/user'
@@ -143,6 +143,32 @@ const rules = {
     { min: 6, message: '密码长度至少6个字符', trigger: 'blur' }
   ]
 }
+
+// Parallax logic for 3D background
+const parallaxStyle = ref({ transform: 'translate(-50%, -50%) rotateX(20deg) rotateY(-20deg)' })
+
+const handleMouseMove = (e: MouseEvent) => {
+  const x = (e.clientX / window.innerWidth - 0.5) * 20
+  const y = (e.clientY / window.innerHeight - 0.5) * 20
+  parallaxStyle.value.transform = `translate(-50%, -50%) rotateX(${20 - y}deg) rotateY(${-20 + x}deg)`
+}
+
+onMounted(() => {
+  window.addEventListener('mousemove', handleMouseMove)
+  
+  // Simulation for system scan animation
+  const timer = setInterval(() => {
+    if (statusIndex.value < 2) {
+      statusIndex.value++
+    } else {
+      clearInterval(timer)
+    }
+  }, 600)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('mousemove', handleMouseMove)
+})
 
 const handleSubmit = async () => {
   loginError.value = false
@@ -289,34 +315,75 @@ const handleSubmit = async () => {
     width: 100%;
     height: 100%;
     z-index: 1;
-    perspective: 1000px;
+    perspective: 2000px;
     overflow: hidden;
 
     .kanban-slice-3d {
       position: absolute;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%) rotateX(20deg) rotateY(-20deg);
+      transform-style: preserve-3d;
       display: flex;
-      gap: 20px;
-      opacity: 0.15;
+      gap: 30px;
+      opacity: 0.25;
       pointer-events: none;
+      transition: transform 0.2s cubic-bezier(0.1, 0.7, 0.1, 1);
 
       .kanban-column-ghost {
         display: flex;
         flex-direction: column;
-        gap: 15px;
+        gap: 20px;
+        transform: translateZ(20px);
+
+        &:nth-child(even) {
+          transform: translateZ(50px);
+        }
 
         .kanban-card-ghost {
-          width: 180px;
-          height: 100px;
-          background: rgba(255, 255, 255, 0.1);
-          border: 1px solid rgba(255, 255, 255, 0.2);
-          border-radius: var(--radius-md);
+          width: 220px;
+          height: 120px;
+          background: rgba(255, 255, 255, 0.02);
+          border: 1px solid rgba(14, 165, 233, 0.2);
+          border-radius: var(--radius-lg);
+          position: relative;
+          overflow: hidden;
+          box-shadow: 0 0 20px rgba(14, 165, 233, 0.05);
+
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), transparent);
+          }
+
+          &::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(
+              to right,
+              transparent,
+              rgba(14, 165, 233, 0.2),
+              transparent
+            );
+            animation: pulse-sweep 4s infinite cubic-bezier(0.4, 0, 0.2, 1);
+          }
         }
       }
     }
   }
+}
+
+@keyframes pulse-sweep {
+  0% { left: -100%; }
+  40% { left: 150%; }
+  100% { left: 150%; }
 }
 
 .login-form-container {
