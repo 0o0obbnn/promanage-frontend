@@ -9,7 +9,6 @@ interface Command {
   id: string
   name: string
   shortcut?: string
-  icon?: string
   action: () => void
 }
 
@@ -27,16 +26,12 @@ const agentStore = useAgentStore()
 const mode = ref<'command' | 'agent'>('command')
 
 const commands = computed<Command[]>(() => [
-  { id: 'dashboard', name: '工作台', shortcut: 'G D', icon: '📊', action: () => router.push('/dashboard') },
-  { id: 'projects', name: '项目管理', shortcut: 'G P', icon: '📁', action: () => router.push('/projects') },
-  { id: 'tasks', name: '任务管理', shortcut: 'G T', icon: '✓', action: () => router.push('/tasks') },
-  { id: 'documents', name: '文档管理', shortcut: 'G D', icon: '📄', action: () => router.push('/documents') },
-  { id: 'test', name: '测试管理', shortcut: 'G E', icon: '🧪', action: () => router.push('/test') },
-  { id: 'changes', name: '变更管理', shortcut: 'G C', icon: '🔄', action: () => router.push('/changes') },
-  { id: 'hermes', name: 'Hermes 智能体', shortcut: 'G H', icon: '✨', action: () => router.push('/hermes') },
-  { id: 'notifications', name: '通知中心', shortcut: 'G N', icon: '🔔', action: () => router.push('/notifications') },
-  { id: 'profile', name: '个人资料', shortcut: 'G U', icon: '👤', action: () => router.push('/profile') },
-  { id: 'settings', name: '系统设置', shortcut: 'G S', icon: '⚙', action: () => router.push('/settings') },
+  { id: 'dashboard', name: '工作台', shortcut: 'G D', action: () => router.push('/dashboard') },
+  { id: 'projects', name: '项目管理', shortcut: 'G P', action: () => router.push('/projects') },
+  { id: 'tasks', name: '任务管理', shortcut: 'G T', action: () => router.push('/tasks') },
+  { id: 'documents', name: '文档管理', shortcut: 'G D', action: () => router.push('/documents') },
+  { id: 'test', name: '测试管理', shortcut: 'G E', action: () => router.push('/test') },
+  { id: 'changes', name: '变更管理', shortcut: 'G C', action: () => router.push('/changes') },
 ])
 
 const filtered = computed(() => {
@@ -58,18 +53,62 @@ watch(() => agentStore.chatHistory.length, () => {
   })
 })
 
+function formatShortcut(s: string): string {
+  return s.replace(/\s+/g, '·')
+}
+
+const contextSummary = computed(() => {
+  const seg = route.path.split('/')[1] || 'root'
+  const map: Record<string, string> = {
+    dashboard: '指挥甲板 · OPS',
+    projects: '项目矩阵 · PROJ',
+    tasks: '任务流 · TASKS',
+    test: '缺陷雷达 · QA',
+    documents: '文档库 · DOC',
+    changes: '资源沙盘 · CHG',
+    root: '主页',
+  }
+  return map[seg] ?? seg.toUpperCase()
+})
+
+const staticTips = [
+  '本周风险摘要',
+  '今日待办指派',
+  '当前阻塞列表',
+]
+
+const sidePrompts = computed<string[]>(() => {
+  if (mode.value === 'agent' && agentStore.chatHistory.length > 0) {
+    return agentStore.chatHistory
+      .filter((m) => m.role === 'user')
+      .slice(-3)
+      .map((m) => m.content.slice(0, 28))
+      .reverse()
+  }
+  return staticTips
+})
+
+function usePrompt(prompt: string) {
+  query.value = prompt
+  if (mode.value === 'command') {
+    selectedIndex.value = 0
+  } else {
+    nextTick(() => inputRef.value?.focus())
+  }
+}
+
 function open() {
   visible.value = true
   query.value = ''
   selectedIndex.value = 0
   mode.value = 'command'
-  
+
   // 更新当前上下文给 Agent
   agentStore.updateContext({
     routePath: route.path,
     routeName: route.name as string
   })
-  
+
   nextTick(() => inputRef.value?.focus())
 }
 
@@ -90,9 +129,34 @@ function toggleMode() {
 async function handleAgentSubmit() {
   const content = query.value.trim()
   if (!content || agentStore.isThinking) return
-  
+
   query.value = ''
   await agentStore.sendMessage(content)
+}
+
+// Transition hooks — JS-driven so leave is synchronous (testable in jsdom)
+function onTransitionEnter(el: Element, done: () => void) {
+  const target = el as HTMLElement
+  const raf = typeof requestAnimationFrame === 'function'
+    ? requestAnimationFrame
+    : (cb: FrameRequestCallback) => setTimeout(() => cb(0), 0)
+
+  target.style.opacity = '0'
+  target.style.transition = 'opacity 200ms ease-out'
+  raf(() => {
+    target.style.opacity = '1'
+    const finish = () => {
+      target.style.transition = ''
+      done()
+    }
+    target.addEventListener('transitionend', finish, { once: true })
+    // jsdom fallback — no real transitionend event fires
+    setTimeout(finish, 220)
+  })
+}
+
+function onTransitionLeave(_el: Element, done: () => void) {
+  done()
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -148,73 +212,107 @@ defineExpose({ open, close })
 
 <template>
   <Teleport to="body">
-    <Transition name="fade">
-      <div v-if="visible" class="command-palette-overlay" @click="close">
-        <div class="command-palette" :class="[`mode-${mode}`]" @click.stop>
-          
-          <!-- 输入区 -->
-          <div class="command-input-wrapper" :class="{ 'ai-active': mode === 'agent' }">
-            <span class="mode-icon" @click="toggleMode">
+    <Transition
+      name="fade"
+      :css="false"
+      @enter="onTransitionEnter"
+      @leave="onTransitionLeave"
+    >
+      <div
+        v-if="visible"
+        class="command-palette-overlay"
+        @click="close"
+      >
+        <div
+          class="command-palette"
+          :class="[`mode-${mode}`]"
+          role="dialog"
+          aria-label="Command palette"
+          aria-modal="true"
+          @click.stop
+        >
+          <span class="corner corner--tl" aria-hidden="true"></span>
+          <span class="corner corner--tr" aria-hidden="true"></span>
+          <span class="corner corner--bl" aria-hidden="true"></span>
+          <span class="corner corner--br" aria-hidden="true"></span>
+
+          <div class="bento-header" :class="{ 'ai-active': mode === 'agent' }">
+            <span class="header-caret" aria-hidden="true" @click="toggleMode">
               <ThunderboltOutlined v-if="mode === 'agent'" class="ai-sparkle" />
               <CodeOutlined v-else />
             </span>
             <input
               ref="inputRef"
               v-model="query"
-              class="command-input"
-              :placeholder="mode === 'command' ? '搜索命令或导航 (按 Tab 切换 AI 模式)...' : '告诉 Agent 你的需求 (按 Tab 切换普通模式)...'"
+              class="header-input"
+              :placeholder="mode === 'command' ? '搜索命令或导航 · Tab 切换 AI' : '告诉 Agent 你的需求 · Tab 切换普通'"
+              :aria-label="mode === 'command' ? '搜索命令' : '与 Agent 对话'"
               @keydown="onKeydown"
             >
-            <div class="mode-badges">
-              <span class="mode-badge" :class="{ active: mode === 'command' }" @click="mode = 'command'">Command</span>
-              <span class="mode-badge" :class="{ active: mode === 'agent' }" @click="mode = 'agent'">Agent</span>
+            <div class="mode-tabs" role="tablist" aria-label="Palette mode">
+              <button type="button" class="mode-tab" :class="{ 'mode-tab--active': mode === 'command' }" role="tab" :aria-selected="mode === 'command'" @click="mode = 'command'">Cmd</button>
+              <button type="button" class="mode-tab" :class="{ 'mode-tab--active': mode === 'agent' }" role="tab" :aria-selected="mode === 'agent'" @click="mode = 'agent'">Agent</button>
             </div>
+            <kbd class="header-kbd">⌘K</kbd>
           </div>
 
-          <!-- 命令列表模式 -->
-          <div v-if="mode === 'command'" class="command-list">
-            <div
-              v-for="(cmd, i) in filtered"
-              :key="cmd.id"
-              class="command-item"
-              :class="{ 'command-item--selected': i === selectedIndex }"
-              @click="execute(cmd)"
-              @mouseenter="selectedIndex = i"
-            >
-              <span class="command-icon">{{ cmd.icon }}</span>
-              <span class="command-name">{{ cmd.name }}</span>
-              <kbd v-if="cmd.shortcut" class="command-shortcut">{{ cmd.shortcut }}</kbd>
-            </div>
-            <div v-if="filtered.length === 0" class="command-empty">
-              未找到匹配命令
-            </div>
-          </div>
-
-          <!-- AI 智能体模式 -->
-          <div v-else class="agent-chat-area" ref="chatContainerRef">
-            <div v-if="agentStore.chatHistory.length === 0" class="agent-empty-state">
-              <ThunderboltOutlined class="huge-icon" />
-              <h3>我是 ProManage Agent</h3>
-              <p>我可以帮您处理任务、分析进度或快速导航。试试问我：</p>
-              <div class="suggested-prompts">
-                <span class="prompt-chip" @click="query = '把今天提的 bug 全部指派给开发'">把今天提的 bug 全部指派给开发</span>
-                <span class="prompt-chip" @click="query = '当前项目有延期风险吗？'">当前项目有延期风险吗？</span>
+          <div class="bento-body">
+            <div class="bento-main">
+              <span class="section-label">· {{ mode === 'command' ? 'COMMANDS' : 'CHAT' }}</span>
+              <div v-if="mode === 'command'" class="command-list" role="listbox" aria-label="Available commands">
+                <div
+                  v-for="(cmd, i) in filtered"
+                  :key="cmd.id"
+                  class="command-row"
+                  :class="{ 'command-row--selected': i === selectedIndex }"
+                  role="option"
+                  :aria-selected="i === selectedIndex"
+                  @click="execute(cmd)"
+                  @mouseenter="selectedIndex = i"
+                >
+                  <span class="row-glyph" aria-hidden="true">◆</span>
+                  <span class="row-name">{{ cmd.name }}</span>
+                  <kbd v-if="cmd.shortcut" class="row-kbd">{{ formatShortcut(cmd.shortcut) }}</kbd>
+                </div>
+                <div v-if="filtered.length === 0" class="command-empty">未找到匹配命令</div>
+              </div>
+              <div v-else ref="chatContainerRef" class="agent-stream">
+                <div v-if="agentStore.chatHistory.length === 0" class="agent-empty">
+                  <ThunderboltOutlined class="agent-empty__icon" />
+                  <h3 class="agent-empty__title">我是 ProManage Agent</h3>
+                  <p class="agent-empty__hint">试着问问下面这些</p>
+                </div>
+                <div v-else class="agent-messages">
+                  <GenerativeView v-for="msg in agentStore.chatHistory" :key="msg.id" :message="msg" />
+                  <div v-if="agentStore.isThinking" class="agent-thinking" aria-live="polite">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                  </div>
+                </div>
               </div>
             </div>
-            <div v-else class="chat-messages">
-              <GenerativeView 
-                v-for="msg in agentStore.chatHistory" 
-                :key="msg.id" 
-                :message="msg" 
-              />
-              <div v-if="agentStore.isThinking" class="agent-thinking">
-                <span class="dot"></span>
-                <span class="dot"></span>
-                <span class="dot"></span>
+            <aside class="bento-side" aria-label="Context and tips">
+              <div class="side-tile">
+                <span class="section-label">· CONTEXT</span>
+                <div class="side-tile__body">
+                  <code class="side-route">{{ route.path }}</code>
+                  <span class="side-meta">{{ contextSummary }}</span>
+                </div>
               </div>
-            </div>
+              <div class="side-tile">
+                <span class="section-label">· {{ mode === 'agent' && agentStore.chatHistory.length > 0 ? 'RECENT' : 'AGENT TIP' }}</span>
+                <div class="side-tile__body">
+                  <button v-for="(prompt, idx) in sidePrompts" :key="idx" type="button" class="side-prompt" @click="usePrompt(prompt)">{{ prompt }}</button>
+                </div>
+              </div>
+            </aside>
           </div>
 
+          <div class="bento-footer">
+            <span class="footer-hint"><kbd>↹</kbd> Tab · {{ mode === 'command' ? 'Agent' : 'Cmd' }}</span>
+            <span v-if="mode === 'command'" class="footer-hint"><kbd>↑↓</kbd> Select</span>
+            <span class="footer-hint"><kbd>⏎</kbd> {{ mode === 'command' ? 'Run' : 'Send' }}</span>
+            <span class="footer-hint"><kbd>ESC</kbd> Close</span>
+          </div>
         </div>
       </div>
     </Transition>
@@ -225,258 +323,443 @@ defineExpose({ open, close })
 .command-palette-overlay {
   position: fixed;
   inset: 0;
-  background: var(--bg-overlay);
+  background: rgba(2, 6, 23, 0.78);
   backdrop-filter: blur(4px);
-  z-index: var(--z-command-palette);
+  z-index: var(--z-modal);
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 15vh;
+  padding-top: 14vh;
 }
 
 .command-palette {
-  width: 640px;
-  max-width: 90vw;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  position: relative;
+  width: 720px;
+  max-width: 92vw;
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: 4px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset;
   overflow: hidden;
-  transition: all var(--duration-base) var(--ease-out);
+  font-family: var(--font-body);
+  transition: border-color var(--duration-base) var(--ease-out);
 
   &.mode-agent {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 1px var(--primary-color), 0 20px 40px rgba(0, 0, 0, 0.1);
+    border-color: var(--primary);
+    box-shadow:
+      0 0 0 1px var(--primary),
+      0 24px 64px rgba(0, 0, 0, 0.5),
+      0 0 24px rgba(14, 165, 233, 0.18);
   }
 }
 
-.command-input-wrapper {
+/* Corner ticks */
+.corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  opacity: 0.55;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    background: var(--primary);
+  }
+
+  &::before { width: 100%; height: 1px; }
+  &::after  { width: 1px;  height: 100%; }
+
+  &--tl { top: 6px;    left: 6px;    &::before { top: 0;     left: 0; } &::after { top: 0;     left: 0; } }
+  &--tr { top: 6px;    right: 6px;   &::before { top: 0;     right: 0;} &::after { top: 0;     right: 0;} }
+  &--bl { bottom: 6px; left: 6px;    &::before { bottom: 0;  left: 0; } &::after { bottom: 0;  left: 0; } }
+  &--br { bottom: 6px; right: 6px;   &::before { bottom: 0;  right: 0;} &::after { bottom: 0;  right: 0;} }
+}
+
+/* Header strip */
+.bento-header {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-primary);
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--outline-variant);
+  background: var(--surface-container-lowest);
   transition: background var(--duration-base);
 
   &.ai-active {
-    background: linear-gradient(to right, rgba(99, 102, 241, 0.05), transparent);
+    background: linear-gradient(
+      to right,
+      rgba(99, 102, 241, 0.06),
+      transparent 60%
+    );
   }
 }
 
-.mode-icon {
-  font-size: 18px;
+.header-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 16px;
   color: var(--text-muted);
   cursor: pointer;
-  width: 24px;
-  text-align: center;
   transition: color var(--duration-fast);
 
-  &:hover {
-    color: var(--text-primary);
-  }
+  &:hover { color: var(--text-primary); }
 
   .ai-sparkle {
-    color: var(--primary-color);
-    animation: pulse 2s infinite;
+    color: var(--primary);
+    animation: cp-pulse 2s infinite ease-in-out;
   }
 }
 
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.1); opacity: 0.8; }
-  100% { transform: scale(1); opacity: 1; }
+@keyframes cp-pulse {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%      { transform: scale(1.12); opacity: 0.8; }
 }
 
-.command-input {
+.header-input {
   flex: 1;
   background: transparent;
   border: none;
   color: var(--text-primary);
-  font-size: var(--font-size-base);
+  font-size: 15px;
   font-family: var(--font-body);
   outline: none;
 
   &::placeholder {
     color: var(--text-tertiary);
+    font-family: var(--font-mono-label);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 }
 
-.mode-badges {
-  display: flex;
-  gap: 4px;
-  background: var(--bg-tertiary);
+.mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   padding: 2px;
-  border-radius: var(--radius-sm);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: 4px;
+}
 
-  .mode-badge {
+.mode-tab {
+  font-family: var(--font-mono-label);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 3px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+
+  &:hover { color: var(--text-primary); }
+
+  &--active {
+    color: var(--primary);
+    background: rgba(14, 165, 233, 0.1);
+    border-color: rgba(14, 165, 233, 0.25);
+    box-shadow: 0 0 10px rgba(14, 165, 233, 0.35);
+  }
+}
+
+.header-kbd {
+  font-family: var(--font-mono-data);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: var(--surface-container);
+  color: var(--text-tertiary);
+  border: 1px solid var(--outline-variant);
+}
+
+/* Bento body */
+.bento-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  min-height: 320px;
+  max-height: 60vh;
+}
+
+.bento-main {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px;
+  border-right: 1px solid var(--outline-variant);
+  overflow: hidden;
+
+  .section-label {
+    font-family: var(--font-mono-label);
     font-size: 10px;
-    padding: 2px 8px;
-    border-radius: var(--radius-sm);
+    letter-spacing: 0.16em;
     color: var(--text-muted);
-    cursor: pointer;
-    font-weight: 500;
-    transition: all var(--duration-fast);
-
-    &.active {
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
-    }
+    text-transform: uppercase;
+    padding-bottom: 10px;
   }
 }
 
 .command-list {
-  max-height: 360px;
+  flex: 1;
   overflow-y: auto;
-  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
 }
 
-.command-item {
+.command-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 3px;
   cursor: pointer;
   transition: all var(--duration-instant) var(--ease-out);
+  border-right: 2px solid transparent;
 
-  &:hover,
-  &--selected {
-    background: var(--bg-tertiary);
-  }
-
-  .command-icon {
-    font-size: 16px;
-    width: 20px;
+  .row-glyph {
+    color: var(--text-muted);
+    font-size: 9px;
+    width: 12px;
     text-align: center;
   }
 
-  .command-name {
+  .row-name {
     flex: 1;
     color: var(--text-secondary);
-    font-size: var(--font-size-sm);
+    font-size: 13px;
   }
 
-  &:hover .command-name,
-  &--selected .command-name {
-    color: var(--text-primary);
+  .row-kbd {
+    font-family: var(--font-mono-data);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--surface-container-lowest);
+    color: var(--text-muted);
+    border: 1px solid var(--outline-variant);
   }
-}
 
-.command-shortcut {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-primary);
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
+  &:hover,
+  &--selected {
+    background: var(--surface-container);
+
+    .row-glyph,
+    .row-name { color: var(--text-primary); }
+  }
+
+  &--selected {
+    background: rgba(14, 165, 233, 0.08);
+    border-right-color: var(--primary);
+
+    .row-glyph { color: var(--primary); }
+  }
 }
 
 .command-empty {
-  padding: var(--space-6);
+  padding: 32px 12px;
   text-align: center;
   color: var(--text-muted);
-  font-size: var(--font-size-sm);
+  font-family: var(--font-mono-label);
+  font-size: 11px;
+  letter-spacing: 0.1em;
 }
 
-/* Agent Mode Styles */
-.agent-chat-area {
-  height: 400px;
-  max-height: 60vh;
+/* Agent column */
+.agent-stream {
+  flex: 1;
   overflow-y: auto;
-  padding: var(--space-4);
-  background: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
 }
 
-.agent-empty-state {
-  height: 100%;
+.agent-empty {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: var(--text-secondary);
+  padding: 24px 12px;
 
-  .huge-icon {
-    font-size: 48px;
-    color: var(--primary-color);
-    margin-bottom: var(--space-4);
-    opacity: 0.8;
+  &__icon {
+    font-size: 36px;
+    color: var(--primary);
+    opacity: 0.7;
+    margin-bottom: 12px;
   }
 
-  h3 {
-    margin-bottom: var(--space-2);
+  &__title {
+    margin: 0 0 6px;
+    font-size: 14px;
     color: var(--text-primary);
+    font-family: var(--font-mono-label);
+    letter-spacing: 0.06em;
   }
 
-  p {
-    font-size: var(--font-size-sm);
+  &__hint {
+    margin: 0;
+    font-size: 12px;
     color: var(--text-muted);
-    margin-bottom: var(--space-5);
-  }
-
-  .suggested-prompts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    width: 80%;
-
-    .prompt-chip {
-      background: var(--bg-primary);
-      border: 1px solid var(--border-default);
-      padding: var(--space-2) var(--space-3);
-      border-radius: var(--radius-base);
-      font-size: var(--font-size-sm);
-      cursor: pointer;
-      transition: all var(--duration-fast);
-
-      &:hover {
-        border-color: var(--primary-color);
-        color: var(--primary-color);
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-sm);
-      }
-    }
   }
 }
 
-.chat-messages {
+.agent-messages {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
 .agent-thinking {
-  display: flex;
+  display: inline-flex;
   gap: 4px;
-  padding: var(--space-3);
-  margin-left: 40px;
+  padding: 8px 14px;
+  margin-left: 32px;
 
   .dot {
     width: 6px;
     height: 6px;
-    background: var(--primary-color);
+    background: var(--primary);
     border-radius: 50%;
-    animation: typing 1.4s infinite ease-in-out both;
+    animation: cp-typing 1.4s infinite ease-in-out both;
+  }
+  .dot:nth-child(1) { animation-delay: -0.32s; }
+  .dot:nth-child(2) { animation-delay: -0.16s; }
+}
 
-    &:nth-child(1) { animation-delay: -0.32s; }
-    &:nth-child(2) { animation-delay: -0.16s; }
+@keyframes cp-typing {
+  0%, 80%, 100% { transform: scale(0); }
+  40%           { transform: scale(1); }
+}
+
+/* Side column */
+.bento-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--surface-container-lowest);
+}
+
+.side-tile {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &:last-child {
+    border-bottom: none;
+    flex: 1;
+  }
+
+  .section-label {
+    font-family: var(--font-mono-label);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 }
 
-@keyframes typing {
-  0%, 80%, 100% { transform: scale(0); }
-  40% { transform: scale(1); }
+.side-route {
+  font-family: var(--font-mono-data);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  padding: 4px 8px;
+  border-radius: 3px;
+  align-self: flex-start;
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity var(--duration-fast) var(--ease-out);
+.side-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono-label);
+  letter-spacing: 0.08em;
 }
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+.side-prompt {
+  text-align: left;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  padding: 7px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast),
+    border-color var(--duration-fast),
+    transform var(--duration-fast);
+
+  &:hover {
+    color: var(--primary);
+    border-color: rgba(14, 165, 233, 0.4);
+    transform: translateX(2px);
+  }
+}
+
+/* Footer strip */
+.bento-footer {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--outline-variant);
+  background: var(--surface-container-lowest);
+  font-family: var(--font-mono-label);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.footer-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  kbd {
+    font-family: var(--font-mono-data);
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    color: var(--text-tertiary);
+    padding: 1px 5px;
+    border-radius: 2px;
+    font-size: 10px;
+  }
+}
+
+/* Mode-swap fade on main column only */
+.command-list,
+.agent-stream {
+  animation: cp-fade-in 200ms var(--ease-out);
+}
+
+@keyframes cp-fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 </style>
