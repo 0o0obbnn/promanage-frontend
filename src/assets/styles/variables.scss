@@ -10,15 +10,36 @@ $tactical-cyan: #22d3ee;
 $glass-surface: rgba(15, 23, 42, 0.6);
 $glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 248, 0.3));
 
+/* ==================== Breakpoints ==================== */
+$breakpoint-xs: 480px;
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+
 /* ==================== Theme-Aware Tokens ==================== */
 /* 默认暗色主题 */
 :root {
-  /* ----- Background Scale (OLED Dark) ----- */
-  --bg-primary: #020617;
-  --bg-secondary: #0f172a;
-  --bg-tertiary: #1e293b;
-  --bg-elevated: #1e293b;
-  --bg-overlay: rgba(2, 6, 23, 0.8);
+  /* ----- Bento Editorial Surface Scale (canonical) ----- */
+  --surface: #0e1626;
+  --surface-dim: #0f1418;
+  --surface-bright: #353a3e;
+  --surface-variant: #30353a;
+  --surface-container-lowest: #0a0f13;
+  --surface-container-low: #171c20;
+  --surface-container: #1b2024;
+  --surface-container-high: #252b2f;
+  --surface-container-highest: #30353a;
+
+  /* rgba triplet form for use with rgba(var(--surface-rgb), <alpha>) */
+  --surface-rgb: 14, 22, 38;
+
+  /* ----- Legacy --bg-* aliases (deprecated; use --surface-* instead) ----- */
+  --bg-primary: var(--surface-container-lowest);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface-container);
+  --bg-elevated: var(--surface-container-high);
+  --bg-overlay: rgba(10, 15, 19, 0.8);
 
   /* ----- Text Scale ----- */
   --text-primary: #f8fafc;
@@ -26,6 +47,10 @@ $glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 2
   --text-tertiary: #94a3b8;
   --text-muted: #64748b;
   --text-inverse: #020617;
+
+  /* M3-style on-surface aliases */
+  --on-surface: var(--text-primary);
+  --on-surface-variant: var(--text-tertiary);
 
   /* ----- Accent / Brand (Neon) ----- */
   --accent-primary: #22c55e;
@@ -41,10 +66,14 @@ $glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 2
   --accent-error: #ec4899;
   --accent-error-dim: rgba(236, 72, 153, 0.15);
 
-  /* ----- Border ----- */
-  --border-subtle: rgba(255, 255, 255, 0.04);
-  --border-default: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.12);
+  /* ----- Border / Outline ----- */
+  --outline: #88929b;
+  --outline-variant: #3e4850;
+
+  /* Legacy --border-* aliases (deprecated; use --outline / --outline-variant) */
+  --border-subtle: var(--outline-variant);
+  --border-default: var(--outline-variant);
+  --border-strong: var(--outline);
 
   /* ----- Shadows & Glows ----- */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -55,6 +84,11 @@ $glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 2
   --shadow-glow-primary: 0 0 15px rgba(34, 197, 94, 0.3);
   --shadow-glow-secondary: 0 0 15px rgba(6, 182, 212, 0.3);
   --shadow-glow-error: 0 0 15px rgba(236, 72, 153, 0.3);
+
+  /* Stitch Bento Editorial — cyber glow & glowing border */
+  --shadow-cyber-progress: 0 0 8px rgba(34, 197, 94, 0.55);
+  --shadow-glowing-border: 0 0 10px rgba(137, 206, 255, 0.3);
+  --color-cyber-track: rgba(255, 255, 255, 0.06);
 
   /* ----- Tactical Palette (V2) ----- */
   --deep-space: #020617;
@@ -132,7 +166,29 @@ $glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 2
   --header-height: 56px;
   --sidebar-width: 240px;
 
-  /* Legacy aliases */
+  /* ----- Bento Editorial Semantic Colors ----- */
+  --primary: #89ceff;
+  --on-primary: #00344d;
+  --primary-container: #0ea5e9;
+  --on-primary-container: #003751;
+  --secondary: #5de6ff;
+  --on-secondary: #00363e;
+  --secondary-container: #00cbe6;
+  --on-secondary-container: #00515d;
+  --tertiary: #ffb86e;
+  --on-tertiary: #492900;
+  --tertiary-container: #de8712;
+  --on-tertiary-container: #4d2b00;
+  --info: #a78bfa;
+  --on-info: #2c1600;
+
+  /* ----- Bento Editorial Typography ----- */
+  --font-headline: 'Lexend', 'Space Grotesk', sans-serif;
+  --font-mono-label: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-mono-data: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-body-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* ----- Legacy aliases ----- */
   --color-primary-600: var(--accent-primary);
   --color-success: var(--accent-success);
   --color-warning: var(--accent-warning);
@@ -147,10 +203,25 @@ $glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 2
 
 /* ==================== Light Theme Override ==================== */
 [data-theme='light'] {
-  --bg-primary: #fafafa;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #f4f4f5;
-  --bg-elevated: #ffffff;
+  /* ----- Surface Scale (light) ----- */
+  --surface: #ffffff;
+  --surface-dim: #ddd8e1;
+  --surface-bright: #fcfaff;
+  --surface-variant: #ededee;
+  --surface-container-lowest: #fafafa;
+  --surface-container-low: #f7f7f8;
+  --surface-container: #f4f4f5;
+  --surface-container-high: #ececed;
+  --surface-container-highest: #e4e4e5;
+
+  /* rgba triplet form for use with rgba(var(--surface-rgb), <alpha>) */
+  --surface-rgb: 255, 255, 255;
+
+  /* Legacy --bg-* aliases */
+  --bg-primary: var(--surface-container-lowest);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface-container);
+  --bg-elevated: var(--surface);
   --bg-overlay: rgba(0, 0, 0, 0.4);
 
   --text-primary: #18181b;
@@ -158,6 +229,9 @@ $glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 2
   --text-tertiary: #71717a;
   --text-muted: #a1a1aa;
   --text-inverse: #ffffff;
+
+  --on-surface: var(--text-primary);
+  --on-surface-variant: var(--text-tertiary);
 
   --accent-primary: #0891b2;
   --accent-primary-dim: rgba(8, 145, 178, 0.1);
@@ -171,9 +245,12 @@ $glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 2
   --accent-error: #dc2626;
   --accent-error-dim: rgba(220, 38, 38, 0.1);
 
-  --border-subtle: rgba(0, 0, 0, 0.06);
-  --border-default: rgba(0, 0, 0, 0.1);
-  --border-strong: rgba(0, 0, 0, 0.15);
+  /* Outline / border (light) */
+  --outline: #71717a;
+  --outline-variant: #d4d4d8;
+  --border-subtle: var(--outline-variant);
+  --border-default: var(--outline-variant);
+  --border-strong: var(--outline);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -182,4 +259,9 @@ $glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(56, 189, 2
   --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
   --shadow-glow-primary: 0 0 20px rgba(8, 145, 178, 0.1);
   --shadow-glow-success: 0 0 20px rgba(5, 150, 105, 0.1);
+
+  /* Stitch Bento Editorial — light variants */
+  --shadow-cyber-progress: 0 0 8px rgba(8, 145, 178, 0.35);
+  --shadow-glowing-border: 0 0 10px rgba(8, 145, 178, 0.18);
+  --color-cyber-track: rgba(0, 0, 0, 0.08);
 }

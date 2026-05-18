@@ -34,14 +34,14 @@ const paddingMap = {
 
 <style scoped>
 .base-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-base);
   transition: all var(--duration-fast) var(--ease-out);
 }
 
 .base-card--hover:hover {
-  border-color: var(--border-default);
+  border-color: var(--outline-variant);
   transform: translateY(-1px);
 }
 

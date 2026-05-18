@@ -86,7 +86,7 @@ const resolvedComponent = computed(() => {
     flex-direction: row-reverse;
     
     .content-wrapper {
-      background: var(--bg-tertiary);
+      background: var(--surface-container);
       border-radius: var(--radius-lg) 0 var(--radius-lg) var(--radius-lg);
     }
   }
@@ -101,11 +101,11 @@ const resolvedComponent = computed(() => {
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: var(--bg-secondary);
+    background: var(--surface);
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--outline-variant);
     flex-shrink: 0;
   }
 
@@ -124,16 +124,16 @@ const resolvedComponent = computed(() => {
 
 /* 动态渲染的 UI 卡片样式注入全局或局部 */
 :deep(.gen-ui-card) {
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-md);
-  background: var(--bg-primary);
+  background: var(--surface-container-lowest);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
 
   .gen-ui-header {
     padding: var(--space-3);
-    background: var(--bg-secondary);
-    border-bottom: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border-bottom: 1px solid var(--outline-variant);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -157,7 +157,7 @@ const resolvedComponent = computed(() => {
 
   .gen-ui-footer {
     padding: var(--space-3);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px solid var(--outline-variant);
     display: flex;
     gap: var(--space-2);
     justify-content: flex-end;
@@ -166,8 +166,8 @@ const resolvedComponent = computed(() => {
   .gen-ui-btn {
     padding: 4px 12px;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--border-default);
-    background: var(--bg-primary);
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-container-lowest);
     cursor: pointer;
 
     &-primary {

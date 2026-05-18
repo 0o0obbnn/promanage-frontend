@@ -115,7 +115,7 @@ function onThemeChange(value: string) {
   align-items: center;
   justify-content: space-between;
   padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--outline-variant);
 }
 
 .setting-item:last-child {
@@ -157,7 +157,7 @@ function onThemeChange(value: string) {
 }
 
 .shortcut-item:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-container);
 }
 
 .shortcut-item kbd {
@@ -165,16 +165,16 @@ function onThemeChange(value: string) {
   font-size: var(--font-size-xs);
   padding: 3px 8px;
   border-radius: var(--radius-sm);
-  background: var(--bg-tertiary);
+  background: var(--surface-container);
   color: var(--text-secondary);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--outline-variant);
   min-width: 52px;
   text-align: center;
   letter-spacing: 0.05em;
 }
 
 :deep(.ant-segmented) {
-  background: var(--bg-tertiary);
+  background: var(--surface-container);
   border-radius: var(--radius-base);
   padding: 2px;
 }
@@ -187,7 +187,7 @@ function onThemeChange(value: string) {
 }
 
 :deep(.ant-segmented-item-selected) {
-  background: var(--bg-secondary);
+  background: var(--surface);
   color: var(--text-primary);
   box-shadow: var(--shadow-xs);
 }

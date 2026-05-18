@@ -66,12 +66,12 @@
               <DownOutlined />
             </button>
             <template #overlay>
-              <a-menu @click="handleMenuClick" class="dark-menu">
-                <a-menu-item key="archive" v-if="project.status !== 3">
+              <a-menu class="dark-menu" @click="handleMenuClick">
+                <a-menu-item v-if="project.status !== 3" key="archive">
                   <InboxOutlined />
                   归档
                 </a-menu-item>
-                <a-menu-item key="restore" v-if="project.status === 3">
+                <a-menu-item v-if="project.status === 3" key="restore">
                   <RollbackOutlined />
                   恢复
                 </a-menu-item>
@@ -101,7 +101,7 @@
       </div>
 
       <!-- 标签页 -->
-      <a-tabs v-model:activeKey="activeTab" class="project-detail__tabs">
+      <a-tabs v-model:active-key="activeTab" class="project-detail__tabs">
         <!-- 概览 -->
         <a-tab-pane key="overview" tab="概览">
           <a-row :gutter="24">
@@ -110,7 +110,7 @@
               <ProjectInfoCard :project="project" @edit="handleEdit" />
               <ProjectChartsCard :project-id="projectId" />
               <ProjectActivityTimeline
-                :activities="project.recentActivities || []"
+                :activities="(project as any).recentActivities || []"
                 :loading="loading"
               />
             </a-col>
@@ -169,7 +169,7 @@
 
     <!-- 编辑项目弹窗 -->
     <ProjectFormModal
-      v-model:open="formModalVisible"
+      v-model:visible="formModalVisible"
       :project="project"
       @success="handleFormSuccess"
     />
@@ -374,8 +374,8 @@ onMounted(() => {
     gap: var(--space-3);
     margin-bottom: var(--space-5);
     padding: var(--space-3) var(--space-4);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
     border-radius: var(--radius-md);
     font-size: var(--font-size-sm);
 
@@ -416,8 +416,8 @@ onMounted(() => {
     gap: var(--space-4);
     margin-bottom: var(--space-5);
     padding: var(--space-5);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
     border-radius: var(--radius-lg);
 
     &-left {
@@ -469,8 +469,8 @@ onMounted(() => {
   &__progress-bar {
     margin-bottom: var(--space-5);
     padding: var(--space-4) var(--space-5);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
     border-radius: var(--radius-lg);
 
     .progress-info {
@@ -495,7 +495,7 @@ onMounted(() => {
 
     .progress-track {
       height: 6px;
-      background: var(--bg-tertiary);
+      background: var(--surface-container);
       border-radius: 3px;
       overflow: hidden;
     }
@@ -508,17 +508,17 @@ onMounted(() => {
   }
 
   &__tabs {
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
     border-radius: var(--radius-lg);
     padding: 0 var(--space-5);
 
     :deep(.ant-tabs-nav) {
       margin-bottom: 0;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--outline-variant);
 
       &::before {
-        border-bottom-color: var(--border-subtle);
+        border-bottom-color: var(--outline-variant);
       }
     }
 
@@ -609,15 +609,15 @@ onMounted(() => {
   gap: 6px;
   padding: 8px 16px;
   border-radius: var(--radius-md);
-  background: var(--bg-tertiary);
+  background: var(--surface-container);
   color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--outline-variant);
   font-size: var(--font-size-sm);
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: var(--border-default);
+    border-color: var(--outline-variant);
     color: var(--text-primary);
   }
 }

@@ -74,7 +74,7 @@ function formatDate(date?: string) {
   height: 160px;
   background: linear-gradient(135deg, var(--accent-primary-dim), var(--accent-secondary-dim));
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--outline-variant);
 }
 
 .profile-info {
@@ -86,7 +86,7 @@ function formatDate(date?: string) {
 }
 
 .profile-avatar {
-  border: 4px solid var(--bg-primary);
+  border: 4px solid var(--surface-container-lowest);
   flex-shrink: 0;
 }
 
@@ -128,13 +128,13 @@ function formatDate(date?: string) {
 }
 
 .action-btn {
-  background: var(--bg-tertiary);
-  border-color: var(--border-subtle);
+  background: var(--surface-container);
+  border-color: var(--outline-variant);
   color: var(--text-secondary);
 }
 
 .action-btn:hover {
-  border-color: var(--border-default);
+  border-color: var(--outline-variant);
   color: var(--text-primary);
 }
 </style>

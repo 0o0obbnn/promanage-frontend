@@ -16,16 +16,16 @@
             <MoreOutlined />
           </button>
           <template #overlay>
-            <a-menu @click="handleMenuClick" class="dark-menu">
+            <a-menu class="dark-menu" @click="handleMenuClick">
               <a-menu-item key="edit">
                 <EditOutlined />
                 编辑
               </a-menu-item>
-              <a-menu-item key="archive" v-if="!isArchived">
+              <a-menu-item v-if="!isArchived" key="archive">
                 <InboxOutlined />
                 归档
               </a-menu-item>
-              <a-menu-item key="restore" v-if="isArchived">
+              <a-menu-item v-if="isArchived" key="restore">
                 <RollbackOutlined />
                 恢复
               </a-menu-item>
@@ -228,8 +228,8 @@ function handleMenuClick({ key }: { key: string }) {
 
 <style lang="scss" scoped>
 .project-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-lg);
   overflow: hidden;
   cursor: pointer;
@@ -240,7 +240,7 @@ function handleMenuClick({ key }: { key: string }) {
   &--hover:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-    border-color: var(--border-default);
+    border-color: var(--outline-variant);
 
     .project-card__cover-overlay {
       opacity: 0.15;
@@ -259,7 +259,7 @@ function handleMenuClick({ key }: { key: string }) {
   &__cover-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, transparent 0%, var(--bg-secondary) 100%);
+    background: linear-gradient(180deg, transparent 0%, var(--surface) 100%);
     opacity: 0.25;
     transition: opacity 0.3s ease;
   }
@@ -361,9 +361,9 @@ function handleMenuClick({ key }: { key: string }) {
     border-radius: 20px;
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
-    background: var(--bg-tertiary);
+    background: var(--surface-container);
     color: var(--text-secondary);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--outline-variant);
 
     &--status-0,
     &--status-PLANNING {
@@ -416,8 +416,8 @@ function handleMenuClick({ key }: { key: string }) {
     align-items: center;
     justify-content: space-between;
     padding: 8px 0;
-    border-top: 1px solid var(--border-subtle);
-    border-bottom: 1px solid var(--border-subtle);
+    border-top: 1px solid var(--outline-variant);
+    border-bottom: 1px solid var(--outline-variant);
   }
 
   &__progress-ring {
@@ -466,7 +466,7 @@ function handleMenuClick({ key }: { key: string }) {
     font-size: 11px;
     font-weight: var(--font-weight-medium);
     color: white;
-    border: 2px solid var(--bg-secondary);
+    border: 2px solid var(--surface);
     margin-left: -6px;
     flex-shrink: 0;
 
@@ -475,7 +475,7 @@ function handleMenuClick({ key }: { key: string }) {
     }
 
     &--more {
-      background: var(--bg-tertiary);
+      background: var(--surface-container);
       color: var(--text-tertiary);
       font-size: 10px;
       font-weight: var(--font-weight-semibold);
@@ -504,7 +504,7 @@ function handleMenuClick({ key }: { key: string }) {
 
   &__bg {
     fill: none;
-    stroke: var(--bg-tertiary);
+    stroke: var(--surface-container);
     stroke-width: 3;
   }
 
@@ -529,14 +529,14 @@ function handleMenuClick({ key }: { key: string }) {
 }
 
 :global(.dark-menu) {
-  background: var(--bg-elevated) !important;
-  border: 1px solid var(--border-subtle) !important;
+  background: var(--surface-container-high) !important;
+  border: 1px solid var(--outline-variant) !important;
 
   .ant-dropdown-menu-item {
     color: var(--text-secondary) !important;
 
     &:hover {
-      background: var(--bg-tertiary) !important;
+      background: var(--surface-container) !important;
     }
 
     .anticon {
@@ -549,7 +549,7 @@ function handleMenuClick({ key }: { key: string }) {
   }
 
   .ant-dropdown-menu-item-divider {
-    background: var(--border-subtle) !important;
+    background: var(--outline-variant) !important;
   }
 }
 </style>
