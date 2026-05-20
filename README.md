@@ -1,299 +1,51 @@
-# ProManage 前端
+# ProManage Frontend
 
-基于 Vue 3 + TypeScript + Vite + Ant Design Vue 的现代化项目管理系统前端。
+> Vue 3 + TypeScript + Vite 单页应用，作为 [promanage-backend](../promanage-backend) 的官方 Web 客户端。
 
-![Tests](https://img.shields.io/badge/tests-445%20passed-brightgreen)
-![TypeCheck](https://img.shields.io/badge/type--check-passing-brightgreen)
-![Build](https://img.shields.io/badge/build-passing-brightgreen)
+## 技术栈
+- Vue 3.5 / TypeScript 5.8 / Vite 7
+- Ant Design Vue 4 · Pinia 3 · Vue Router 4
+- Vue I18n 10 · ECharts 5 · TinyMCE / md-editor-v3
+- Vitest 2 · Vue Test Utils · Playwright 1.55
 
-## 📋 目录
-
-- [技术栈](#技术栈)
-- [快速开始](#快速开始)
-- [项目结构](#项目结构)
-- [开发指南](#开发指南)
-- [构建部署](#构建部署)
-- [安全说明](#安全说明)
-
-## 🛠 技术栈
-
-- **框架**: Vue 3.5+ (Composition API)
-- **语言**: TypeScript 5.8+
-- **构建**: Vite 7.1+
-- **UI库**: Ant Design Vue 4.2+
-- **状态管理**: Pinia 3.0+
-- **路由**: Vue Router 4.5+
-- **HTTP**: Axios 1.12+
-- **测试**: Vitest 2.1+
-
-## 🚀 快速开始
-
-### 环境要求
-
-- Node.js >= 18.0.0
-- npm >= 9.0.0
-
-### 安装依赖
+## 快速开始
 
 ```bash
 npm install
+npm run dev          # 启动开发服务器（默认 http://localhost:5173）
+npm run test:run     # 单元测试
+npm run type-check   # vue-tsc 严格类型检查
+npm run lint         # ESLint --fix
+npm run build        # 生产构建
 ```
 
-### 开发模式
-
-```bash
-npm run dev
-```
-
-访问 http://localhost:3000
-
-### 构建生产版本
-
-```bash
-npm run build
-```
-
-### 预览生产版本
-
-```bash
-npm run preview
-```
-
-## 📁 项目结构
+## 目录结构
 
 ```
-frontend/
-├── public/              # 静态资源
-├── src/
-│   ├── api/            # API接口
-│   ├── assets/         # 资源文件
-│   ├── components/     # 组件
-│   │   ├── base/      # 基础组件
-│   │   ├── business/  # 业务组件
-│   │   └── charts/    # 图表组件
-│   ├── composables/    # 组合式函数
-│   ├── config/         # 配置文件
-│   ├── directives/     # 自定义指令
-│   ├── layouts/        # 布局组件
-│   ├── router/         # 路由配置
-│   ├── stores/         # 状态管理
-│   ├── types/          # 类型定义
-│   ├── utils/          # 工具函数
-│   ├── views/          # 页面组件
-│   ├── App.vue         # 根组件
-│   └── main.ts         # 入口文件
-├── .env.development    # 开发环境变量
-├── .env.production     # 生产环境变量
-├── vite.config.ts      # Vite配置
-└── package.json        # 项目配置
+src/
+├── api/modules/     # API Client（按后端 controller 分模块）
+├── stores/modules/  # Pinia 状态（一个领域一个 store）
+├── views/           # 路由级页面（按业务域分目录）
+├── components/      # 可复用 Vue 组件
+├── composables/     # useXxx 视图控制器与逻辑复用
+├── services/        # 跨域服务（i18n / telemetry / mock 等）
+├── layouts/         # 布局组件
+├── locales/         # i18n 文案
+├── router/          # 路由与守卫
+└── tests/           # 单元/集成测试
 ```
 
-## 💻 开发指南
+## 文档入口
+- 域语言术语表：[`CONTEXT.md`](./CONTEXT.md)
+- Agent 行为约定：[`AGENTS.md`](./AGENTS.md)
+- 开发计划：[`docs/superpowers/plans/`](./docs/superpowers/plans/)
+- 架构决策：[`docs/adr/`](./docs/adr/)
 
-### 代码规范
+## 开发准则（摘要，详见 AGENTS.md）
+- 严格 TS（no `any`、no `as`、Branded ID）
+- Store action 返回 `Result<T, E>`，UI 通知交给 View 层
+- 复杂逻辑提到 composable，组件保持声明式
+- 测试金字塔：单元 70% / 组件 20% / E2E 10%
 
-```bash
-# 代码检查
-npm run lint
-
-# 代码格式化
-npm run format
-
-# 类型检查
-npm run type-check
-```
-
-### 测试
-
-```bash
-# 运行测试
-npm run test
-
-# 测试覆盖率
-npm run test:coverage
-
-# 测试UI
-npm run test:ui
-```
-
-### 性能分析
-
-```bash
-# Lighthouse分析
-npm run lighthouse
-
-# 打包分析
-npm run analyze
-```
-
-## 🔒 安全说明
-
-### 环境变量配置
-
-生产环境部署前必须修改以下配置：
-
-1. **存储加密密钥**
-```env
-VITE_STORAGE_SECRET=your-secure-random-key-min-32-chars
-```
-要求：
-- 必填，不能为空
-- 长度至少 32 个字符
-- 禁止使用示例值或弱口令
-- 建议使用密码管理器或命令行生成高强度随机值
-
-2. **API地址**
-```env
-VITE_API_BASE_URL=https://your-api-domain.com/api/v1
-VITE_WS_URL=wss://your-api-domain.com/ws
-```
-
-### 本地开发示例配置
-
-复制 `frontend/.env.example` 为 `.env.development` 或 `.env.production` 后再启动：
-
-```bash
-cp .env.example .env.development
-```
-
-### 安全特性
-
-- ✅ Token刷新竞态条件保护
-- ✅ CSRF防护
-- ✅ XSS防护
-- ✅ 数据加密存储
-- ✅ CSP内容安全策略
-- ✅ 请求去重
-- ✅ WebSocket自动重连
-
-详见 [SECURITY_FIX_REPORT.md](./docs/reports/SECURITY_FIX_REPORT.md)
-
-## 📦 构建部署
-
-### 使用脚本部署
-
-**Linux/Mac:**
-```bash
-chmod +x scripts/deploy.sh
-./scripts/deploy.sh
-```
-
-**Windows:**
-```bash
-scripts\deploy.bat
-```
-
-### 手动部署
-
-1. 安装依赖
-```bash
-npm ci
-```
-
-2. 运行测试
-```bash
-npm run test:run
-```
-
-3. 构建
-```bash
-npm run build
-```
-
-4. 部署dist目录到服务器
-
-### Docker部署
-
-```dockerfile
-FROM node:18-alpine as builder
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-FROM nginx:alpine
-COPY --from=builder /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/nginx.conf
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
-```
-
-## 📊 性能指标
-
-- **首屏加载**: < 3秒
-- **Lighthouse Performance**: > 90
-- **打包体积**: < 2MB
-- **测试覆盖率**: > 40%
-
-## 🔧 常见问题
-
-### 1. 依赖安装失败
-
-```bash
-# 清除缓存
-npm cache clean --force
-rm -rf node_modules package-lock.json
-npm install
-```
-
-### 2. 构建失败
-
-```bash
-# 检查Node版本
-node -v  # 应该 >= 18.0.0
-
-# 检查TypeScript错误
-npm run type-check
-```
-
-### 3. 开发服务器启动失败
-
-```bash
-# 检查端口占用
-netstat -ano | findstr :3000  # Windows
-lsof -i :3000                 # Linux/Mac
-
-# 修改端口
-# 在vite.config.ts中修改server.port
-```
-
-## 📚 相关文档
-
-- [拆分说明](./docs/guides/README_SPLIT.md)
-- [快速开始指南](./docs/guides/QUICK_START_GUIDE.md)
-- [部署检查清单](./docs/guides/DEPLOYMENT_CHECKLIST.md)
-- [前端审查报告](./docs/reports/FRONTEND_AUDIT_REPORT.md)
-- [安全修复报告](./docs/reports/SECURITY_FIX_REPORT.md)
-- [性能优化报告](./docs/reports/PERFORMANCE_FIX_REPORT.md)
-- [最终修复总结](./docs/reports/FINAL_FIX_SUMMARY.md)
-
-## 📝 更新日志
-
-### v1.1.0 (2025-01-11)
-
-**安全增强**
-- 实现Token刷新管理器
-- 添加CSRF防护
-- 实现数据加密存储
-- 添加CSP配置
-
-**稳定性提升**
-- 修复路由守卫循环
-- 添加全局错误处理
-- 完善WebSocket重连
-
-**性能优化**
-- 实现请求去重
-- 优化代码分割
-- 添加虚拟列表
-
-详见 [FINAL_FIX_SUMMARY.md](./docs/reports/FINAL_FIX_SUMMARY.md)
-
-## 📞 技术支持
-
-如有问题，请联系开发团队或查看相关文档。
-
-## 📄 许可证
-
-Copyright © 2025 ProManage Team
+## 与后端的契约
+后端项目位于 `../promanage-backend`，请求基址通过 `VITE_API_BASE_URL` 环境变量配置。OpenAPI 规范见 `../promanage-backend/docs/04-api/openapi.yaml`。
