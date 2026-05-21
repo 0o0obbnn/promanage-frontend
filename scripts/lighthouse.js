@@ -1,9 +1,14 @@
 /**
  * Lighthouse 性能分析脚本
  */
-const { execSync } = require('child_process')
-const fs = require('fs')
-const path = require('path')
+import { execSync } from 'child_process'
+import fs from 'fs'
+import path from 'path'
+import http from 'http'
+import { fileURLToPath } from 'url'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 // 配置
 const config = {
@@ -101,11 +106,8 @@ async function runLighthouse() {
 
 // 检查开发服务器是否运行（跨平台兼容）
 function checkDevServer() {
-  const http = require('http')
-  const url = require('url')
-  
   return new Promise((resolve) => {
-    const parsedUrl = url.parse(config.url)
+    const parsedUrl = new URL(config.url)
     const options = {
       hostname: parsedUrl.hostname,
       port: parsedUrl.port || 80,

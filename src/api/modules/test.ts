@@ -74,6 +74,38 @@ export function batchCopyTestCases(ids: number[]) {
 }
 
 /**
+ * 上传测试步骤截图
+ */
+export function uploadStepScreenshot(stepId: number, file: File) {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('stepId', String(stepId))
+  return post<{
+    id: number
+    url: string
+    thumbnailUrl: string
+    fileName: string
+    fileSize: number
+  }>('/test/steps/screenshot/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
+}
+
+/**
+ * 删除测试步骤截图
+ */
+export function deleteStepScreenshot(screenshotId: number) {
+  return del(`/test/steps/screenshot/${screenshotId}`)
+}
+
+/**
+ * 批量删除测试步骤截图
+ */
+export function batchDeleteStepScreenshots(screenshotIds: number[]) {
+  return post('/test/steps/screenshot/batch-delete', { ids: screenshotIds })
+}
+
+/**
  * 执行测试用例
  */
 export function executeTestCase(data: TestExecutionData) {

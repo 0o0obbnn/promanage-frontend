@@ -94,16 +94,43 @@
 
         <a-divider>测试步骤</a-divider>
         <div class="test-steps">
-          <a-card
+          <div
             v-for="step in testCase.steps"
             :key="step.id"
-            size="small"
-            :title="`步骤 ${step.stepNumber}`"
-            style="margin-bottom: 12px"
+            class="step-item"
           >
-            <p><strong>操作:</strong> {{ step.description }}</p>
-            <p><strong>预期结果:</strong> {{ step.expectedResult }}</p>
-          </a-card>
+            <div class="step-header">
+              <div class="step-badge">
+                <span class="step-badge-number">{{ step.stepNumber }}</span>
+                <span class="step-badge-label">步骤</span>
+              </div>
+            </div>
+            <div class="step-content">
+              <div class="step-field">
+                <div class="step-field-label">
+                  <AimOutlined class="field-icon" />
+                  <span>操作描述</span>
+                </div>
+                <div class="step-field-value">{{ step.description || '-' }}</div>
+              </div>
+              <div class="step-field">
+                <div class="step-field-label">
+                  <CheckCircleOutlined class="field-icon expected" />
+                  <span>预期结果</span>
+                </div>
+                <div class="step-field-value">{{ step.expectedResult || '-' }}</div>
+              </div>
+              <div v-if="step.screenshots && step.screenshots.length > 0" class="step-screenshots">
+                <div class="step-field-label">
+                  <CameraOutlined class="field-icon" />
+                  <span>截图 ({{ step.screenshots.length }})</span>
+                </div>
+                <TestStepImageGallery
+                  :screenshots="step.screenshots"
+                />
+              </div>
+            </div>
+          </div>
         </div>
 
         <a-divider v-if="testCase.testData">测试数据</a-divider>
@@ -223,6 +250,8 @@
 import { computed, ref, watch } from 'vue'
 import { useTestStore } from '@/stores/modules/test'
 import type { TestCase, TestExecution, TestCaseStatus, TestCasePriority, TestCaseType } from '@/types/test'
+import TestStepImageGallery from './TestStepImageGallery.vue'
+import { message } from 'ant-design-vue'
 import {
   PaperClipOutlined,
   CheckCircleOutlined,
@@ -232,7 +261,9 @@ import {
   PlayCircleOutlined,
   EditOutlined,
   CopyOutlined,
-  DeleteOutlined
+  DeleteOutlined,
+  AimOutlined,
+  CameraOutlined
 } from '@ant-design/icons-vue'
 
 interface Props {
@@ -356,14 +387,16 @@ const loadData = async () => {
 
   try {
     loading.value = true
-    const [testCaseData, executionsData] = await Promise.all([
+    const [testCaseResult, executionsResult] = await Promise.all([
       testStore.fetchTestCaseDetail(props.testCaseId),
       testStore.fetchTestCaseExecutions(props.testCaseId)
     ])
-    testCase.value = testCaseData
-    executions.value = executionsData
+    testCase.value = testCaseResult.success ? testCaseResult.data : null
+    executions.value = executionsResult.success ? executionsResult.data : []
   } catch (error) {
     console.error('Load data failed:', error)
+    testCase.value = null
+    executions.value = []
   } finally {
     loading.value = false
   }
@@ -441,15 +474,104 @@ watch(
       margin: 0;
       white-space: pre-wrap;
       word-wrap: break-word;
-      font-family: 'Courier New', monospace;
-      background: #fff;
+      font-family: var(--font-mono-data);
+      background: var(--surface-container);
+      color: var(--text-secondary);
       padding: 12px;
-      border-radius: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--outline-variant);
     }
   }
 
   .test-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
     margin-bottom: 16px;
+
+    .step-item {
+      background: var(--surface-container-low, #171c20);
+      border: 1px solid var(--outline-variant, #3e4850);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+
+      &:hover {
+        border-color: var(--accent-secondary, #06b6d4);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      }
+
+      .step-header {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        background: var(--surface-container, #1b2024);
+        border-bottom: 1px solid var(--outline-variant, #3e4850);
+
+        .step-badge {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 14px;
+          background: linear-gradient(135deg, var(--accent-secondary, #06b6d4) 0%, var(--accent-primary, #22c55e) 100%);
+          border-radius: 20px;
+          color: white;
+
+          .step-badge-number {
+            font-size: 16px;
+            font-weight: 700;
+          }
+
+          .step-badge-label {
+            font-size: 12px;
+            opacity: 0.9;
+          }
+        }
+      }
+
+      .step-content {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .step-field {
+        .step-field-label {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 8px;
+          font-size: 13px;
+          font-weight: 500;
+          color: var(--text-secondary, #cbd5e1);
+
+          .field-icon {
+            font-size: 14px;
+            color: var(--text-tertiary, #94a3b8);
+
+            &.expected {
+              color: var(--accent-success, #22c55e);
+            }
+          }
+        }
+
+        .step-field-value {
+          padding: 12px;
+          background: var(--surface-container-low, #171c20);
+          border-radius: 8px;
+          font-size: 14px;
+          color: var(--text-primary, #f8fafc);
+          white-space: pre-wrap;
+          line-height: 1.6;
+        }
+      }
+
+      .step-screenshots {
+        padding-top: 8px;
+        border-top: 1px solid var(--outline-variant, #3e4850);
+      }
+    }
   }
 
   .execution-history {

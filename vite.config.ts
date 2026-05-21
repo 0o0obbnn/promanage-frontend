@@ -5,6 +5,7 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers'
 import { visualizer } from 'rollup-plugin-visualizer'
+import { viteMockServe } from 'vite-plugin-mock'
 
 export default defineConfig({
   plugins: [
@@ -21,6 +22,12 @@ export default defineConfig({
       ],
       dts: true
     }),
+    // Mock 数据插件
+    viteMockServe({
+      mockPath: 'mock',
+      enable: true,
+      watchFiles: true
+    }),
     // 打包分析插件
     process.env.ANALYZE && visualizer({
       open: true,
@@ -28,6 +35,14 @@ export default defineConfig({
       brotliSize: true
     })
   ],
+  css: {
+    preprocessorOptions: {
+      scss: {
+        // @ts-expect-error: Vite's SassPreprocessorOptions doesn't yet include 'api', but it is valid at runtime
+        api: 'modern-compiler'
+      }
+    }
+  },
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src')

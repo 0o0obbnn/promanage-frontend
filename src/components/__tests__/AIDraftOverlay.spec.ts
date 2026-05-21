@@ -99,7 +99,7 @@ describe('AIDraftOverlay.vue Component Tests', () => {
     await new Promise(resolve => setTimeout(resolve, 15))
 
     // Verify chat message added
-    expect(store.chatMessages.length).toBe(2) // User message + Hermes reply
+    expect(store.chatMessages.length).toBe(2) // User message + AI reply
     expect(store.chatMessages[0]!.content).toBe('增加安全审计任务并给QA智脑')
     expect(store.draftTasks.some(t => t.title.includes('安全审计'))).toBe(true)
   })

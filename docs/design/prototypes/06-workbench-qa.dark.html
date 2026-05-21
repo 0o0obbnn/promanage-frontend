@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OP-CENTER | COMMAND_DECK</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Lexend+Exa:wght@500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #020617;
+            color: #dee3e9;
+            font-family: 'Inter', sans-serif;
+        }
+        .bento-cell {
+            background-color: #0e1626;
+            border: 1px solid rgba(62, 72, 80, 0.3);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+            border-radius: 1rem;
+            transition: all 0.2s ease;
+        }
+        .bento-cell:hover {
+            background-color: #171c20;
+            transform: translateY(-2px);
+        }
+        .accent-glow-cyan {
+            background: radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.12) 0%, transparent 50%);
+        }
+        .accent-glow-blue {
+            background: radial-gradient(circle at 0% 100%, rgba(14, 165, 233, 0.12) 0%, transparent 50%);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .mono-label-spacing {
+            letter-spacing: 0.12em;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(62, 72, 80, 0.5);
+            border-radius: 10px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary": "#492900",
+                      "risk-high": "#f59e0b",
+                      "on-secondary": "#00363e",
+                      "on-error-container": "#ffdad6",
+                      "surface-variant": "#30353a",
+                      "inverse-primary": "#006591",
+                      "error": "#ffb4ab",
+                      "accent-danger": "#ec4899",
+                      "accent-success": "#22c55e",
+                      "on-surface-variant": "#bec8d2",
+                      "on-secondary-container": "#00515d",
+                      "risk-critical": "#ec4899",
+                      "bg-base": "#020617",
+                      "surface-dim": "#0f1418",
+                      "accent-warning": "#f59e0b",
+                      "text-secondary": "#cbd5e1",
+                      "secondary-container": "#00cbe6",
+                      "error-container": "#93000a",
+                      "primary-fixed-dim": "#89ceff",
+                      "on-secondary-fixed-variant": "#004e5a",
+                      "on-surface": "#dee3e9",
+                      "inverse-on-surface": "#2c3135",
+                      "primary-fixed": "#c9e6ff",
+                      "on-primary-fixed": "#001e2f",
+                      "bg-elevated": "#0b1220",
+                      "tertiary-fixed": "#ffdcbd",
+                      "text-primary": "#f8fafc",
+                      "risk-healthy": "#22c55e",
+                      "primary-container": "#0ea5e9",
+                      "tertiary-container": "#de8712",
+                      "surface-container-high": "#252b2f",
+                      "surface": "#0e1626",
+                      "primary": "#89ceff",
+                      "surface-container-highest": "#30353a",
+                      "on-primary-container": "#003751",
+                      "inverse-surface": "#dee3e9",
+                      "outline": "#88929b",
+                      "on-primary-fixed-variant": "#004c6e",
+                      "on-background": "#dee3e9",
+                      "surface-container": "#1b2024",
+                      "on-primary": "#00344d",
+                      "tertiary": "#ffb86e",
+                      "on-tertiary-container": "#4d2b00",
+                      "surface-container-low": "#171c20",
+                      "outline-variant": "#3e4850",
+                      "on-error": "#690005",
+                      "surface-bright": "#353a3e",
+                      "on-tertiary-fixed-variant": "#693c00",
+                      "risk-resource": "#22d3ee",
+                      "on-secondary-fixed": "#001f25",
+                      "tertiary-fixed-dim": "#ffb86e",
+                      "surface-container-lowest": "#0a0f13",
+                      "on-tertiary-fixed": "#2c1600",
+                      "accent-info": "#a78bfa",
+                      "secondary-fixed-dim": "#2fd9f4",
+                      "background": "#0f1418",
+                      "surface-tint": "#89ceff",
+                      "secondary": "#5de6ff",
+                      "secondary-fixed": "#a2eeff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "px-1": "4px",
+                      "px-4": "16px",
+                      "px-2": "8px",
+                      "base": "4px",
+                      "px-3": "12px",
+                      "px-5": "24px",
+                      "margin-mobile": "16px",
+                      "margin-desktop": "32px",
+                      "gutter": "16px",
+                      "px-6": "32px"
+              },
+              "fontFamily": {
+                      "mono-data": ["JetBrains Mono"],
+                      "display": ["Lexend Exa"],
+                      "h3": ["Inter"],
+                      "h1": ["Lexend Exa"],
+                      "body": ["Inter"],
+                      "mono-label": ["JetBrains Mono"],
+                      "metric-numeral": ["Lexend Exa"],
+                      "h2": ["Lexend Exa"]
+              },
+              "fontSize": {
+                      "mono-data": ["14px", {"lineHeight": "1", "letterSpacing": "0.04em", "fontWeight": "600"}],
+                      "display": ["64px", {"lineHeight": "1.05", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "h3": ["16px", {"lineHeight": "1.35", "fontWeight": "600"}],
+                      "h1": ["32px", {"lineHeight": "1.15", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+                      "body": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "mono-label": ["11px", {"lineHeight": "1", "letterSpacing": "0.12em", "fontWeight": "500"}],
+                      "metric-numeral": ["36px", {"lineHeight": "1", "fontWeight": "600"}],
+                      "h2": ["22px", {"lineHeight": "1.25", "fontWeight": "500"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-bg-base min-h-screen flex flex-col overflow-x-hidden relative accent-glow-cyan accent-glow-blue">
+<!-- SIDE NAV (Shared Component Integration) -->
+<aside class="fixed left-0 top-0 h-screen w-64 border-r border-outline-variant bg-surface-container-lowest z-[60] flex flex-col py-8 hidden lg:flex">
+<div class="px-6 mb-10">
+<h1 class="font-mono-label text-h2 font-black tracking-tighter text-primary">OP-CENTER</h1>
+<p class="font-mono-label text-[9px] text-outline opacity-70">V-0.9.4 STATUS: NOMINAL</p>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<div class="text-primary font-bold border-r-2 border-primary bg-surface-container-low px-4 py-3 flex items-center gap-3 rounded-l-lg">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="font-mono-label text-label-mono">Command Deck</span>
+</div>
+<div class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors px-4 py-3 flex items-center gap-3 rounded-lg cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+<span class="font-mono-label text-label-mono">Fleet Operations</span>
+</div>
+<div class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors px-4 py-3 flex items-center gap-3 rounded-lg cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">conveyor_belt</span>
+<span class="font-mono-label text-label-mono">Supply Chain</span>
+</div>
+<div class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors px-4 py-3 flex items-center gap-3 rounded-lg cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">groups</span>
+<span class="font-mono-label text-label-mono">Personnel</span>
+</div>
+<div class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors px-4 py-3 flex items-center gap-3 rounded-lg cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span class="font-mono-label text-label-mono">Telemetry</span>
+</div>
+<div class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors px-4 py-3 flex items-center gap-3 rounded-lg cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-mono-label text-label-mono">System Config</span>
+</div>
+</nav>
+<div class="px-6 mt-auto">
+<button class="w-full bg-primary-container text-on-primary-container font-mono-label py-3 rounded-lg flex items-center justify-center gap-2 mb-8 hover:opacity-90 transition-all">
+<span class="material-symbols-outlined text-sm">add</span>
+                New Mission
+            </button>
+<div class="space-y-4">
+<div class="flex items-center gap-3 text-outline hover:text-on-surface transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+<span class="font-mono-label">Documentation</span>
+</div>
+<div class="flex items-center gap-3 text-outline hover:text-on-surface transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+<span class="font-mono-label">Terminal</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- MAIN CONTENT -->
+<main class="lg:ml-64 flex-1 flex flex-col">
+<!-- TOP APP BAR -->
+<header class="h-16 px-8 flex justify-between items-center fixed top-0 right-0 left-0 lg:left-64 z-50 backdrop-blur-xl bg-bg-base/80 border-b border-outline-variant/30">
+<div class="flex items-center gap-4">
+<span class="font-mono-label text-primary font-bold text-lg tracking-tight">PROMANAGE</span>
+<div class="px-2 py-0.5 bg-surface-container-highest border border-outline-variant rounded-full text-[10px] font-mono-label text-primary">COMMAND_DECK</div>
+</div>
+<div class="hidden md:flex items-center bg-surface-container rounded-full px-4 py-1.5 border border-outline-variant/50 w-96">
+<span class="material-symbols-outlined text-outline text-lg">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body text-xs w-full placeholder:text-outline/50" placeholder="Global system search..." type="text"/>
+<span class="text-[10px] font-mono-label text-outline/50">⌘K</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center bg-surface-container-lowest p-1 rounded-full border border-outline-variant">
+<button class="px-3 py-1 text-[10px] font-mono-label text-outline hover:text-on-surface">PM</button>
+<button class="px-3 py-1 text-[10px] font-mono-label text-outline hover:text-on-surface">DEV</button>
+<button class="px-3 py-1 text-[10px] font-mono-label text-on-primary-container bg-primary-container rounded-full shadow-sm">QA</button>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined text-outline hover:text-primary cursor-pointer">notifications</span>
+<div class="absolute -top-1 -right-1 w-2 h-2 bg-risk-critical rounded-full border border-bg-base"></div>
+</div>
+<img alt="User Profile" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="A professional close-up headshot of a software engineer in a dark, minimalist office setting. The lighting is low and moody, reflecting a modern tech aesthetic with soft blue and cyan rim lighting. The subject is calm and focused, embodying a mission-control professional style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAT4wuqZ8Rgn4548F05OaWHphn-mJRfsPJwntcLPQ0i5d8OC08zsLnaFD9q91edQlo_PsVaPGJ9TzwmFpDmXTxkdh_uLhlIAqC08d9k4zAaLKR9O9xahjlK23CVIEZcgUSf6ToalOwf16oxzJrN1SfATdgR2Kpbz_pm-VMgWODgz_bPCUca-cqHhypQIX9d0pML0OGFLXrUhhw0_BXEMClJGqcyFTD4xdQPrFG_O2hyXU9FZKfurkPu21MzDRNiHgSU3QxlUtnA6zU"/>
+</div>
+</div>
+</header>
+<!-- TELEMETRY STRIP -->
+<div class="mt-16 bg-surface-container-lowest/50 border-b border-outline-variant/20 py-2 px-8 overflow-hidden">
+<div class="flex items-center gap-6 whitespace-nowrap overflow-x-auto custom-scrollbar no-scrollbar">
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-[10px] text-outline/60">COVERAGE</span>
+<span class="font-mono-data text-risk-healthy">87%</span>
+</div>
+<div class="w-px h-3 bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-[10px] text-outline/60">OPEN_DEFECTS</span>
+<span class="font-mono-data text-risk-high">22</span>
+</div>
+<div class="w-px h-3 bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-[10px] text-outline/60">FLAKY_TESTS</span>
+<span class="font-mono-data text-risk-critical">04</span>
+</div>
+<div class="w-px h-3 bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-[10px] text-outline/60">E2E_GREEN</span>
+<span class="font-mono-data text-risk-healthy">94%</span>
+</div>
+<div class="w-px h-3 bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-[10px] text-outline/60">REGRESSION_RUNS</span>
+<span class="font-mono-data text-secondary">12</span>
+</div>
+<div class="w-px h-3 bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-[10px] text-outline/60">MTTR</span>
+<span class="font-mono-data text-accent-info">1.8h</span>
+</div>
+</div>
+</div>
+<!-- DASHBOARD GRID -->
+<div class="p-8 grid grid-cols-12 gap-gutter max-w-[1600px] w-full mx-auto pb-32">
+<!-- ROW 1: HERO (8) + COPILOT (4) -->
+<div class="col-span-12 lg:col-span-8 row-span-2 bento-cell p-8 flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-20">
+<span class="material-symbols-outlined text-[120px] text-primary rotate-12 group-hover:rotate-0 transition-transform duration-500">grid_view</span>
+</div>
+<div class="relative z-10">
+<span class="font-mono-label text-primary mono-label-spacing text-[11px] mb-2 block">QA BRIEF · TUESDAY 14:32 UTC</span>
+<h2 class="font-h1 text-h1 text-on-surface mb-6">Good afternoon, Yibin</h2>
+<div class="w-full h-px bg-gradient-to-r from-outline-variant/50 to-transparent mb-8"></div>
+<div class="grid grid-cols-2 gap-8">
+<div class="flex items-start gap-4">
+<div class="relative w-20 h-20">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-container-highest" cx="40" cy="40" fill="transparent" r="36" stroke="currentColor" stroke-width="6"></circle>
+<circle class="text-risk-healthy" cx="40" cy="40" fill="transparent" r="36" stroke="currentColor" stroke-dasharray="226.2" stroke-dashoffset="29.4" stroke-width="6"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="font-metric-numeral text-xs">87%</span>
+</div>
+</div>
+<div>
+<span class="font-mono-label text-outline block mb-1">UNIT_COVERAGE</span>
+<div class="flex items-center gap-2">
+<span class="font-metric-numeral text-h2">87%</span>
+<span class="px-2 py-0.5 bg-risk-healthy/10 text-risk-healthy text-[10px] font-mono-data rounded">+2.3%</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-mono-label text-outline block mb-1">E2E_GREEN_RATE</span>
+<div class="flex items-center gap-3 mb-2">
+<span class="font-metric-numeral text-h1">94%</span>
+<div class="flex flex-col">
+<span class="text-risk-healthy text-[10px] font-bold">▲ 5%</span>
+<span class="font-mono-label text-[9px] text-outline/50 uppercase">vs prev</span>
+</div>
+</div>
+<div class="flex items-end gap-1 h-8">
+<div class="w-2 h-4 bg-risk-healthy/40 rounded-t-sm"></div>
+<div class="w-2 h-6 bg-risk-healthy/40 rounded-t-sm"></div>
+<div class="w-2 h-5 bg-risk-healthy/60 rounded-t-sm"></div>
+<div class="w-2 h-8 bg-risk-healthy rounded-t-sm shadow-[0_0_10px_rgba(34,197,94,0.4)]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-4 row-span-2 bento-cell p-6 flex flex-col bg-bg-elevated border-primary/20">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-weight="fill">smart_toy</span>
+<span class="font-mono-label text-on-surface">HERMES COPILOT</span>
+</div>
+<div class="w-2 h-2 rounded-full bg-risk-healthy animate-pulse"></div>
+</div>
+<div class="space-y-4 flex-1">
+<div class="group cursor-pointer flex items-center justify-between p-3 border border-outline-variant/30 rounded-lg hover:border-primary/50 hover:bg-surface-container transition-all">
+<span class="text-body text-sm">🧪 Re-run 04 flaky tests</span>
+<span class="material-symbols-outlined text-outline group-hover:text-primary">arrow_forward_ios</span>
+</div>
+<div class="group cursor-pointer flex items-center justify-between p-3 border border-outline-variant/30 rounded-lg hover:border-primary/50 hover:bg-surface-container transition-all">
+<span class="text-body text-sm">🔍 Cluster duplicate defects</span>
+<span class="material-symbols-outlined text-outline group-hover:text-primary">arrow_forward_ios</span>
+</div>
+<div class="group cursor-pointer flex items-center justify-between p-3 border border-outline-variant/30 rounded-lg hover:border-primary/50 hover:bg-surface-container transition-all">
+<span class="text-body text-sm">📊 Generate weekly report</span>
+<span class="material-symbols-outlined text-outline group-hover:text-primary">arrow_forward_ios</span>
+</div>
+<div class="bg-primary/5 border-l-2 border-primary p-4 rounded-r-lg mt-6">
+<div class="flex gap-3">
+<span class="font-mono-label text-primary font-bold">Hermes ›</span>
+<p class="text-xs text-text-secondary leading-relaxed">Top flaky candidate identified: <span class="font-mono-data text-primary">checkout.spec.ts:42</span> during 'stripe-web-hook' sequence.</p>
+</div>
+</div>
+</div>
+<div class="mt-4 flex items-center bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-3 py-2">
+<span class="font-mono-label text-[10px] text-outline bg-surface-container-highest px-1 rounded mr-2">⌘</span>
+<input class="bg-transparent border-none focus:ring-0 text-xs w-full text-on-surface" placeholder="Ask Hermes anything..." type="text"/>
+</div>
+</div>
+<!-- ROW 2: FLAKY TESTS -->
+<div class="col-span-12 lg:col-span-4 bento-cell p-5 border-l-4 border-l-risk-critical">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="font-mono-label text-[10px] text-risk-critical block mb-1">CRITICAL FLAKE</span>
+<h3 class="font-h3 text-on-surface">FLAKY.checkout-spec</h3>
+</div>
+<span class="bg-risk-critical/10 text-risk-critical text-[10px] font-bold px-2 py-0.5 rounded">P0</span>
+</div>
+<p class="font-mono-data text-[12px] text-outline mb-4">checkout.spec.ts: payment redirect timeout</p>
+<div class="flex items-end justify-between">
+<div>
+<span class="font-metric-numeral text-h2 text-on-surface">38%</span>
+<span class="font-mono-label text-[9px] text-outline/50 block">FAILURE RATE</span>
+</div>
+<div class="flex flex-col items-end gap-2">
+<span class="bg-surface-container-highest text-on-surface text-[10px] font-mono-label px-3 py-1 rounded-full cursor-pointer hover:bg-primary/20 transition-all">ANALYZE_ROOT</span>
+<span class="font-mono-label text-[9px] text-outline/40">FAILED 02m AGO</span>
+</div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-4 bento-cell p-5 border-l-4 border-l-risk-high">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="font-mono-label text-[10px] text-risk-high block mb-1">HIGH INSTABILITY</span>
+<h3 class="font-h3 text-on-surface">FLAKY.auth-spec</h3>
+</div>
+<span class="bg-risk-high/10 text-risk-high text-[10px] font-bold px-2 py-0.5 rounded">P1</span>
+</div>
+<p class="font-mono-data text-[12px] text-outline mb-4">Login redirect race condition</p>
+<div class="flex items-end justify-between">
+<div>
+<span class="font-metric-numeral text-h2 text-on-surface">22%</span>
+<span class="font-mono-label text-[9px] text-outline/50 block">FAILURE RATE</span>
+</div>
+<div class="flex flex-col items-end gap-2">
+<span class="bg-surface-container-highest text-on-surface text-[10px] font-mono-label px-3 py-1 rounded-full cursor-pointer hover:bg-primary/20 transition-all">ANALYZE_ROOT</span>
+<span class="font-mono-label text-[9px] text-outline/40">FAILED 14m AGO</span>
+</div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-4 bento-cell p-5 border-l-4 border-l-risk-resource">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="font-mono-label text-[10px] text-risk-resource block mb-1">RESOURCE DRIFT</span>
+<h3 class="font-h3 text-on-surface">FLAKY.document-spec</h3>
+</div>
+<span class="bg-risk-resource/10 text-risk-resource text-[10px] font-bold px-2 py-0.5 rounded">P2</span>
+</div>
+<p class="font-mono-data text-[12px] text-outline mb-4">Editor autosave timing</p>
+<div class="flex items-end justify-between">
+<div>
+<span class="font-metric-numeral text-h2 text-on-surface">11%</span>
+<span class="font-mono-label text-[9px] text-outline/50 block">FAILURE RATE</span>
+</div>
+<div class="flex flex-col items-end gap-2">
+<span class="bg-risk-healthy/20 text-risk-healthy text-[10px] font-mono-label px-3 py-1 rounded-full uppercase">Stabilized</span>
+<span class="font-mono-label text-[9px] text-outline/40">FAILED 1h AGO</span>
+</div>
+</div>
+</div>
+<!-- ROW 3: FAILED_PIPELINES (5) + HEATMAP (4) + MTTR (3) -->
+<div class="col-span-12 lg:col-span-5 bento-cell overflow-hidden">
+<div class="p-4 border-b border-outline-variant/30 flex items-center justify-between">
+<span class="font-mono-label text-on-surface">FAILED_PIPELINES</span>
+<span class="material-symbols-outlined text-outline text-sm">history</span>
+</div>
+<div class="divide-y divide-outline-variant/20">
+<div class="p-4 flex items-center justify-between hover:bg-surface-container transition-all">
+<div class="flex flex-col">
+<span class="font-mono-data text-xs text-primary">#9924-PR</span>
+<span class="text-[10px] text-outline">main_deploy_v2</span>
+</div>
+<div class="bg-surface-container-highest px-2 py-0.5 rounded font-mono-label text-[9px]">BUILD</div>
+<span class="font-mono-data text-[10px] text-outline">04m ago</span>
+</div>
+<!-- EXPANDED ROW -->
+<div class="bg-risk-critical/5 border-l-2 border-risk-critical p-4">
+<div class="flex items-center justify-between mb-3">
+<div class="flex flex-col">
+<span class="font-mono-data text-xs text-risk-critical">#9923-CI</span>
+<span class="text-[10px] text-outline">hotfix/checkout-gate</span>
+</div>
+<div class="bg-risk-critical/20 text-risk-critical px-2 py-0.5 rounded font-mono-label text-[9px]">UNIT</div>
+<span class="font-mono-data text-[10px] text-outline">12m ago</span>
+</div>
+<div class="bg-surface-container-lowest p-3 rounded border border-risk-critical/20 font-mono-data text-[11px] leading-tight text-risk-critical/90">
+<span class="text-outline">Error: Expected 200, got 500</span><br/>
+                            &gt; at CheckoutFlow.validate (#42:11)<br/>
+                            &gt; at async main (runner.ts:102)<br/>
+<span class="text-risk-critical font-bold">Stack Trace: SIGABRT @ 0x4422A</span>
+</div>
+</div>
+<div class="p-4 flex items-center justify-between hover:bg-surface-container transition-all opacity-70">
+<div class="flex flex-col">
+<span class="font-mono-data text-xs text-primary">#9920-PR</span>
+<span class="text-[10px] text-outline">feat/dark-mode</span>
+</div>
+<div class="bg-surface-container-highest px-2 py-0.5 rounded font-mono-label text-[9px]">E2E</div>
+<span class="font-mono-data text-[10px] text-outline">1h ago</span>
+</div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-4 bento-cell p-5 flex flex-col">
+<div class="flex items-center justify-between mb-6">
+<span class="font-mono-label text-on-surface uppercase">Defect_Density Heatmap</span>
+<span class="material-symbols-outlined text-outline text-sm">grid_on</span>
+</div>
+<div class="grid grid-cols-4 gap-2 mb-6">
+<!-- Module Heatmap Blocks -->
+<div class="h-10 bg-risk-healthy/20 rounded-sm border border-risk-healthy/30 relative group">
+<div class="absolute inset-0 bg-risk-healthy/10 opacity-0 group-hover:opacity-100"></div>
+</div>
+<div class="h-10 bg-risk-high/40 rounded-sm border border-risk-high/30"></div>
+<div class="h-10 bg-risk-critical/60 rounded-sm border border-risk-critical/30"></div>
+<div class="h-10 bg-risk-critical rounded-sm border border-risk-critical/30"></div>
+<div class="h-10 bg-risk-healthy/10 rounded-sm border border-outline-variant"></div>
+<div class="h-10 bg-risk-healthy/40 rounded-sm border border-risk-healthy/30"></div>
+<div class="h-10 bg-risk-high/60 rounded-sm border border-risk-high/30"></div>
+<div class="h-10 bg-risk-high/80 rounded-sm border border-risk-high/30"></div>
+<div class="h-10 bg-risk-healthy/10 rounded-sm border border-outline-variant"></div>
+<div class="h-10 bg-risk-healthy/10 rounded-sm border border-outline-variant"></div>
+<div class="h-10 bg-risk-healthy/20 rounded-sm border border-risk-healthy/30"></div>
+<div class="h-10 bg-risk-healthy/30 rounded-sm border border-risk-healthy/30"></div>
+</div>
+<div class="grid grid-cols-2 gap-4 mb-4">
+<div>
+<span class="font-mono-label text-[9px] text-outline/60 block mb-1">MOST DENSE</span>
+<span class="font-mono-data text-xs text-on-surface">Core.Stripe :: 14</span>
+</div>
+<div>
+<span class="font-mono-label text-[9px] text-outline/60 block mb-1">HEALTHIEST</span>
+<span class="font-mono-data text-xs text-on-surface">UI.Theming :: 01</span>
+</div>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant/20 flex items-center justify-between">
+<span class="font-mono-label text-[8px] text-outline/40">COLD</span>
+<div class="flex-1 mx-4 h-1 bg-gradient-to-r from-risk-healthy via-risk-high to-risk-critical rounded-full opacity-50"></div>
+<span class="font-mono-label text-[8px] text-outline/40">HOT</span>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-3 bento-cell p-5 flex flex-col relative overflow-hidden">
+<div class="flex items-center justify-between mb-4">
+<span class="font-mono-label text-on-surface">MTTR</span>
+<span class="bg-risk-healthy/10 text-risk-healthy text-[10px] font-bold px-2 py-0.5 rounded">-22%</span>
+</div>
+<div class="mb-6">
+<span class="font-metric-numeral text-display block">1.8h</span>
+<span class="font-mono-label text-[9px] text-outline/50 uppercase">mean time to resolve</span>
+</div>
+<div class="flex-1 relative min-h-[60px]">
+<svg class="w-full h-full" viewbox="0 0 100 40">
+<defs>
+<lineargradient id="areaGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#22d3ee" stop-opacity="0.4"></stop>
+<stop offset="100%" stop-color="#22d3ee" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,35 Q20,32 40,20 T80,10 T100,5 L100,40 L0,40 Z" fill="url(#areaGradient)"></path>
+<path d="M0,35 Q20,32 40,20 T80,10 T100,5" fill="none" stroke="#22d3ee" stroke-width="2"></path>
+</svg>
+</div>
+<div class="mt-4 pt-4 border-t border-outline-variant/20 flex justify-between text-[9px] font-mono-label text-outline/40">
+<span>AVG 2.4h</span>
+<span>BEST 0.8h</span>
+<span>WORST 6.1h</span>
+</div>
+</div>
+</div>
+</main>
+<!-- STICKY BOTTOM DOCK -->
+<div class="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-2xl px-4 z-[100]">
+<div class="bg-surface/90 backdrop-blur-md border border-outline-variant shadow-2xl rounded-2xl p-3 flex flex-col gap-3">
+<div class="flex items-center gap-3">
+<div class="bg-surface-container-highest px-2 py-1 rounded text-primary text-[10px] font-mono-label">⌘</div>
+<input class="flex-1 bg-transparent border-none focus:ring-0 text-sm text-on-surface placeholder:text-outline/40" placeholder="Tell Hermes to triage..." type="text"/>
+<button class="bg-primary text-on-primary-container p-2 rounded-xl flex items-center justify-center hover:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-weight="fill">arrow_upward</span>
+</button>
+</div>
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+<div class="flex items-center gap-1.5 px-3 py-1 bg-surface-container hover:bg-surface-container-highest border border-outline-variant/30 rounded-full cursor-pointer transition-colors">
+<span class="text-primary font-mono-label text-[10px]">/flaky-rerun</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 bg-surface-container hover:bg-surface-container-highest border border-outline-variant/30 rounded-full cursor-pointer transition-colors">
+<span class="text-primary font-mono-label text-[10px]">/coverage</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 bg-surface-container hover:bg-surface-container-highest border border-outline-variant/30 rounded-full cursor-pointer transition-colors">
+<span class="text-primary font-mono-label text-[10px]">/defect-cluster</span>
+</div>
+</div>
+</div>
+</div>
+</body></html>

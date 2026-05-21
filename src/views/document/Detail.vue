@@ -60,11 +60,19 @@
             <!-- 文档预览 -->
             <a-card title="文档预览" class="preview-card">
               <div class="preview-wrapper">
-                <component :is="getFileIcon(document.fileType)" class="preview-icon" />
-                <p class="preview-hint">{{ getPreviewHint(document.fileType) }}</p>
-                <a-button type="primary" @click="handleDownload">
-                  下载查看
-                </a-button>
+                <DocumentPreview
+                  v-if="document.url"
+                  :file-url="document.url"
+                  :file-name="document.name"
+                  class="document-preview-container"
+                />
+                <div v-else class="preview-placeholder">
+                  <component :is="getFileIcon(document.fileType)" class="preview-icon" />
+                  <p class="preview-hint">{{ getPreviewHint(document.fileType) }}</p>
+                  <a-button type="primary" @click="handleDownload">
+                    下载查看
+                  </a-button>
+                </div>
               </div>
             </a-card>
 
@@ -124,7 +132,7 @@
                     <span>{{ document.author.name }}</span>
                   </div>
                 </a-descriptions-item>
-                <a-descriptions-item label="审核人" v-if="document.reviewer">
+                <a-descriptions-item v-if="document.reviewer" label="审核人">
                   <div class="author-info">
                     <a-avatar :src="document.reviewer.avatar" :size="24">
                       {{ document.reviewer.name.charAt(0) }}
@@ -138,10 +146,10 @@
                 <a-descriptions-item label="更新时间">
                   {{ formatDate(document.updatedAt) }}
                 </a-descriptions-item>
-                <a-descriptions-item label="发布时间" v-if="document.publishedAt">
+                <a-descriptions-item v-if="document.publishedAt" label="发布时间">
                   {{ formatDate(document.publishedAt) }}
                 </a-descriptions-item>
-                <a-descriptions-item label="归档时间" v-if="document.archivedAt">
+                <a-descriptions-item v-if="document.archivedAt" label="归档时间">
                   {{ formatDate(document.archivedAt) }}
                 </a-descriptions-item>
                 <a-descriptions-item label="浏览次数">
@@ -183,7 +191,7 @@
                   show-count
                 />
                 <div class="comment-actions">
-                  <a-button type="primary" @click="handleAddComment" :loading="submittingComment">
+                  <a-button type="primary" :loading="submittingComment" @click="handleAddComment">
                     发表评论
                   </a-button>
                 </div>
@@ -215,7 +223,7 @@
                       </template>
                       <template #actions>
                         <span @click="handleReplyComment(item)">回复</span>
-                        <span @click="handleDeleteComment(item)" class="delete-action">删除</span>
+                        <span class="delete-action" @click="handleDeleteComment(item)">删除</span>
                       </template>
                     </a-comment>
                   </a-list-item>
@@ -292,8 +300,9 @@ import {
   FileOutlined
 } from '@ant-design/icons-vue'
 import { useDocumentStore } from '@/stores/modules/document'
+import DocumentPreview from '@/components/document/DocumentPreview.vue'
 import { storeToRefs } from 'pinia'
-import type { Document, FileType, DocumentStatus } from '@/types/document'
+import type { FileType, DocumentStatus } from '@/types/document'
 import { sanitizeHtml } from '@/utils/security'
 import dayjs from 'dayjs'
 
@@ -558,31 +567,284 @@ onMounted(async () => {
 <style scoped lang="scss">
 .document-detail-page {
   height: 100%;
-  background: #f5f5f5;
+  background: #0C0D10; /* Base Background Canvas */
   overflow-y: auto;
+  color: rgba(255, 255, 255, 0.95);
+
+  /* Scrollbar styling for dark theme */
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  @mixin glass-panel {
+    background: rgba(20, 21, 27, 0.65);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 32px rgba(0, 0, 0, 0.4);
+    border-radius: 16px;
+  }
 
   .detail-container {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 32px 24px;
+
+    /* Custom overrides for Ant Design components in dark glass theme */
+    :deep() {
+      /* Buttons */
+      .ant-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        box-shadow: none;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.15);
+          border-color: rgba(255, 255, 255, 0.2);
+          color: #fff;
+        }
+
+        &.ant-btn-primary {
+          background: rgba(24, 144, 255, 0.2);
+          border-color: rgba(24, 144, 255, 0.5);
+          color: #1890ff;
+          
+          &:hover {
+            background: rgba(24, 144, 255, 0.3);
+            border-color: rgba(24, 144, 255, 0.7);
+            color: #40a9ff;
+          }
+        }
+
+        &.ant-btn-text {
+          background: transparent;
+          border: none;
+          &:hover {
+            background: rgba(255, 255, 255, 0.08);
+          }
+        }
+
+        &.ant-btn-dashed {
+          background: transparent;
+          border-style: dashed;
+        }
+
+        &.ant-btn-link {
+          background: transparent;
+          border: none;
+          color: rgba(255, 255, 255, 0.65);
+          &:hover {
+            color: #fff;
+          }
+        }
+      }
+
+      /* Divider */
+      .ant-divider {
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Cards */
+      .ant-card {
+        @include glass-panel;
+        color: rgba(255, 255, 255, 0.95);
+        margin-bottom: 24px;
+        
+        .ant-card-head {
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          color: rgba(255, 255, 255, 0.95);
+          font-weight: 500;
+          font-size: 16px;
+          padding: 0 24px;
+          min-height: 56px;
+          
+          .ant-card-head-title {
+            padding: 16px 0;
+          }
+        }
+
+        .ant-card-body {
+          padding: 24px;
+        }
+
+        &.ant-card-small {
+          .ant-card-head {
+            min-height: 40px;
+            padding: 0 16px;
+            .ant-card-head-title {
+              padding: 10px 0;
+            }
+          }
+          .ant-card-body {
+            padding: 16px;
+          }
+        }
+      }
+
+      /* Descriptions */
+      .ant-descriptions {
+        .ant-descriptions-view {
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          border-radius: 8px;
+          overflow: hidden;
+        }
+        .ant-descriptions-item-label {
+          background: rgba(255, 255, 255, 0.03);
+          color: rgba(255, 255, 255, 0.55);
+          border-color: rgba(255, 255, 255, 0.08);
+          font-weight: 500;
+        }
+        .ant-descriptions-item-content {
+          color: rgba(255, 255, 255, 0.95);
+          border-color: rgba(255, 255, 255, 0.08);
+          background: transparent;
+        }
+      }
+
+      /* Tags */
+      .ant-tag {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.85);
+        border-radius: 6px;
+        padding: 2px 8px;
+        
+        &.ant-tag-blue { background: rgba(24, 144, 255, 0.15); border-color: rgba(24, 144, 255, 0.3); color: #40a9ff; }
+        &.ant-tag-green { background: rgba(82, 196, 26, 0.15); border-color: rgba(82, 196, 26, 0.3); color: #73d13d; }
+        &.ant-tag-orange { background: rgba(250, 140, 22, 0.15); border-color: rgba(250, 140, 22, 0.3); color: #ffc069; }
+        &.ant-tag-red { background: rgba(245, 34, 45, 0.15); border-color: rgba(245, 34, 45, 0.3); color: #ff4d4f; }
+        &.ant-tag-gray { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.65); }
+      }
+
+      /* Timeline */
+      .ant-timeline {
+        color: rgba(255, 255, 255, 0.85);
+        .ant-timeline-item-tail {
+          border-left-color: rgba(255, 255, 255, 0.1);
+        }
+        .ant-timeline-item-content {
+          color: inherit;
+        }
+      }
+
+      /* List & Comments */
+      .ant-list {
+        color: rgba(255, 255, 255, 0.85);
+        .ant-list-item {
+          border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+      }
+      .ant-comment-content-author-name {
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .ant-comment-content-author-time {
+        color: rgba(255, 255, 255, 0.45);
+      }
+      .ant-comment-content-detail {
+        color: rgba(255, 255, 255, 0.95);
+      }
+      .ant-comment-actions > li > span {
+        color: rgba(255, 255, 255, 0.45);
+        &:hover { color: rgba(255, 255, 255, 0.85); }
+      }
+
+      /* Input */
+      .ant-input {
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.95);
+        border-radius: 8px;
+        
+        &:hover, &:focus {
+          border-color: rgba(255, 255, 255, 0.2);
+          box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+        }
+        
+        &::placeholder {
+          color: rgba(255, 255, 255, 0.3);
+        }
+      }
+
+      .ant-input-data-count {
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      /* Empty */
+      .ant-empty-description {
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      /* Dropdown Menu */
+      .ant-dropdown-menu {
+        background: rgba(30, 31, 38, 0.9);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        
+        .ant-dropdown-menu-item {
+          color: rgba(255, 255, 255, 0.85);
+          &:hover {
+            background: rgba(255, 255, 255, 0.08);
+          }
+          &.ant-dropdown-menu-item-danger {
+            color: #ff4d4f;
+            &:hover {
+              background: rgba(255, 77, 79, 0.1);
+            }
+          }
+        }
+        .ant-dropdown-menu-item-divider {
+          background-color: rgba(255, 255, 255, 0.08);
+        }
+      }
+      
+      /* Avatar */
+      .ant-avatar {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
 
     .header {
+      @include glass-panel;
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 24px;
       padding: 16px 24px;
-      background: #fff;
-      border-radius: 8px;
 
       .header-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 16px;
 
         .document-title {
           margin: 0;
-          font-size: 20px;
+          font-size: 22px;
+          font-weight: 600;
+          color: rgba(255, 255, 255, 0.95);
+          letter-spacing: 0.5px;
+        }
+      }
+      
+      .header-right {
+        .ant-space {
+          gap: 12px !important;
         }
       }
     }
@@ -595,7 +857,7 @@ onMounted(async () => {
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        min-width: 0; // Fixes flex child overflow
 
         .preview-card {
           .preview-wrapper {
@@ -603,34 +865,59 @@ onMounted(async () => {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 400px;
-            background: #fafafa;
-            border-radius: 8px;
+            min-height: 360px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: border-color 0.3s;
+            overflow: hidden;
 
-            .preview-icon {
-              font-size: 120px;
-              color: #1890ff;
-              margin-bottom: 24px;
+            .document-preview-container {
+              width: 100%;
+              height: 600px;
+              border-radius: 8px;
             }
 
-            .preview-hint {
-              color: #999;
-              margin-bottom: 24px;
+            .preview-placeholder {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              padding: 40px;
+
+              .preview-icon {
+                font-size: 80px;
+                color: rgba(255, 255, 255, 0.2);
+                margin-bottom: 24px;
+                filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
+              }
+
+              .preview-hint {
+                color: rgba(255, 255, 255, 0.55);
+                margin-bottom: 24px;
+                font-size: 15px;
+              }
             }
           }
         }
 
         .content-card {
           .document-content {
-            min-height: 300px;
+            min-height: 200px;
             
-            .markdown-content {
-              white-space: pre-wrap;
-              line-height: 1.6;
-            }
-            
-            .rich-content {
-              line-height: 1.6;
+            .markdown-content, .rich-content {
+              line-height: 1.7;
+              color: rgba(255, 255, 255, 0.85);
+              font-size: 15px;
+              
+              pre {
+                background: rgba(0, 0, 0, 0.3);
+                border: 1px solid rgba(255, 255, 255, 0.05);
+                border-radius: 8px;
+                padding: 16px;
+                color: rgba(255, 255, 255, 0.8);
+                font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+              }
             }
           }
         }
@@ -639,21 +926,30 @@ onMounted(async () => {
           .author-info {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            
+            span {
+              color: rgba(255, 255, 255, 0.95);
+              font-weight: 500;
+            }
           }
         }
 
         .comment-card {
           .comment-count {
-            color: #999;
+            color: rgba(255, 255, 255, 0.55);
             font-size: 14px;
           }
 
           .comment-input {
             margin-bottom: 24px;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
 
             .comment-actions {
-              margin-top: 12px;
+              margin-top: 16px;
               display: flex;
               justify-content: flex-end;
             }
@@ -662,18 +958,19 @@ onMounted(async () => {
           .comment-list {
             .comment-author {
               font-weight: 500;
+              color: rgba(255, 255, 255, 0.95);
             }
 
             .comment-time {
-              color: #999;
+              color: rgba(255, 255, 255, 0.45);
               font-size: 12px;
             }
 
             .delete-action {
-              color: #ff4d4f;
+              color: rgba(245, 34, 45, 0.8);
 
               &:hover {
-                color: #ff7875;
+                color: #ff4d4f;
               }
             }
           }
@@ -681,30 +978,56 @@ onMounted(async () => {
       }
 
       .side-section {
-        width: 320px;
+        width: 340px;
         flex-shrink: 0;
 
         .version-item {
+          padding: 12px;
+          background: rgba(0, 0, 0, 0.15);
+          border-radius: 8px;
+          border: 1px solid rgba(255, 255, 255, 0.05);
+          transition: background 0.3s;
+
+          &:hover {
+            background: rgba(0, 0, 0, 0.3);
+          }
+
           .version-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             gap: 8px;
             flex-wrap: wrap;
+
+            strong {
+              color: rgba(255, 255, 255, 0.95);
+              font-size: 15px;
+            }
           }
 
           .version-info {
-            font-size: 12px;
-            color: #666;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.55);
 
             p {
-              margin: 4px 0;
+              margin: 6px 0;
+              display: flex;
+              justify-content: space-between;
+            }
+            
+            .version-author {
+              color: rgba(255, 255, 255, 0.85);
+              font-weight: 500;
             }
 
             .version-changes {
-              color: #999;
+              margin-top: 8px;
+              padding-top: 8px;
+              border-top: 1px dashed rgba(255, 255, 255, 0.1);
+              color: rgba(255, 255, 255, 0.7);
               font-style: italic;
+              display: block;
             }
           }
         }

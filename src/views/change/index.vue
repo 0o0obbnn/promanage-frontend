@@ -343,6 +343,7 @@ const {
   statusText,
   priorityText,
   typeText,
+  truncate,
   formatDate
 } = useChangeView()
 </script>
@@ -413,8 +414,8 @@ const {
     align-items: center;
     gap: 10px;
     padding: 10px 16px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
     border-radius: var(--radius-md);
     min-width: 280px;
     transition: border-color 0.2s ease;
@@ -477,13 +478,13 @@ const {
   align-items: center;
   gap: 4px;
   padding: var(--space-4);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-lg);
   transition: border-color 0.2s ease;
 
   &:hover {
-    border-color: var(--border-default);
+    border-color: var(--outline-variant);
   }
 
   &__value {
@@ -502,15 +503,15 @@ const {
 }
 
 .change-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
-    border-color: var(--border-default);
+    border-color: var(--outline-variant);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
   }
 
@@ -553,7 +554,7 @@ const {
     gap: var(--space-4);
     margin-bottom: var(--space-3);
     padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--outline-variant);
   }
 
   &__project,
@@ -606,9 +607,9 @@ const {
   border-radius: 20px;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
-  background: var(--bg-tertiary);
+  background: var(--surface-container);
   color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--outline-variant);
 
   &__dot {
     width: 6px;
@@ -643,7 +644,7 @@ const {
   }
 
   &--type {
-    background: var(--bg-tertiary);
+    background: var(--surface-container);
     color: var(--text-tertiary);
   }
 }
@@ -670,9 +671,9 @@ const {
   font-size: var(--font-size-xs);
   padding: 2px 8px;
   border-radius: 4px;
-  background: var(--bg-tertiary);
+  background: var(--surface-container);
   color: var(--text-tertiary);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--outline-variant);
 
   &--more {
     background: transparent;
@@ -690,8 +691,8 @@ const {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--bg-tertiary);
-  border: 2px solid var(--border-subtle);
+  background: var(--surface-container);
+  border: 2px solid var(--outline-variant);
 
   &--approved {
     background: #34d399;
@@ -702,7 +703,7 @@ const {
     border-color: #f87171;
   }
   &--pending {
-    background: var(--bg-tertiary);
+    background: var(--surface-container);
     border-color: #fbbf24;
   }
 }
@@ -714,14 +715,14 @@ const {
   padding: 6px 14px;
   border-radius: var(--radius-sm);
   background: transparent;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--outline-variant);
   color: var(--text-tertiary);
   font-size: var(--font-size-xs);
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: var(--border-default);
+    border-color: var(--outline-variant);
     color: var(--text-secondary);
   }
 
@@ -751,7 +752,7 @@ const {
   .detail-section {
     margin-bottom: var(--space-5);
     padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--outline-variant);
 
     &:last-child {
       border-bottom: none;
@@ -809,7 +810,7 @@ const {
     font-size: var(--font-size-sm);
     padding: var(--space-3);
     text-align: center;
-    background: var(--bg-tertiary);
+    background: var(--surface-container);
     border-radius: var(--radius-md);
   }
 
@@ -835,7 +836,7 @@ const {
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-3);
-    background: var(--bg-tertiary);
+    background: var(--surface-container);
     border-radius: var(--radius-md);
   }
 
@@ -882,13 +883,13 @@ const {
 }
 
 :deep(.change-detail-modal .ant-modal-content) {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
 }
 
 :deep(.change-detail-modal .ant-modal-header) {
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline-variant);
 }
 
 :deep(.change-detail-modal .ant-modal-title) {

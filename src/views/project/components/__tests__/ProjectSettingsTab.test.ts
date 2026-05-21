@@ -210,7 +210,10 @@ describe('ProjectSettingsTab', () => {
   })
 
   it('should emit refresh event after save', async () => {
-    vi.spyOn(projectStore, 'updateProjectInfo').mockResolvedValue(undefined)
+    vi.spyOn(projectStore, 'updateProjectInfo').mockResolvedValue({
+      success: true,
+      data: mockProject
+    } as any)
 
     const wrapper = mount(ProjectSettingsTab, {
       props: {

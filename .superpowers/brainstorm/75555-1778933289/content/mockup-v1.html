@@ -1,0 +1,64 @@
+<h2>Refining the 3D Kanban Background</h2>
+<p class="subtitle">Select the style for the "connection points" and pulse light effects</p>
+
+<div class="options" data-choice="connection-style">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Intra-Column Nodes</h3>
+      <p>Small pulsing glowing dots in the vertical gaps between cards within each column. Maintains vertical flow.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Inter-Column Links</h3>
+      <p>Thin, horizontal translucent lines with a central pulsing node connecting adjacent cards in different columns. Emphasizes the "network" feel.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Floating Data Spheres</h3>
+      <p>Independent glowing dots floating at varying depths (Z-axis) between columns, pulsing asynchronously. Creates maximum depth with minimal clutter.</p>
+    </div>
+  </div>
+</div>
+
+<div class="mockup">
+  <div class="mockup-header">Visual Concept: 3D Connection Points</div>
+  <div class="mockup-body" style="background: #0f172a; padding: 40px; border-radius: 8px; position: relative; overflow: hidden; height: 300px;">
+    <!-- Simplified 3D Kanban Representation -->
+    <div style="display: flex; gap: 40px; transform: rotateX(20deg) rotateY(-10deg); transform-style: preserve-3d; opacity: 0.8;">
+      <!-- Column 1 -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div style="width: 100px; height: 60px; border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px; background: rgba(255,255,255,0.05);"></div>
+        <!-- Potential connection point A -->
+        <div style="width: 4px; height: 4px; background: cyan; border-radius: 50%; align-self: center; box-shadow: 0 0 10px cyan; animation: mock-pulse 2s infinite;"></div>
+        <div style="width: 100px; height: 60px; border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px; background: rgba(255,255,255,0.05);"></div>
+      </div>
+      
+      <!-- Column 2 -->
+      <div style="display: flex; flex-direction: column; gap: 20px; transform: translateZ(40px);">
+        <div style="width: 100px; height: 60px; border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px; background: rgba(255,255,255,0.05);"></div>
+        <div style="width: 100px; height: 60px; border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px; background: rgba(255,255,255,0.05);"></div>
+      </div>
+
+      <!-- Connector B Example -->
+      <div style="position: absolute; top: 30px; left: 105px; width: 30px; height: 1px; background: rgba(0, 255, 255, 0.2);">
+         <div style="position: absolute; top: -2px; left: 13px; width: 5px; height: 5px; background: cyan; border-radius: 50%; box-shadow: 0 0 10px cyan; animation: mock-pulse 2s infinite;"></div>
+      </div>
+
+      <!-- Connector C Example -->
+       <div style="position: absolute; top: 150px; left: 250px; width: 3px; height: 3px; background: cyan; border-radius: 50%; box-shadow: 0 0 10px cyan; animation: mock-pulse 3s infinite; transform: translateZ(80px);"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes mock-pulse {
+  0% { transform: scale(1); opacity: 0.5; box-shadow: 0 0 5px cyan; }
+  50% { transform: scale(1.5); opacity: 1; box-shadow: 0 0 15px cyan; }
+  100% { transform: scale(1); opacity: 0.5; box-shadow: 0 0 5px cyan; }
+}
+</style>

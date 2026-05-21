@@ -364,9 +364,6 @@ const handleDelete = () => {
         message.error(result.error)
       }
     }
-        console.error('Delete project failed:', error)
-      }
-    }
   })
 }
 

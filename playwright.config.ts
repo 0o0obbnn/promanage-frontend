@@ -38,7 +38,7 @@ export default defineConfig({
   // 共享配置
   use: {
     // 基础URL
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://localhost:3000',
 
     // 追踪设置（失败时保留）
     trace: 'retain-on-failure',

@@ -8,6 +8,10 @@ import { message } from 'ant-design-vue'
 import type { TableColumnsType, TableProps } from 'ant-design-vue'
 import { useTestStore } from '@/stores/modules/test'
 import type { Bug, BugStatus, BugSeverity, TestCasePriority } from '@/types/test'
+import {
+  getTestCasePriorityColor as getPriorityColor,
+  getTestCasePriorityText as getPriorityText
+} from '@/utils/display'
 
 export function useBugView() {
   const testStore = useTestStore()
@@ -52,16 +56,6 @@ export function useBugView() {
   const getSeverityText = (severity: BugSeverity) => {
     const texts = { BLOCKER: '阻塞', CRITICAL: '严重', MAJOR: '主要', MINOR: '次要', TRIVIAL: '轻微' }
     return texts[severity]
-  }
-
-  const getPriorityColor = (priority: TestCasePriority) => {
-    const colors = { CRITICAL: 'red', HIGH: 'orange', MEDIUM: 'blue', LOW: 'default' }
-    return colors[priority]
-  }
-
-  const getPriorityText = (priority: TestCasePriority) => {
-    const texts = { CRITICAL: '紧急', HIGH: '高', MEDIUM: '中', LOW: '低' }
-    return texts[priority]
   }
 
   const getStatusColor = (status: BugStatus) => {

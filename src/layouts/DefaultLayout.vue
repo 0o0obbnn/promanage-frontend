@@ -1,233 +1,205 @@
 <template>
-  <a-layout class="default-layout">
-    <!-- 侧边栏 -->
-    <a-layout-sider
-      v-model:collapsed="collapsed"
-      :width="220"
-      :collapsed-width="64"
-      :trigger="null"
-      collapsible
-      class="sidebar"
-    >
-      <div class="logo">
-        <div class="logo-icon">
-          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="32" height="32" rx="8" fill="url(#logo-gradient)" />
-            <path d="M10 16L14 20L22 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-            <defs>
-              <linearGradient id="logo-gradient" x1="0" y1="0" x2="32" y2="32">
-                <stop stop-color="#22d3ee" />
-                <stop offset="1" stop-color="#818cf8" />
-              </linearGradient>
-            </defs>
-          </svg>
+  <div class="default-layout">
+    <!-- Fixed Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h1 class="brand-title">PROMANAGE</h1>
+        <p class="brand-version">{{ t('layout.version') }}</p>
+      </div>
+
+      <nav class="sidebar-nav">
+        <router-link
+          v-for="(item, idx) in navItems"
+          :key="item.key"
+          :to="item.path"
+          class="nav-item"
+          :class="{ active: selectedKeys.includes(item.key) }"
+        >
+          <span class="nav-index">{{ String(idx + 1).padStart(2, '0') }}</span>
+          <component :is="item.icon" class="nav-icon" />
+          <div class="nav-label-group">
+            <span class="nav-label">{{ item.label }}</span>
+            <span class="nav-code">{{ item.code }}</span>
+          </div>
+        </router-link>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="new-mission-btn" @click="handleNewMission">
+          <PlusOutlined />
+          {{ t('layout.newMission') }}
+        </button>
+        <div class="bottom-links">
+          <router-link to="/settings" class="bottom-link">
+            <SettingOutlined class="bottom-icon" />
+            <div class="nav-label-group">
+              <span>{{ t('layout.settings') }}</span>
+              <span class="nav-code">SETTINGS</span>
+            </div>
+          </router-link>
         </div>
-        <span v-show="!collapsed" class="logo-text">ProManage</span>
       </div>
+    </aside>
 
-      <div class="menu-wrapper">
-        <a-menu
-          v-model:selected-keys="selectedKeys"
-          mode="inline"
-          :items="menuItems"
-          @click="handleMenuClick"
-        />
-      </div>
-
-      <div v-show="!collapsed" class="sidebar-footer">
-        <div class="version">v2.0</div>
-      </div>
-
-      <!-- 侧边栏折叠触发器 -->
-      <div class="sider-trigger" @click="toggleCollapsed">
-        <DoubleLeftOutlined v-if="!collapsed" />
-        <DoubleRightOutlined v-else />
-      </div>
-    </a-layout-sider>
-
-    <!-- 主内容区 -->
-    <a-layout :class="{ 'layout-collapsed': collapsed }">
-      <!-- 头部 -->
-      <a-layout-header class="header">
-        <div class="header-left">
-          <button class="command-palette-trigger" @click="openCommandPalette">
-            <SearchOutlined />
-            <span>搜索</span>
-            <kbd>⌘K</kbd>
+    <!-- Fixed Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="page-title">OPS_COMMAND</span>
+        <span class="sync-indicator" :title="`Last sync ${syncTime}`">
+          <span class="sync-indicator__dot"></span>
+          <span class="sync-indicator__label">{{ t('layout.sync') }}</span>
+          <span class="sync-indicator__ts">{{ syncTime }}</span>
+        </span>
+        <nav class="role-tabs" role="tablist" aria-label="Role view switcher">
+          <button
+            v-for="role in roleTabs"
+            :key="role.key"
+            type="button"
+            class="role-tab"
+            :class="{ 'role-tab--active': activeRole === role.key }"
+            role="tab"
+            :aria-selected="activeRole === role.key"
+            @click="activeRole = role.key"
+          >
+            {{ role.label }}
           </button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <div class="search-box">
+          <SearchOutlined class="search-icon" />
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search systems..."
+            @focus="openCommandPalette"
+          />
         </div>
-
-        <div class="header-right">
-          <ThemeToggle />
-
-          <!-- 通知中心 -->
-          <a-badge :count="unreadCount" :overflow-count="99" :offset="[-2, 2]">
-            <button class="header-btn" @click="router.push('/notifications')">
+        <div class="header-actions">
+          <LanguageToggle />
+          <button class="action-btn" @click="router.push('/notifications')">
+            <a-badge :count="unreadCount" :overflow-count="99" :offset="[-2, 2]">
               <BellOutlined />
-            </button>
-          </a-badge>
-
-          <!-- 用户菜单 -->
+            </a-badge>
+          </button>
+          <button class="action-btn">
+            <DatabaseOutlined />
+          </button>
           <a-dropdown>
-            <button class="user-info">
-              <a-avatar :src="userInfo?.avatar" :size="28" />
-              <span v-if="!collapsed" class="user-name">{{ userInfo?.realName || userInfo?.username }}</span>
-              <DownOutlined style="font-size: 10px; color: var(--text-muted)" />
+            <button class="user-btn">
+              <a-avatar :src="userInfo?.avatar" :size="32" class="user-avatar">
+                {{ userInitials }}
+              </a-avatar>
             </button>
             <template #overlay>
               <a-menu @click="handleUserMenuClick">
                 <a-menu-item key="profile">
-                  <UserOutlined /> 个人中心
+                  <UserOutlined /> {{ t('layout.userMenu.profile') }}
                 </a-menu-item>
                 <a-menu-item key="settings">
-                  <SettingOutlined /> 系统设置
+                  <SettingOutlined /> {{ t('layout.systemConfig') }}
                 </a-menu-item>
                 <a-menu-divider />
                 <a-menu-item key="logout">
-                  <LogoutOutlined /> 退出登录
+                  <LogoutOutlined /> {{ t('layout.userMenu.logout') }}
                 </a-menu-item>
               </a-menu>
             </template>
           </a-dropdown>
         </div>
-      </a-layout-header>
+      </div>
+    </header>
 
-      <!-- 内容区 -->
-      <a-layout-content class="content">
-        <router-view />
-      </a-layout-content>
+    <!-- Content Area -->
+    <main class="content">
+      <router-view />
+    </main>
 
-      <!-- 底部 -->
-      <a-layout-footer class="footer">
-        ProManage v2.0 · 精密项目管理系统
-      </a-layout-footer>
-    </a-layout>
-
-    <!-- 命令面板 -->
+    <!-- Command Palette -->
     <CommandPalette ref="commandPaletteRef" />
-  </a-layout>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, h } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/modules/user'
-import ThemeToggle from '@/components/ui/ThemeToggle.vue'
+import { useI18n } from 'vue-i18n'
 import CommandPalette from '@/components/common/CommandPalette.vue'
+import LanguageToggle from '@/components/common/LanguageToggle.vue'
 import {
-  SearchOutlined,
-  DoubleLeftOutlined,
-  DoubleRightOutlined,
   DashboardOutlined,
-  FolderOutlined,
-  FileTextOutlined,
-  CheckSquareOutlined,
+  RocketOutlined,
+  PartitionOutlined,
+  BugOutlined,
+  FolderOpenOutlined,
   SwapOutlined,
-  ExperimentOutlined,
-  BellOutlined,
-  DownOutlined,
-  UserOutlined,
   SettingOutlined,
+  SearchOutlined,
+  BellOutlined,
+  DatabaseOutlined,
+  UserOutlined,
   LogoutOutlined,
-  IdcardOutlined,
-  ThunderboltOutlined
+  PlusOutlined,
 } from '@ant-design/icons-vue'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 
-// 侧边栏折叠状态
-const collapsed = ref(false)
-const selectedKeys = ref<string[]>([])
-
-// 命令面板引用
 const commandPaletteRef = ref<InstanceType<typeof CommandPalette>>()
-
-// 用户信息
-const userInfo = computed(() => userStore.userInfo)
-
-// 未读通知数
+const selectedKeys = ref<string[]>([])
+const activeRole = ref<'PM' | 'DEV' | 'QA'>('PM')
 const unreadCount = ref(0)
+const syncTime = ref(formatSyncTime(new Date()))
 
-// 菜单配置 - 补全所有导航项
-const menuItems = [
-  {
-    key: 'dashboard',
-    label: '工作台',
-    icon: () => h(DashboardOutlined),
-    path: '/dashboard'
-  },
-  {
-    key: 'projects',
-    label: '项目管理',
-    icon: () => h(FolderOutlined),
-    path: '/projects'
-  },
-  {
-    key: 'tasks',
-    label: '任务管理',
-    icon: () => h(CheckSquareOutlined),
-    path: '/tasks'
-  },
-  {
-    key: 'documents',
-    label: '文档管理',
-    icon: () => h(FileTextOutlined),
-    path: '/documents'
-  },
-  {
-    key: 'test',
-    label: '测试管理',
-    icon: () => h(ExperimentOutlined),
-    path: '/test'
-  },
-  {
-    key: 'changes',
-    label: '变更管理',
-    icon: () => h(SwapOutlined),
-    path: '/changes'
-  },
-  {
-    key: 'hermes',
-    label: 'Hermes 智能体',
-    icon: () => h(ThunderboltOutlined),
-    path: '/hermes'
-  },
-  { type: 'divider' as const, key: 'divider-settings' },
-  {
-    key: 'profile',
-    label: '个人资料',
-    icon: () => h(IdcardOutlined),
-    path: '/profile'
-  },
-  {
-    key: 'settings',
-    label: '系统设置',
-    icon: () => h(SettingOutlined),
-    path: '/settings'
-  }
-]
-
-// 切换侧边栏
-const toggleCollapsed = () => {
-  collapsed.value = !collapsed.value
+function formatSyncTime(d: Date): string {
+  const hh = String(d.getHours()).padStart(2, '0')
+  const mm = String(d.getMinutes()).padStart(2, '0')
+  return `${hh}:${mm}`
 }
 
-// 打开命令面板
+let syncTimer: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  syncTimer = setInterval(() => {
+    syncTime.value = formatSyncTime(new Date())
+  }, 60_000)
+})
+onUnmounted(() => {
+  if (syncTimer) clearInterval(syncTimer)
+})
+
+const userInfo = computed(() => userStore.userInfo)
+const userInitials = computed(() => {
+  const name = userInfo.value?.realName || userInfo.value?.username || 'U'
+  return name.slice(0, 2).toUpperCase()
+})
+
+const navItems = computed(() => [
+  { key: 'dashboard', label: t('layout.navigation.dashboard'), code: 'COMMAND_DECK', icon: DashboardOutlined, path: '/dashboard' },
+  { key: 'projects', label: t('layout.navigation.projects'), code: 'PROJECT_MATRIX', icon: RocketOutlined, path: '/projects' },
+  { key: 'tasks', label: t('layout.navigation.tasks'), code: 'TASK_FLOW', icon: PartitionOutlined, path: '/tasks' },
+  { key: 'test', label: t('layout.navigation.test'), code: 'BUG_RADAR', icon: BugOutlined, path: '/test' },
+  { key: 'documents', label: t('layout.navigation.documents'), code: 'DOCUMENT_VAULT', icon: FolderOpenOutlined, path: '/documents' },
+  { key: 'changes', label: t('layout.navigation.changes'), code: 'RESOURCE_BOARD', icon: SwapOutlined, path: '/changes' },
+])
+
+const roleTabs = [
+  { key: 'PM' as const, label: 'PM' },
+  { key: 'DEV' as const, label: 'DEV' },
+  { key: 'QA' as const, label: 'QA' },
+]
+
 const openCommandPalette = () => {
   commandPaletteRef.value?.open()
 }
 
-// 菜单点击
-const handleMenuClick = ({ key }: { key: string }) => {
-  const menuItem = menuItems.find((item) => item.key === key)
-  if (menuItem?.path) {
-    router.push(menuItem.path)
-  }
+const handleNewMission = () => {
+  router.push('/projects/new')
 }
 
-// 用户菜单点击
 const handleUserMenuClick = async ({ key }: { key: string }) => {
   if (key === 'logout') {
     await userStore.logout()
@@ -239,14 +211,11 @@ const handleUserMenuClick = async ({ key }: { key: string }) => {
   }
 }
 
-// 监听路由变化，更新选中的菜单项
 watch(
   () => route.path,
   (path) => {
-    const matchedMenuItem = menuItems.find((item) => 'path' in item && item.path && path.startsWith(item.path))
-    if (matchedMenuItem) {
-      selectedKeys.value = [matchedMenuItem.key]
-    }
+    const matched = navItems.value.find((item) => path.startsWith(item.path))
+    selectedKeys.value = matched ? [matched.key] : []
   },
   { immediate: true }
 )
@@ -255,248 +224,399 @@ watch(
 <style lang="scss" scoped>
 .default-layout {
   min-height: 100vh;
-  background: var(--bg-primary);
+  background: var(--surface-container-lowest);
+}
 
-  .sidebar {
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    height: 100vh;
-    overflow-y: auto;
-    background: var(--bg-secondary);
-    border-right: 1px solid var(--border-subtle);
-    z-index: var(--z-fixed);
+/* ─── Sidebar ─── */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  width: 256px;
+  border-right: 1px solid var(--outline-variant);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  padding: 32px 0;
+  z-index: var(--z-fixed);
+}
+
+.sidebar-brand {
+  padding: 0 24px;
+  margin-bottom: 40px;
+
+  .brand-title {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: #0ea5e9;
+    letter-spacing: -0.04em;
+    margin: 0;
+  }
+
+  .brand-version {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    margin: 4px 0 0;
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+  text-decoration: none;
+  transition: all var(--duration-fast) var(--ease-out);
+  font-size: var(--font-size-sm);
+
+  &:hover {
+    color: var(--primary);
+    background: var(--surface-container-high);
+  }
+
+  &.active {
+    color: var(--primary);
+    font-weight: var(--font-weight-bold);
+    background: rgba(137, 206, 255, 0.05);
+    border-right: 2px solid var(--primary);
+  }
+
+  .nav-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .nav-index {
+    font-family: var(--font-mono-label);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    width: 18px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  &.active .nav-index {
+    color: var(--primary);
+  }
+
+  .nav-label-group {
     display: flex;
     flex-direction: column;
-
-    :deep(.ant-layout-sider-children) {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-
-    .logo {
-      height: var(--header-height);
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      padding: 0 var(--space-5);
-      border-bottom: 1px solid var(--border-subtle);
-      flex-shrink: 0;
-
-      .logo-icon {
-        width: 28px;
-        height: 28px;
-        flex-shrink: 0;
-
-        svg {
-          width: 100%;
-          height: 100%;
-        }
-      }
-
-      .logo-text {
-        font-family: var(--font-display);
-        font-size: 18px;
-        font-weight: var(--font-weight-bold);
-        color: var(--text-primary);
-        letter-spacing: -0.03em;
-        transition: opacity var(--duration-fast) var(--ease-out);
-        white-space: nowrap;
-      }
-    }
-
-    .menu-wrapper {
-      flex: 1;
-      padding: var(--space-3) var(--space-2);
-      overflow-y: auto;
-    }
-
-    .sidebar-footer {
-      padding: var(--space-4) var(--space-5);
-      border-top: 1px solid var(--border-subtle);
-      flex-shrink: 0;
-
-      .version {
-        font-size: var(--font-size-xs);
-        color: var(--text-muted);
-        font-family: var(--font-mono);
-      }
-    }
-
-    .sider-trigger {
-      position: fixed;
-      top: 50%;
-      left: calc(var(--sidebar-width) - 12px);
-      transform: translateY(-50%);
-      width: 24px;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      font-size: 12px;
-      cursor: pointer;
-      z-index: var(--z-fixed);
-      box-shadow: var(--shadow-sm);
-      transition: all var(--duration-fast) var(--ease-out);
-
-      &:hover {
-        background: var(--bg-tertiary);
-        color: var(--text-primary);
-        border-color: var(--border-default);
-      }
-    }
-
-    &.ant-layout-sider-collapsed .sider-trigger {
-      left: calc(var(--sidebar-collapsed-width) - 12px);
-    }
+    gap: 2px;
   }
 
-  .layout-collapsed .header,
-  :deep(.ant-layout-sider-collapsed) ~ .ant-layout .header {
-    left: var(--sidebar-collapsed-width);
+  .nav-label {
+    font-size: 13px;
+    line-height: 1.2;
   }
 
-  .layout-collapsed .content,
-  .layout-collapsed .footer,
-  :deep(.ant-layout-sider-collapsed) ~ .ant-layout .content,
-  :deep(.ant-layout-sider-collapsed) ~ .ant-layout .footer {
-    margin-left: var(--sidebar-collapsed-width);
+  .nav-code {
+    font-family: var(--font-mono-label);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    opacity: 0.6;
+    text-transform: uppercase;
+  }
+}
+
+.sidebar-bottom {
+  padding: 0 16px;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.new-mission-btn {
+  width: 100%;
+  background: #0ea5e9;
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity var(--duration-fast);
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.bottom-links {
+  border-top: 1px solid var(--outline-variant);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bottom-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  transition: all var(--duration-fast);
+
+  &:hover {
+    color: #0ea5e9;
   }
 
-  .content,
-  .footer {
-    margin-left: var(--sidebar-width);
-    transition: margin-left var(--duration-base) var(--ease-out);
+  .bottom-icon {
+    font-size: 18px;
+  }
+}
+
+/* ─── Header ─── */
+.header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 256px;
+  height: 64px;
+  border-bottom: 1px solid var(--outline-variant);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  z-index: var(--z-sticky);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 32px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  .page-title {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: #0ea5e9;
+  }
+}
+
+.sync-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  font-family: var(--font-mono-label);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-success, #22c55e);
+    box-shadow: 0 0 8px var(--accent-success, #22c55e);
+    animation: sync-pulse 2s ease-in-out infinite;
   }
 
-  .header {
-    position: fixed;
-    top: 0;
-    right: 0;
-    left: var(--sidebar-width);
-    transition: left var(--duration-base) var(--ease-out);
-    z-index: var(--z-sticky);
-    background: var(--bg-secondary);
-    border-bottom: 1px solid var(--border-subtle);
-    padding: 0 var(--space-5);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: var(--header-height);
-    line-height: 1;
-    backdrop-filter: blur(12px);
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      flex: 1;
-      min-width: 0;
-
-      .command-palette-trigger {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        padding: var(--space-2) var(--space-3);
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--border-default);
-        background: var(--bg-primary);
-        color: var(--text-muted);
-        font-size: var(--font-size-sm);
-        cursor: pointer;
-        transition: all var(--duration-fast) var(--ease-out);
-        flex: 1;
-        max-width: 400px;
-
-        &:hover {
-          border-color: var(--text-muted);
-          color: var(--text-secondary);
-        }
-
-        kbd {
-          font-family: var(--font-mono);
-          font-size: 10px;
-          padding: 1px 5px;
-          border-radius: 3px;
-          background: var(--bg-tertiary);
-          color: var(--text-muted);
-          border: 1px solid var(--border-default);
-          margin-left: auto;
-        }
-      }
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-
-      .header-btn {
-        width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--radius-sm);
-        border: none;
-        background: transparent;
-        color: var(--text-tertiary);
-        font-size: 16px;
-        cursor: pointer;
-        transition: all var(--duration-fast) var(--ease-out);
-
-        &:hover {
-          background: var(--bg-tertiary);
-          color: var(--text-primary);
-        }
-      }
-
-      .user-info {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
-        border-radius: var(--radius-base);
-        border: none;
-        background: transparent;
-        cursor: pointer;
-        transition: all var(--duration-fast) var(--ease-out);
-
-        &:hover {
-          background: var(--bg-tertiary);
-        }
-
-        .user-name {
-          color: var(--text-secondary);
-          font-size: var(--font-size-sm);
-          max-width: 100px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-      }
-    }
+  &__label {
+    color: var(--accent-success, #22c55e);
+    font-weight: var(--font-weight-bold);
   }
 
-  .content {
-    margin-top: var(--header-height);
-    padding: var(--space-6);
-    min-height: calc(100vh - var(--header-height));
+  &__ts {
+    font-family: var(--font-mono-data);
+    color: var(--text-secondary);
+    letter-spacing: 0.06em;
+  }
+}
+
+@keyframes sync-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.header-tab {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all var(--duration-fast);
+
+  &:hover {
+    color: #0ea5e9;
   }
 
-  .footer {
-    text-align: center;
+  &.active {
+    color: #0ea5e9;
+    border-bottom-color: #0ea5e9;
+  }
+}
+
+.role-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.role-tab {
+  font-family: var(--font-mono-label);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    color: var(--text-primary);
+  }
+
+  &--active {
+    color: var(--primary);
+    background: rgba(14, 165, 233, 0.1);
+    border-color: rgba(14, 165, 233, 0.2);
+    box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.search-box {
+  position: relative;
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
     color: var(--text-muted);
-    background: transparent;
-    border-top: 1px solid var(--border-subtle);
-    padding: var(--space-4);
-    font-size: var(--font-size-xs);
+    font-size: 16px;
   }
+
+  .search-input {
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-lg);
+    padding: 6px 16px 6px 36px;
+    font-size: var(--font-size-sm);
+    width: 256px;
+    color: var(--text-primary);
+    outline: none;
+    transition: all var(--duration-fast);
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+
+    &:focus {
+      border-color: #0ea5e9;
+    }
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-left: 1px solid var(--outline-variant);
+  padding-left: 16px;
+}
+
+.action-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all var(--duration-fast);
+
+  &:hover {
+    color: #0ea5e9;
+    background: var(--surface-container);
+  }
+}
+
+.user-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  margin-left: 8px;
+}
+
+.user-avatar {
+  border: 1px solid var(--outline-variant);
+}
+
+/* ─── Content ─── */
+.content {
+  margin-left: 256px;
+  margin-top: 64px;
+  padding: 32px;
+  padding-bottom: 128px;
+  min-height: calc(100vh - 64px);
+  background: var(--surface-container-lowest);
 }
 </style>

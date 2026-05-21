@@ -1,480 +1,581 @@
 <template>
   <div class="notification-page">
-    <a-card title="通知中心" :bordered="false">
-      <!-- 操作栏 -->
-      <template #extra>
-        <a-space>
-          <a-button
-            type="primary"
-            :disabled="unreadCount === 0"
-            @click="handleMarkAllAsRead"
-          >
-            全部已读
-          </a-button>
-          <a-button
-            danger
-            :disabled="selectedRowKeys.length === 0"
-            @click="handleBatchDelete"
-          >
-            批量删除
-          </a-button>
-          <a-button @click="handleClearRead">
-            清空已读
-          </a-button>
-        </a-space>
-      </template>
-
-      <!-- 筛选栏 -->
-      <div class="filter-bar">
-        <a-space>
-          <a-radio-group v-model:value="queryParams.isRead" button-style="solid">
-            <a-radio-button :value="undefined">全部</a-radio-button>
-            <a-radio-button :value="false">未读</a-radio-button>
-            <a-radio-button :value="true">已读</a-radio-button>
-          </a-radio-group>
-
-          <a-select
-            v-model:value="queryParams.type"
-            placeholder="通知类型"
-            style="width: 150px"
-            allow-clear
-          >
-            <a-select-option value="SYSTEM">系统通知</a-select-option>
-            <a-select-option value="TASK">任务通知</a-select-option>
-            <a-select-option value="DOCUMENT">文档通知</a-select-option>
-            <a-select-option value="CHANGE">变更通知</a-select-option>
-            <a-select-option value="TEST">测试通知</a-select-option>
-            <a-select-option value="COMMENT">评论通知</a-select-option>
-            <a-select-option value="MENTION">@提及</a-select-option>
-            <a-select-option value="APPROVAL">审批通知</a-select-option>
-          </a-select>
-
-          <a-range-picker
-            v-model:value="dateRange"
-            format="YYYY-MM-DD"
-            @change="handleDateChange"
-          />
-
-          <a-button type="primary" @click="handleSearch">
-            查询
-          </a-button>
-          <a-button @click="handleReset">
-            重置
-          </a-button>
-        </a-space>
+    <!-- Header -->
+    <div class="notification-page__header">
+      <div class="notification-page__title">
+        <h1>通知中心</h1>
+        <p>查看并管理您的系统通知与工作流提醒</p>
       </div>
+      <div class="notification-page__actions">
+        <a-button
+          data-testid="mark-all-read"
+          type="primary"
+          ghost
+          :loading="markingAll"
+          @click="handleMarkAllAsRead"
+        >
+          <CheckOutlined />
+          全部标记已读
+        </a-button>
+        <a-button
+          type="default"
+          danger
+          ghost
+          :loading="clearing"
+          @click="handleClearRead"
+        >
+          <DeleteOutlined />
+          清空已读
+        </a-button>
+        <a-button type="default" @click="goToSettings">
+          <SettingOutlined />
+          设置
+        </a-button>
+      </div>
+    </div>
 
-      <!-- 通知列表 -->
-      <a-table
-        :columns="columns"
-        :data-source="notifications"
-        :loading="loading"
-        :pagination="pagination"
-        :row-selection="rowSelection"
-        :row-key="(record: any) => record.id"
-        @change="handleTableChange"
+    <!-- Filters -->
+    <div class="notification-page__filters">
+      <div class="filter-group">
+        <a-select
+          v-model:value="filterType"
+          placeholder="通知类型"
+          allow-clear
+          style="width: 160px"
+          @change="handleFilterChange"
+        >
+          <a-select-option value="SYSTEM">系统通知</a-select-option>
+          <a-select-option value="TASK">任务通知</a-select-option>
+          <a-select-option value="DOCUMENT">文档通知</a-select-option>
+          <a-select-option value="CHANGE">变更通知</a-select-option>
+          <a-select-option value="TEST">测试通知</a-select-option>
+          <a-select-option value="COMMENT">评论通知</a-select-option>
+          <a-select-option value="MENTION">@提及通知</a-select-option>
+          <a-select-option value="APPROVAL">审批通知</a-select-option>
+        </a-select>
+
+        <a-select
+          v-model:value="filterStatus"
+          placeholder="阅读状态"
+          allow-clear
+          style="width: 140px"
+          @change="handleFilterChange"
+        >
+          <a-select-option :value="false">未读</a-select-option>
+          <a-select-option :value="true">已读</a-select-option>
+        </a-select>
+      </div>
+    </div>
+
+    <!-- Content List -->
+    <div v-if="loading" class="notification-page__loading">
+      <a-spin size="large" tip="加载中..." />
+    </div>
+
+    <div v-else-if="notifications.length === 0" class="notification-page__empty">
+      <a-empty data-testid="empty-state" description="暂无通知" />
+    </div>
+
+    <div v-else class="notification-page__list">
+      <div
+        v-for="item in notifications"
+        :key="item.id"
+        class="notification-card"
+        :class="{ 'notification-card--unread': !item.isRead }"
+        @click="handleCardClick(item)"
       >
-        <!-- 标题列 -->
-        <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'title'">
-            <div class="title-cell">
-              <NotificationIcon :type="record.type" :priority="record.priority" size="small" />
-              <span :class="{ 'unread-title': !record.isRead }">
-                {{ record.title }}
-              </span>
-              <a-tag v-if="record.priority === 'URGENT'" color="red" size="small">
-                紧急
+        <div class="notification-card__left">
+          <div class="notification-card__icon" :class="`notification-card__icon--${item.type.toLowerCase()}`">
+            <component :is="getIconComponent(item.type)" />
+          </div>
+        </div>
+
+        <div class="notification-card__body">
+          <div class="notification-card__header-row">
+            <h3 class="notification-card__item-title">
+              {{ item.title }}
+              <span v-if="!item.isRead" class="unread-badge-dot" />
+            </h3>
+            <div class="notification-card__meta">
+              <a-tag :color="getPriorityColor(item.priority)" class="priority-tag">
+                {{ getPriorityLabel(item.priority) }}
               </a-tag>
-              <a-tag v-else-if="record.priority === 'HIGH'" color="orange" size="small">
-                重要
-              </a-tag>
+              <a-tag class="type-tag">{{ getTypeLabel(item.type) }}</a-tag>
+              <span class="time-text">{{ formatTime(item.createdAt) }}</span>
             </div>
-          </template>
+          </div>
+          <p class="notification-card__content">{{ item.content }}</p>
+          <div v-if="item.sender" class="notification-card__sender">
+            <span class="sender-label">发送人：</span>
+            <span class="sender-name">{{ item.sender.name }}</span>
+          </div>
+        </div>
 
-          <!-- 类型列 -->
-          <template v-else-if="column.key === 'type'">
-            <a-tag :color="getTypeColor(record.type)">
-              {{ getTypeName(record.type) }}
-            </a-tag>
-          </template>
+        <div class="notification-card__actions" @click.stop>
+          <a-tooltip v-if="!item.isRead" title="标记已读">
+            <a-button
+              type="text"
+              shape="circle"
+              size="small"
+              @click="handleMarkAsRead(item.id)"
+            >
+              <CheckOutlined />
+            </a-button>
+          </a-tooltip>
+          <a-tooltip title="删除">
+            <a-button
+              type="text"
+              danger
+              shape="circle"
+              size="small"
+              @click="handleDelete(item.id)"
+            >
+              <DeleteOutlined />
+            </a-button>
+          </a-tooltip>
+        </div>
+      </div>
+    </div>
 
-          <!-- 状态列 -->
-          <template v-else-if="column.key === 'isRead'">
-            <a-tag :color="record.isRead ? 'default' : 'blue'">
-              {{ record.isRead ? '已读' : '未读' }}
-            </a-tag>
-          </template>
-
-          <!-- 时间列 -->
-          <template v-else-if="column.key === 'createdAt'">
-            {{ formatDate(record.createdAt) }}
-          </template>
-
-          <!-- 操作列 -->
-          <template v-else-if="column.key === 'action'">
-            <a-space>
-              <a-button
-                v-if="!record.isRead"
-                type="link"
-                size="small"
-                @click="handleMarkAsRead(record)"
-              >
-                标记已读
-              </a-button>
-              <a-button
-                type="link"
-                size="small"
-                @click="handleView(record)"
-              >
-                查看
-              </a-button>
-              <a-button
-                type="link"
-                size="small"
-                danger
-                @click="handleDelete(record.id)"
-              >
-                删除
-              </a-button>
-            </a-space>
-          </template>
-        </template>
-      </a-table>
-    </a-card>
+    <!-- Pagination -->
+    <div v-if="notifications.length > 0" class="notification-page__pagination">
+      <a-pagination
+        v-model:current="pagination.page"
+        v-model:page-size="pagination.pageSize"
+        :total="pagination.total"
+        :show-size-changer="true"
+        :page-size-options="['10', '20', '50']"
+        :show-total="(total) => `共 ${total} 条`"
+        @change="handlePageChange"
+        @show-size-change="handlePageSizeChange"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import { message } from 'ant-design-vue'
-import dayjs, { Dayjs } from 'dayjs'
-import NotificationIcon from '@/components/NotificationIcon.vue'
-import { notificationApi } from '@/api/modules/notification'
-import type { Notification, NotificationType, NotificationQueryParams } from '@/types/notification'
+import {
+  CheckOutlined,
+  DeleteOutlined,
+  SettingOutlined,
+  BellOutlined,
+  CheckSquareOutlined,
+  FileTextOutlined,
+  SyncOutlined,
+  ExperimentOutlined,
+  MessageOutlined,
+  UserOutlined,
+  AuditOutlined
+} from '@ant-design/icons-vue'
+import { useNotificationStore } from '@/stores/modules/notification'
+import type { Notification, NotificationType, NotificationPriority } from '@/types/notification'
+import { formatDistanceToNow, parseISO } from 'date-fns'
+import { zhCN } from 'date-fns/locale'
 
-/**
- * 组件状态
- */
 const router = useRouter()
-const notifications = ref<Notification[]>([])
-const loading = ref(false)
-const unreadCount = ref(0)
-const selectedRowKeys = ref<number[]>([])
-const dateRange = ref<[Dayjs, Dayjs] | null>(null)
+const store = useNotificationStore()
 
-// 查询参数
-const queryParams = reactive<NotificationQueryParams>({
-  page: 1,
-  pageSize: 20,
-  type: undefined,
-  isRead: undefined,
-  startDate: undefined,
-  endDate: undefined
-})
+const {
+  notifications,
+  loading,
+  pagination,
+  queryParams
+} = storeToRefs(store)
 
-// 分页配置
-const pagination = computed(() => ({
-  current: queryParams.page,
-  pageSize: queryParams.pageSize,
-  total: total.value,
-  showSizeChanger: true,
-  showQuickJumper: true,
-  showTotal: (total: number) => `共 ${total} 条`
-}))
+const filterType = ref<NotificationType | undefined>(undefined)
+const filterStatus = ref<boolean | undefined>(undefined)
+const markingAll = ref(false)
+const clearing = ref(false)
 
-const total = ref(0)
-
-// 行选择配置
-const rowSelection = computed(() => ({
-  selectedRowKeys: selectedRowKeys.value,
-  onChange: (keys: number[]) => {
-    selectedRowKeys.value = keys
-  }
-}))
-
-// 表格列配置
-const columns = [
-  {
-    title: '标题',
-    key: 'title',
-    dataIndex: 'title',
-    width: 300
-  },
-  {
-    title: '内容',
-    key: 'content',
-    dataIndex: 'content',
-    ellipsis: true
-  },
-  {
-    title: '类型',
-    key: 'type',
-    dataIndex: 'type',
-    width: 100
-  },
-  {
-    title: '状态',
-    key: 'isRead',
-    dataIndex: 'isRead',
-    width: 80
-  },
-  {
-    title: '时间',
-    key: 'createdAt',
-    dataIndex: 'createdAt',
-    width: 180
-  },
-  {
-    title: '操作',
-    key: 'action',
-    width: 200,
-    fixed: 'right'
-  }
-]
-
-/**
- * 获取通知列表
- */
-const fetchNotifications = async () => {
-  loading.value = true
-  try {
-    const res = await notificationApi.getNotifications(queryParams)
-    notifications.value = res.list
-    total.value = res.total
-  } catch (error) {
-    message.error('获取通知列表失败')
-  } finally {
-    loading.value = false
-  }
-}
-
-/**
- * 获取未读数量
- */
-const fetchUnreadCount = async () => {
-  try {
-    const res = await notificationApi.getUnreadCount()
-    unreadCount.value = res.total
-  } catch (error) {
-    console.error('获取未读数量失败:', error)
-  }
-}
-
-/**
- * 处理表格变化
- */
-const handleTableChange = (pag: any) => {
-  queryParams.page = pag.current
-  queryParams.pageSize = pag.pageSize
-  fetchNotifications()
-}
-
-/**
- * 处理日期变化
- */
-const handleDateChange = (dates: [Dayjs, Dayjs] | null) => {
-  if (dates) {
-    queryParams.startDate = dates[0].format('YYYY-MM-DD')
-    queryParams.endDate = dates[1].format('YYYY-MM-DD')
-  } else {
-    queryParams.startDate = undefined
-    queryParams.endDate = undefined
-  }
-}
-
-/**
- * 处理查询
- */
-const handleSearch = () => {
-  queryParams.page = 1
-  fetchNotifications()
-}
-
-/**
- * 处理重置
- */
-const handleReset = () => {
-  queryParams.type = undefined
-  queryParams.isRead = undefined
-  queryParams.startDate = undefined
-  queryParams.endDate = undefined
-  dateRange.value = null
-  queryParams.page = 1
-  fetchNotifications()
-}
-
-/**
- * 标记为已读
- */
-const handleMarkAsRead = async (notification: Notification) => {
-  try {
-    await notificationApi.markAsRead(notification.id)
-    notification.isRead = true
-    unreadCount.value = Math.max(0, unreadCount.value - 1)
-    message.success('已标记为已读')
-  } catch (error) {
-    message.error('操作失败')
-  }
-}
-
-/**
- * 标记所有为已读
- */
-const handleMarkAllAsRead = async () => {
-  try {
-    await notificationApi.markAllAsRead()
-    notifications.value.forEach(n => (n.isRead = true))
-    unreadCount.value = 0
-    message.success('已全部标记为已读')
-  } catch (error) {
-    message.error('操作失败')
-  }
-}
-
-/**
- * 查看通知
- */
-const handleView = (notification: Notification) => {
-  if (!notification.isRead) {
-    handleMarkAsRead(notification)
-  }
-
-  if (notification.link) {
-    router.push(notification.link)
-  } else if (notification.relatedId && notification.relatedType) {
-    const routeMap: Record<string, string> = {
-      TASK: `/tasks/${notification.relatedId}`,
-      DOCUMENT: `/documents/${notification.relatedId}`,
-      CHANGE: `/changes/${notification.relatedId}`,
-      TEST: `/tests/${notification.relatedId}`
-    }
-    const route = routeMap[notification.relatedType]
-    if (route) {
-      router.push(route)
-    }
-  }
-}
-
-/**
- * 删除通知
- */
-const handleDelete = async (id: number) => {
-  try {
-    await notificationApi.deleteNotification(id)
-    const index = notifications.value.findIndex(n => n.id === id)
-    if (index > -1) {
-      const notification = notifications.value[index]
-      if (notification && !notification.isRead) {
-        unreadCount.value = Math.max(0, unreadCount.value - 1)
-      }
-      notifications.value.splice(index, 1)
-      total.value--
-    }
-    message.success('删除成功')
-  } catch (error) {
-    message.error('删除失败')
-  }
-}
-
-/**
- * 批量删除
- */
-const handleBatchDelete = async () => {
-  try {
-    await notificationApi.batchDeleteNotifications(selectedRowKeys.value)
-    notifications.value = notifications.value.filter(
-      n => !selectedRowKeys.value.includes(n.id)
-    )
-    total.value -= selectedRowKeys.value.length
-    selectedRowKeys.value = []
-    message.success('删除成功')
-    fetchUnreadCount()
-  } catch (error) {
-    message.error('删除失败')
-  }
-}
-
-/**
- * 清空已读
- */
-const handleClearRead = async () => {
-  try {
-    await notificationApi.clearReadNotifications()
-    notifications.value = notifications.value.filter(n => !n.isRead)
-    total.value = notifications.value.length
-    message.success('已清空已读通知')
-  } catch (error) {
-    message.error('操作失败')
-  }
-}
-
-/**
- * 获取类型名称
- */
-const getTypeName = (type: NotificationType): string => {
-  const nameMap: Record<NotificationType, string> = {
-    SYSTEM: '系统通知',
-    TASK: '任务通知',
-    DOCUMENT: '文档通知',
-    CHANGE: '变更通知',
-    TEST: '测试通知',
-    COMMENT: '评论通知',
-    MENTION: '@提及',
-    APPROVAL: '审批通知'
-  }
-  return nameMap[type] || type
-}
-
-/**
- * 获取类型颜色
- */
-const getTypeColor = (type: NotificationType): string => {
-  const colorMap: Record<NotificationType, string> = {
-    SYSTEM: 'blue',
-    TASK: 'green',
-    DOCUMENT: 'purple',
-    CHANGE: 'orange',
-    TEST: 'cyan',
-    COMMENT: 'magenta',
-    MENTION: 'gold',
-    APPROVAL: 'geekblue'
-  }
-  return colorMap[type] || 'default'
-}
-
-/**
- * 格式化日期
- */
-const formatDate = (date: string): string => {
-  return dayjs(date).format('YYYY-MM-DD HH:mm:ss')
-}
-
-/**
- * 组件挂载
- */
+// Set initial query parameters
 onMounted(() => {
-  fetchNotifications()
-  fetchUnreadCount()
+  store.resetQueryParams()
+  loadData()
 })
+
+const loadData = () => {
+  store.fetchNotifications()
+}
+
+const handleFilterChange = () => {
+  store.setQueryParams({
+    type: filterType.value,
+    isRead: filterStatus.value,
+    page: 1 // reset to first page on filter change
+  })
+  loadData()
+}
+
+const handlePageChange = (page: number) => {
+  store.setQueryParams({ page })
+  loadData()
+}
+
+const handlePageSizeChange = (_current: number, size: number) => {
+  store.setQueryParams({ pageSize: size, page: 1 })
+  loadData()
+}
+
+const handleMarkAsRead = async (id: number) => {
+  const res = await store.markAsRead(id)
+  if (res.success) {
+    message.success('已标记为已读')
+  } else {
+    message.error(res.error || '操作失败')
+  }
+}
+
+const handleMarkAllAsRead = async () => {
+  markingAll.value = true
+  try {
+    const res = await store.markAllAsRead()
+    if (res.success) {
+      message.success('已全部标记为已读')
+    } else {
+      message.error(res.error || '操作失败')
+    }
+  } finally {
+    markingAll.value = false
+  }
+}
+
+const handleDelete = async (id: number) => {
+  const res = await store.deleteNotification(id)
+  if (res.success) {
+    message.success('删除成功')
+  } else {
+    message.error(res.error || '删除失败')
+  }
+}
+
+const handleClearRead = async () => {
+  clearing.value = true
+  try {
+    const res = await store.clearReadNotifications()
+    if (res.success) {
+      message.success('已清空所有已读通知')
+    } else {
+      message.error(res.error || '操作失败')
+    }
+  } finally {
+    clearing.value = false
+  }
+}
+
+const handleCardClick = async (item: Notification) => {
+  if (!item.isRead) {
+    await store.markAsRead(item.id)
+  }
+  if (item.link) {
+    router.push(item.link)
+  }
+}
+
+const goToSettings = () => {
+  router.push('/notifications/settings')
+}
+
+// Icon mappings
+const getIconComponent = (type: NotificationType) => {
+  switch (type) {
+    case 'SYSTEM':
+      return BellOutlined
+    case 'TASK':
+      return CheckSquareOutlined
+    case 'DOCUMENT':
+      return FileTextOutlined
+    case 'CHANGE':
+      return SyncOutlined
+    case 'TEST':
+      return ExperimentOutlined
+    case 'COMMENT':
+      return MessageOutlined
+    case 'MENTION':
+      return UserOutlined
+    case 'APPROVAL':
+      return AuditOutlined
+    default:
+      return BellOutlined
+  }
+}
+
+// Labels and colors
+const getPriorityColor = (priority: NotificationPriority) => {
+  switch (priority) {
+    case 'URGENT':
+      return 'red'
+    case 'HIGH':
+      return 'orange'
+    case 'NORMAL':
+      return 'blue'
+    case 'LOW':
+      return 'gray'
+    default:
+      return 'blue'
+  }
+}
+
+const getPriorityLabel = (priority: NotificationPriority) => {
+  switch (priority) {
+    case 'URGENT':
+      return '紧急'
+    case 'HIGH':
+      return '高'
+    case 'NORMAL':
+      return '普通'
+    case 'LOW':
+      return '低'
+    default:
+      return '普通'
+  }
+}
+
+const getTypeLabel = (type: NotificationType) => {
+  switch (type) {
+    case 'SYSTEM':
+      return '系统'
+    case 'TASK':
+      return '任务'
+    case 'DOCUMENT':
+      return '文档'
+    case 'CHANGE':
+      return '变更'
+    case 'TEST':
+      return '测试'
+    case 'COMMENT':
+      return '评论'
+    case 'MENTION':
+      return '提及'
+    case 'APPROVAL':
+      return '审批'
+    default:
+      return '通知'
+  }
+}
+
+const formatTime = (timeStr: string) => {
+  try {
+    const date = parseISO(timeStr)
+    return formatDistanceToNow(date, { addSuffix: true, locale: zhCN })
+  } catch (e) {
+    return timeStr
+  }
+}
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .notification-page {
-  padding: 24px;
+  padding: var(--space-6);
 
-  .filter-bar {
-    margin-bottom: 16px;
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-5);
+
+    h1 {
+      margin: 0;
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 4px 0 0;
+      color: var(--text-tertiary);
+      font-size: var(--font-size-sm);
+    }
   }
 
-  .title-cell {
+  &__actions {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  &__filters {
+    margin-bottom: var(--space-5);
+
+    .filter-group {
+      display: flex;
+      gap: var(--space-4);
+    }
+  }
+
+  &__loading,
+  &__empty {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-lg);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+
+  &__pagination {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+.notification-card {
+  display: flex;
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 3px;
+    background: transparent;
+    transition: background-color 0.2s ease;
+  }
+
+  &:hover {
+    border-color: var(--outline-variant);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    background: rgba(255, 255, 255, 0.02);
+
+    .notification-card__actions {
+      opacity: 1;
+    }
+  }
+
+  &--unread {
+    background: rgba(129, 140, 248, 0.03);
+
+    &::before {
+      background: var(--accent-primary);
+    }
+
+    .notification-card__item-title {
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__left {
+    margin-right: var(--space-4);
+    display: flex;
+    align-items: flex-start;
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: var(--surface-container);
+    color: var(--text-secondary);
+    font-size: 18px;
+
+    &--system { color: #3b82f6; background: rgba(59, 130, 246, 0.1); }
+    &--task { color: #10b981; background: rgba(16, 185, 129, 0.1); }
+    &--document { color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+    &--change { color: #8b5cf6; background: rgba(139, 92, 246, 0.1); }
+    &--test { color: #ec4899; background: rgba(236, 72, 153, 0.1); }
+    &--comment { color: #14b8a6; background: rgba(20, 184, 166, 0.1); }
+    &--mention { color: #6366f1; background: rgba(99, 102, 241, 0.1); }
+    &--approval { color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__item-title {
+    margin: 0;
+    font-size: var(--font-size-base);
+    color: var(--text-primary);
+    font-weight: var(--font-weight-medium);
     display: flex;
     align-items: center;
     gap: 8px;
+  }
 
-    .unread-title {
-      font-weight: 500;
+  .unread-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--font-size-xs);
+  }
+
+  .priority-tag,
+  .type-tag {
+    font-size: 10px;
+    line-height: 1.5;
+    padding: 0 6px;
+    border-radius: 20px;
+  }
+
+  .time-text {
+    color: var(--text-muted);
+  }
+
+  &__content {
+    margin: 0 0 6px;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  &__sender {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+
+    .sender-name {
+      color: var(--text-secondary);
+      font-weight: var(--font-weight-medium);
     }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 4px;
+    align-self: center;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    margin-left: var(--space-4);
   }
 }
 </style>

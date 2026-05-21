@@ -1,9 +1,13 @@
 /**
  * 打包分析脚本
  */
-const { execSync } = require('child_process')
-const fs = require('fs')
-const path = require('path')
+import { execSync } from 'child_process'
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 // 设置环境变量
 process.env.ANALYZE = 'true'

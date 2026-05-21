@@ -37,12 +37,12 @@ vi.mock('ant-design-vue', () => ({
 
 /** 创建轻量级 mock router，返回已注册的 beforeEach/afterEach 触发器 */
 function createMockRouter() {
-  const beforeEachHandlers: Function[] = []
-  const afterEachHandlers: Function[] = []
+  const beforeEachHandlers: ((to: any, from: any, next: any) => any)[] = []
+  const afterEachHandlers: ((to: any, from: any, failure?: any) => any)[] = []
 
   const router = {
-    beforeEach: (fn: Function) => beforeEachHandlers.push(fn),
-    afterEach: (fn: Function) => afterEachHandlers.push(fn),
+    beforeEach: (fn: (to: any, from: any, next: any) => any) => beforeEachHandlers.push(fn),
+    afterEach: (fn: (to: any, from: any, failure?: any) => any) => afterEachHandlers.push(fn),
     onError: vi.fn()
   }
 

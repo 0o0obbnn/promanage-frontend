@@ -1,0 +1,975 @@
+
+> promanage-frontend@1.0.0 lint
+> eslint . --fix
+
+
+/Users/liuyibin/project/promanage-frontend/mock/analytics.ts
+   3:7   warning  'today' is assigned a value but never used                           @typescript-eslint/no-unused-vars
+  92:34  warning  'i' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/mock/change.ts
+  168:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  184:64  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/mock/dashboard.ts
+  50:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/mock/document.ts
+   21:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   40:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   49:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   56:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   72:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   86:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   95:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  110:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  124:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  139:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  148:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  155:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  169:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/mock/notification.ts
+   16:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   45:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  100:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/mock/project.ts
+  133:27  warning  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any
+  150:28  warning  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any
+  159:26  warning  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any
+  167:34  warning  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any
+  197:45  warning  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any
+  233:18  warning  'params' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  233:28  warning  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/mock/task.ts
+   23:27  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+   40:35  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+   57:28  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+   66:26  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+   73:34  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+   89:34  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+   98:34  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+  107:34  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+  116:18  warning  'query' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  116:27  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+  142:27  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+  151:26  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+  158:26  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/mock/test.ts
+   22:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   41:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   50:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   57:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   80:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   89:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   96:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  105:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  114:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  121:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  135:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  154:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  163:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  170:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  179:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/mock/user.ts
+  17:27  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+  51:27  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+  63:18  warning  'query' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  63:25  warning  'body' is defined but never used. Allowed unused args must match /^_/u   @typescript-eslint/no-unused-vars
+  63:41  warning  Unexpected any. Specify a different type                                 @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/public/sw.js
+    5:7   warning  'CACHE_NAME' is assigned a value but never used                            @typescript-eslint/no-unused-vars
+   52:7   warning  'MAX_CACHE_SIZE' is assigned a value but never used                        @typescript-eslint/no-unused-vars
+  168:32  warning  'request' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/scripts/lighthouse.js
+  38:12  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/api/modules/analytics.ts
+  201:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  202:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/api/modules/document.ts
+  12:3  warning  'DocumentUploadParams' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/api/modules/project.ts
+  12:3  warning  'AddProjectMemberRequest' is defined but never used     @typescript-eslint/no-unused-vars
+  13:3  warning  'UpdateProjectMemberRequest' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/api/modules/search.ts
+  17:13  error  'SearchType' is already defined  @typescript-eslint/no-redeclare
+
+/Users/liuyibin/project/promanage-frontend/src/api/request.ts
+   16:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   26:36  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  197:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  204:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  204:51  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  211:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  211:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  218:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/GlobalSearch.vue
+  155:15  warning  'computed' is defined but never used      @typescript-eslint/no-unused-vars
+  194:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  245:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  325:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+  407:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/NotificationCenter.vue
+  172:29  warning  'NotificationType' is defined but never used                                       @typescript-eslint/no-unused-vars
+  201:7   warning  'pageSize' is assigned a value but never used                                      @typescript-eslint/no-unused-vars
+  218:35  warning  'append' is assigned a value but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  222:12  warning  'error' is defined but never used                                                  @typescript-eslint/no-unused-vars
+  290:12  warning  'error' is defined but never used                                                  @typescript-eslint/no-unused-vars
+  302:12  warning  'error' is defined but never used                                                  @typescript-eslint/no-unused-vars
+  318:12  warning  'error' is defined but never used                                                  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/components/NotificationIcon.vue
+  39:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/SearchResultList.vue
+  25:35  warning  'v-html' directive can lead to XSS attack   vue/no-v-html
+  31:13  warning  'v-html' directive can lead to XSS attack   vue/no-v-html
+  77:7   warning  'props' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/components/__tests__/AIDraftOverlay.spec.ts
+   2:44  warning  'vi' is defined but never used                 @typescript-eslint/no-unused-vars
+  11:36  warning  There is more than one component in this file  vue/one-component-per-file
+  12:37  warning  There is more than one component in this file  vue/one-component-per-file
+  13:35  warning  There is more than one component in this file  vue/one-component-per-file
+  14:42  warning  There is more than one component in this file  vue/one-component-per-file
+  15:35  warning  There is more than one component in this file  vue/one-component-per-file
+
+/Users/liuyibin/project/promanage-frontend/src/components/__tests__/GlobalSearch.test.ts
+  60:18  warning  'date' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  60:25  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  62:14  warning  'fmt' is defined but never used. Allowed unused args must match /^_/u   @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/components/__tests__/NotificationCenter.spec.ts
+   23:43  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+   23:75  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+   30:33  warning  There is more than one component in this file                           vue/one-component-per-file
+   31:13  warning  Prop "open" should define at least its type                             vue/require-prop-types
+   31:21  warning  Prop "trigger" should define at least its type                          vue/require-prop-types
+   31:32  warning  Prop "placement" should define at least its type                        vue/require-prop-types
+   31:45  warning  Prop "overlayClassName" should define at least its type                 vue/require-prop-types
+   33:27  warning  'emit' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+   40:30  warning  There is more than one component in this file                           vue/one-component-per-file
+   41:13  warning  Prop "count" should define at least its type                            vue/require-prop-types
+   41:22  warning  Prop "overflowCount" should define at least its type                    vue/require-prop-types
+   41:39  warning  Prop "offset" should define at least its type                           vue/require-prop-types
+   46:29  warning  There is more than one component in this file                           vue/one-component-per-file
+   47:13  warning  Prop "dataSource" should define at least its type                       vue/require-prop-types
+   47:27  warning  Prop "split" should define at least its type                            vue/require-prop-types
+   50:38  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+   56:34  warning  There is more than one component in this file                           vue/one-component-per-file
+   61:39  warning  There is more than one component in this file                           vue/one-component-per-file
+   70:28  warning  There is more than one component in this file                           vue/one-component-per-file
+   71:13  warning  Prop "color" should define at least its type                            vue/require-prop-types
+   71:22  warning  Prop "size" should define at least its type                             vue/require-prop-types
+   76:36  warning  There is more than one component in this file                           vue/one-component-per-file
+   77:13  warning  Prop "value" should define at least its type                            vue/require-prop-types
+   77:22  warning  Prop "buttonStyle" should define at least its type                      vue/require-prop-types
+   77:37  warning  Prop "size" should define at least its type                             vue/require-prop-types
+   83:37  warning  There is more than one component in this file                           vue/one-component-per-file
+   84:13  warning  Prop "value" should define at least its type                            vue/require-prop-types
+   89:32  warning  There is more than one component in this file                           vue/one-component-per-file
+   90:13  warning  Prop "title" should define at least its type                            vue/require-prop-types
+   95:30  warning  There is more than one component in this file                           vue/one-component-per-file
+   96:13  warning  Prop "image" should define at least its type                            vue/require-prop-types
+   96:22  warning  Prop "description" should define at least its type                      vue/require-prop-types
+  107:35  warning  There is more than one component in this file                           vue/one-component-per-file
+  112:36  warning  There is more than one component in this file                           vue/one-component-per-file
+  117:39  warning  There is more than one component in this file                           vue/one-component-per-file
+  118:13  warning  Prop "type" should define at least its type                             vue/require-prop-types
+  118:21  warning  Prop "priority" should define at least its type                         vue/require-prop-types
+  126:19  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  128:39  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  143:43  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/__tests__/NotificationCenter.test.ts
+    3:10  warning  'ref' is defined but never used                                         @typescript-eslint/no-unused-vars
+    9:18  warning  'date' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+    9:25  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+   11:14  warning  'fmt' is defined but never used. Allowed unused args must match /^_/u   @typescript-eslint/no-unused-vars
+   35:43  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+   35:75  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+   42:33  warning  There is more than one component in this file                           vue/one-component-per-file
+   43:13  warning  Prop "open" should define at least its type                             vue/require-prop-types
+   43:21  warning  Prop "trigger" should define at least its type                          vue/require-prop-types
+   43:32  warning  Prop "placement" should define at least its type                        vue/require-prop-types
+   43:45  warning  Prop "overlayClassName" should define at least its type                 vue/require-prop-types
+   45:27  warning  'emit' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+   52:30  warning  There is more than one component in this file                           vue/one-component-per-file
+   53:13  warning  Prop "count" should define at least its type                            vue/require-prop-types
+   53:22  warning  Prop "overflowCount" should define at least its type                    vue/require-prop-types
+   53:39  warning  Prop "offset" should define at least its type                           vue/require-prop-types
+   58:29  warning  There is more than one component in this file                           vue/one-component-per-file
+   59:13  warning  Prop "dataSource" should define at least its type                       vue/require-prop-types
+   59:27  warning  Prop "split" should define at least its type                            vue/require-prop-types
+   62:38  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+   68:34  warning  There is more than one component in this file                           vue/one-component-per-file
+   73:39  warning  There is more than one component in this file                           vue/one-component-per-file
+   82:28  warning  There is more than one component in this file                           vue/one-component-per-file
+   83:13  warning  Prop "color" should define at least its type                            vue/require-prop-types
+   83:22  warning  Prop "size" should define at least its type                             vue/require-prop-types
+   88:36  warning  There is more than one component in this file                           vue/one-component-per-file
+   89:13  warning  Prop "value" should define at least its type                            vue/require-prop-types
+   89:22  warning  Prop "buttonStyle" should define at least its type                      vue/require-prop-types
+   89:37  warning  Prop "size" should define at least its type                             vue/require-prop-types
+   95:37  warning  There is more than one component in this file                           vue/one-component-per-file
+   96:13  warning  Prop "value" should define at least its type                            vue/require-prop-types
+  101:32  warning  There is more than one component in this file                           vue/one-component-per-file
+  102:13  warning  Prop "title" should define at least its type                            vue/require-prop-types
+  107:30  warning  There is more than one component in this file                           vue/one-component-per-file
+  108:13  warning  Prop "image" should define at least its type                            vue/require-prop-types
+  108:22  warning  Prop "description" should define at least its type                      vue/require-prop-types
+  119:35  warning  There is more than one component in this file                           vue/one-component-per-file
+  124:36  warning  There is more than one component in this file                           vue/one-component-per-file
+  129:39  warning  There is more than one component in this file                           vue/one-component-per-file
+  130:13  warning  Prop "type" should define at least its type                             vue/require-prop-types
+  130:21  warning  Prop "priority" should define at least its type                         vue/require-prop-types
+  142:39  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  169:43  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  186:30  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  193:30  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  205:30  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  224:30  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  233:30  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  247:30  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  258:30  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/__tests__/XssProtection.test.ts
+   9:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  39:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  73:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/agent/GenerativeView.vue
+  20:41  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  71:33  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+
+/Users/liuyibin/project/promanage-frontend/src/components/analytics/ReportConfigDrawer.vue
+  162:22  warning  'Dayjs' is defined but never used                    @typescript-eslint/no-unused-vars
+  166:3   warning  Prop 'reportId' requires default value to be set     vue/require-default-prop
+  179:7   warning  'analyticsStore' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  237:44  warning  Unexpected any. Specify a different type             @typescript-eslint/no-explicit-any
+  286:11  warning  'schedule' is assigned a value but never used        @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/components/analytics/TaskDetailTable.vue
+   63:10  warning  'ref' is defined but never used                                            @typescript-eslint/no-unused-vars
+  176:64  warning  'filters' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  176:73  warning  'sorter' is defined but never used. Allowed unused args must match /^_/u   @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/components/analytics/TimelineAnalysisChart.vue
+   58:73  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  116:33  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  156:34  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/base/LazyImage.vue
+  28:3  warning  Prop 'webpSrc' requires default value to be set  vue/require-default-prop
+  31:3  warning  Prop 'width' requires default value to be set    vue/require-default-prop
+  32:3  warning  Prop 'height' requires default value to be set   vue/require-default-prop
+
+/Users/liuyibin/project/promanage-frontend/src/components/base/VirtualList.vue
+   33:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   41:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  110:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/business/ProjectFormModal.vue
+  268:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/business/ProjectKanban.vue
+  186:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  198:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  280:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  289:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/business/TaskCard.vue
+  83:7  warning  'props' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/components/business/TaskFormModal.vue
+  271:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/business/__tests__/ProjectKanban.test.ts
+   35:9   warning  'mockTasks' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  115:30  warning  Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+  147:30  warning  Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+  199:30  warning  Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+  229:30  warning  Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/business/__tests__/TaskCard.test.ts
+  137:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  151:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  171:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/business/__tests__/TaskFormModal.spec.ts
+  52:58  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/charts/BugAnalysisChart.vue
+  15:3  warning  Prop "type" should be optional  vue/no-required-prop-with-default
+
+/Users/liuyibin/project/promanage-frontend/src/components/charts/TeamWorkloadChart.vue
+  71:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/charts/__tests__/MemberContributionChart.test.ts
+  67:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  86:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/charts/__tests__/TaskProgressChart.test.ts
+   57:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   85:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  104:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/common/ErrorBoundary.vue
+   43:3   warning  Prop 'onError' requires default value to be set                              vue/require-default-prop
+   43:39  warning  Unexpected any. Specify a different type                                     @typescript-eslint/no-explicit-any
+   58:42  warning  Unexpected any. Specify a different type                                     @typescript-eslint/no-explicit-any
+  108:36  warning  'errorInfo' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  108:47  warning  Unexpected any. Specify a different type                                     @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/document/FilterDrawer.vue
+  216:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  248:82  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/document/FolderModal.vue
+   70:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  149:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  168:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  248:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/document/UploadModal.vue
+  107:32  warning  'onMounted' is defined but never used     @typescript-eslint/no-unused-vars
+  150:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  199:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/components/document/__tests__/FolderModal.test.ts
+   62:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   98:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  121:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  153:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  164:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  198:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  252:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  289:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  290:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  305:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/__tests__/useBugView.test.ts
+   25:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   74:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   75:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   76:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   92:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   93:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   94:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  128:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  128:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  128:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  145:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  145:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  145:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  227:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  228:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  229:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  230:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  231:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  236:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  237:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  238:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  239:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  240:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  245:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  246:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  247:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  248:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  253:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  254:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  255:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  256:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  261:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  262:49  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  263:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  264:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  265:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  270:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  271:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  272:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  273:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  274:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/__tests__/useChangeView.test.ts
+  33:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  74:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  75:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  76:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/__tests__/useDocumentView.test.ts
+   36:24  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   39:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   42:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  206:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  213:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  239:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  244:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/__tests__/useNotificationView.test.ts
+    2:25  warning  'computed' is defined but never used      @typescript-eslint/no-unused-vars
+   37:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  120:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  132:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  220:49  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/__tests__/useProjectView.test.ts
+   12:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   13:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   20:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   21:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   51:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   59:66  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  271:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/__tests__/useTaskView.test.ts
+    4:10  warning  'flushPromises' is defined but never used  @typescript-eslint/no-unused-vars
+   32:18  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  135:44  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  154:52  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  230:11  warning  'view' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  237:37  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  243:40  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/__tests__/useTestCaseView.test.ts
+   11:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   15:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   19:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   23:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   27:37  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   46:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  147:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  147:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  147:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  164:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  164:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  164:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/useBugView.ts
+  95:77  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/useDocumentView.ts
+   38:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   40:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   55:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   57:36  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   65:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  142:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  178:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  186:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  215:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  215:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  215:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  238:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  238:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/useNotificationView.ts
+  10:8   warning  'dayjs' is defined but never used                    @typescript-eslint/no-unused-vars
+  13:29  warning  'NotificationType' is defined but never used         @typescript-eslint/no-unused-vars
+  13:47  warning  'NotificationQueryParams' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/composables/usePerformance.ts
+    4:56  warning  'nextTick' is defined but never used                                    @typescript-eslint/no-unused-vars
+  123:9   warning  'config' is assigned a value but never used                             @typescript-eslint/no-unused-vars
+  204:25  warning  'name' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/composables/useProjectView.ts
+  48:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/composables/useTestCaseView.ts
+  100:77  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/router/__tests__/guards.test.ts
+   40:29  error    The `Function` type accepts any function-like value.
+Prefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type
+   41:28  error    The `Function` type accepts any function-like value.
+Prefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type
+   44:22  error    The `Function` type accepts any function-like value.
+Prefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type
+   45:21  error    The `Function` type accepts any function-like value.
+Prefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type
+   90:33  warning  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any
+   97:56  warning  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any
+  103:57  warning  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any
+  113:33  warning  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any
+  137:60  warning  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/services/notificationService.ts
+  13:13  error    'NotificationType' is already defined                                       @typescript-eslint/no-redeclare
+  31:26  warning  Unexpected any. Specify a different type                                    @typescript-eslint/no-explicit-any
+  77:28  warning  'duration' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  81:26  warning  'duration' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  85:28  warning  'duration' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  89:25  warning  'duration' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/stores/modules/__tests__/agent-hil-correction.spec.ts
+  31:55  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  34:52  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/stores/modules/__tests__/notification.spec.ts
+   99:77  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  108:77  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  131:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  146:99  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  147:96  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  155:96  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  163:76  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  176:87  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  189:86  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/stores/modules/__tests__/task.test.ts
+  52:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/stores/modules/agent.ts
+  429:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  429:89  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/stores/modules/change.ts
+  30:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/stores/modules/notification.ts
+  135:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  136:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  155:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  156:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/stores/modules/project.ts
+  216:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/stores/modules/test.ts
+  107:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  121:51  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  202:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  258:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  299:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  313:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/stores/modules/user.ts
+   91:105  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  110:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  138:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  149:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/tests/setup.ts
+   48:43  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+   52:56  warning  There is more than one component in this file       vue/one-component-per-file
+   77:30  warning  There is more than one component in this file       vue/one-component-per-file
+   78:13  warning  Prop "open" should define at least its type         vue/require-prop-types
+   78:21  warning  Prop "visible" should define at least its type      vue/require-prop-types
+   78:32  warning  Prop "title" should define at least its type        vue/require-prop-types
+   91:29  warning  There is more than one component in this file       vue/one-component-per-file
+  110:30  warning  There is more than one component in this file       vue/one-component-per-file
+  111:13  warning  Prop "value" should define at least its type        vue/require-prop-types
+  111:22  warning  Prop "disabled" should define at least its type     vue/require-prop-types
+  111:34  warning  Prop "placeholder" should define at least its type  vue/require-prop-types
+  111:49  warning  Prop "name" should define at least its type         vue/require-prop-types
+  125:33  warning  There is more than one component in this file       vue/one-component-per-file
+  126:13  warning  Prop "value" should define at least its type        vue/require-prop-types
+  126:22  warning  Prop "placeholder" should define at least its type  vue/require-prop-types
+  137:29  warning  There is more than one component in this file       vue/one-component-per-file
+  138:13  warning  Prop "title" should define at least its type        vue/require-prop-types
+  149:29  warning  There is more than one component in this file       vue/one-component-per-file
+  154:30  warning  There is more than one component in this file       vue/one-component-per-file
+  155:13  warning  Prop "description" should define at least its type  vue/require-prop-types
+  160:31  warning  There is more than one component in this file       vue/one-component-per-file
+  161:13  warning  Prop "title" should define at least its type        vue/require-prop-types
+  161:22  warning  Prop "subTitle" should define at least its type     vue/require-prop-types
+  173:39  warning  There is more than one component in this file       vue/one-component-per-file
+  174:13  warning  Prop "header" should define at least its type       vue/require-prop-types
+  210:48  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/tests/test-storetorefs.ts
+  11:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/tests/unit/utils/security.test.ts
+   35:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   36:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   55:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   84:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  105:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  171:37  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  195:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/types/analytics.ts
+   11:13  error  'TimeRange' is already defined   @typescript-eslint/no-redeclare
+   23:13  error  'ChartType' is already defined   @typescript-eslint/no-redeclare
+  263:13  error  'ReportType' is already defined  @typescript-eslint/no-redeclare
+
+/Users/liuyibin/project/promanage-frontend/src/types/crypto-js.d.ts
+  3:53  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  4:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  4:53  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  8:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/types/global.d.ts
+  77:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  97:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/types/task.d.ts
+  97:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/utils/__tests__/auth.spec.ts
+  16:3  warning  'TOKEN_KEY' is defined but never used          @typescript-eslint/no-unused-vars
+  17:3  warning  'REFRESH_TOKEN_KEY' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/utils/__tests__/websocket-client.test.ts
+  19:8   warning  'data' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  69:48  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  72:7   warning  'consoleSpy' is assigned a value but never used                         @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/utils/__tests__/websocket.test.ts
+   27:8   warning  'data' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+   40:37  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  104:27  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  127:27  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  161:27  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  180:27  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  188:23  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  201:28  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  207:23  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  210:28  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  216:23  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  231:29  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  239:23  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  255:23  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  266:23  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  277:22  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  282:21  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  283:22  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  284:22  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  285:24  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  301:37  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+  305:41  warning  Unexpected any. Specify a different type                                @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/utils/chart.ts
+  100:9   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  102:4   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  122:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  137:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  224:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/utils/errorHandler.ts
+   16:13  error    'ErrorType' is already defined                                             @typescript-eslint/no-redeclare
+   21:13  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+   23:94  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+   33:59  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+   40:53  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+   47:57  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+   54:51  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+   61:57  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+  131:25  warning  'error' is defined but never used. Allowed unused args must match /^_/u    @typescript-eslint/no-unused-vars
+  131:50  warning  'context' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  153:15  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+  162:36  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+  184:13  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+  190:49  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/utils/performance.ts
+    7:46   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+    7:56   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   22:46   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   22:56   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   63:38   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   63:71   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   63:107  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   73:23   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   74:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   83:23   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   84:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   96:36   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   96:69   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   96:105  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   98:38   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  218:19   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  221:49   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/utils/serviceWorker.ts
+  101:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/utils/websocket-client.ts
+   6:3   warning  'NotificationContent' is defined but never used    @typescript-eslint/no-unused-vars
+   7:3   warning  'TaskUpdateContent' is defined but never used      @typescript-eslint/no-unused-vars
+   8:3   warning  'DocumentUpdateContent' is defined but never used  @typescript-eslint/no-unused-vars
+   9:3   warning  'ChangeUpdateContent' is defined but never used    @typescript-eslint/no-unused-vars
+  10:3   warning  'CommentContent' is defined but never used         @typescript-eslint/no-unused-vars
+  11:3   warning  'MentionContent' is defined but never used         @typescript-eslint/no-unused-vars
+  23:13  error    'WebSocketMessageType' is already defined          @typescript-eslint/no-redeclare
+
+/Users/liuyibin/project/promanage-frontend/src/utils/websocket.ts
+   6:3  warning  'TypedWebSocketMessage' is defined but never used   @typescript-eslint/no-unused-vars
+   8:3  warning  'NotificationContent' is defined but never used     @typescript-eslint/no-unused-vars
+   9:3  warning  'SystemMessage' is defined but never used           @typescript-eslint/no-unused-vars
+  10:3  warning  'HeartbeatMessage' is defined but never used        @typescript-eslint/no-unused-vars
+  32:7  warning  'SOCKET_CLOSED' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/auth/ForgotPassword.vue
+  145:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  188:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  211:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/auth/Register.vue
+  117:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  146:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  174:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/change/index.vue
+  159:35  error  'idx' is defined but never used  vue/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/dashboard/components/AIDraftOverlay.vue
+  152:51  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  301:16  error    Unnecessary escape character: \-           no-useless-escape
+  302:16  error    Unnecessary escape character: \-           no-useless-escape
+
+/Users/liuyibin/project/promanage-frontend/src/views/dashboard/components/DevWorkbench.vue
+  61:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/dashboard/components/PMWorkbench.vue
+  175:7  warning  'agentStore' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/dashboard/components/ProjectProgressChart.vue
+  79:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/dashboard/components/QAWorkbench.vue
+  60:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/dashboard/components/RecentActivities.vue
+   52:10  warning  'computed' is defined but never used        @typescript-eslint/no-unused-vars
+   79:7   warning  'props' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  101:33  warning  Unexpected any. Specify a different type    @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/dashboard/components/StatsCards.vue
+  102:10  warning  'computed' is defined but never used        @typescript-eslint/no-unused-vars
+  119:7   warning  'props' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/dashboard/components/TeamActivityChart.vue
+  81:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/document/Detail.vue
+   80:24  warning  'v-html' directive can lead to XSS attack                                  vue/no-v-html
+  296:15  warning  'Document' is defined but never used                                       @typescript-eslint/no-unused-vars
+  311:35  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+  494:29  warning  'comment' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  494:38  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+  502:39  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+  523:34  warning  Unexpected any. Specify a different type                                   @typescript-eslint/no-explicit-any
+  540:16  warning  'error' is defined but never used                                          @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/document/Editor.vue
+  104:39  warning  'watch' is defined but never used         @typescript-eslint/no-unused-vars
+  116:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  117:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  129:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  129:74  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  172:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  172:57  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  172:71  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  177:14  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+  208:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  241:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+  252:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+  298:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+  319:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  355:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+  366:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/document/index.vue
+  355:10  warning  'computed' is defined but never used      @typescript-eslint/no-unused-vars
+  414:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/Detail.vue
+  228:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  255:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/__tests__/Detail.test.ts
+  28:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/AddMemberModal.vue
+  183:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  213:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/EditMemberRoleModal.vue
+  179:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/ProjectActivityTimeline.vue
+  86:7   warning  'props' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  94:33  warning  Unexpected any. Specify a different type    @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/ProjectFormModal.vue
+  167:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  187:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  287:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/ProjectInfoCard.vue
+  114:7  warning  'props' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/ProjectMemberList.vue
+  230:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/ProjectSettingsTab.vue
+  172:15  warning  'computed' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/ProjectTaskList.vue
+  286:74  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  291:78  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  390:8   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/AddMemberModal.test.ts
+   69:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   97:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  101:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  127:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  160:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  193:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/EditMemberRoleModal.test.ts
+   87:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  113:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  149:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  205:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/ProjectActivityTimeline.test.ts
+   99:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  114:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/ProjectDocumentList.test.ts
+    5:10  warning  'useDocumentStore' is defined but never used  @typescript-eslint/no-unused-vars
+   99:30  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  129:30  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  172:30  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  186:43  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  215:30  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  249:30  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  283:30  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/ProjectFormModal.test.ts
+   64:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   68:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   70:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   93:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   96:52  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  122:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  125:55  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  149:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  152:53  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  177:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  180:52  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  206:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  210:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  237:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  261:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  285:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  311:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  338:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/ProjectInfoCard.test.ts
+    1:32  warning  'vi' is defined but never used            @typescript-eslint/no-unused-vars
+   84:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   96:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  108:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  119:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/ProjectMemberList.test.ts
+  148:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  166:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/ProjectSettingsTab.test.ts
+  123:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  162:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  169:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  203:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  206:55  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  216:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  248:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  287:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/ProjectStatisticsCard.test.ts
+   88:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  110:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  122:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/components/__tests__/ProjectTaskList.test.ts
+    5:10  warning  'useTaskStore' is defined but never used  @typescript-eslint/no-unused-vars
+   69:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   94:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  121:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  159:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  173:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  197:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  211:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/project/index.vue
+  242:3  warning  'sortOrder' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/task/components/GanttView.vue
+   51:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   71:11  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  131:24  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  138:24  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  156:71  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  167:71  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  186:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  190:64  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  198:64  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  227:37  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  282:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+  311:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/task/components/ListView.vue
+   13:53  error    '_index' is defined but never used        vue/no-unused-vars
+  250:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  277:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/task/components/TaskDetailDrawer.vue
+   96:40  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  347:22  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  456:56  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/task/components/TaskFormModal.vue
+  139:20  warning  Variable 'task' is already declared in the upper scope  vue/no-template-shadow
+  229:45  warning  Unexpected any. Specify a different type                @typescript-eslint/no-explicit-any
+  230:25  warning  Unexpected any. Specify a different type                @typescript-eslint/no-explicit-any
+  357:46  warning  Unexpected any. Specify a different type                @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/test/components/BugFormModal.vue
+  253:22  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  310:46  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  314:54  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  327:38  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  329:39  warning  '_onError' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/liuyibin/project/promanage-frontend/src/views/test/components/TestCaseFormModal.vue
+  315:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/test/components/TestExecutionModal.vue
+  243:22  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  262:24  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  263:25  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  281:38  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  283:39  warning  '_onError' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  336:26  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  337:27  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/src/views/user/ChangePassword.vue
+   77:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  160:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/liuyibin/project/promanage-frontend/vitest.config.ts
+  6:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 702 problems (15 errors, 687 warnings)
+

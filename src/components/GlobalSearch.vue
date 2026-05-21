@@ -66,7 +66,7 @@
     </div>
 
     <!-- 高级搜索 -->
-    <a-collapse v-model:activeKey="advancedSearchKey" ghost>
+    <a-collapse v-model:active-key="advancedSearchKey" ghost>
       <a-collapse-panel key="advanced" header="高级搜索">
         <a-form layout="vertical">
           <a-form-item label="搜索范围">
@@ -105,7 +105,7 @@
 
     <!-- 搜索结果 -->
     <div v-if="showResults" class="search-results">
-      <a-tabs v-model:activeKey="activeTab" @change="handleTabChange">
+      <a-tabs v-model:active-key="activeTab" @change="handleTabChange">
         <a-tab-pane key="all" :tab="`全部 (${allResults.total})`">
           <SearchResultList
             :results="allResults.list"

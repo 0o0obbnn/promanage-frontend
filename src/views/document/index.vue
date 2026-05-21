@@ -1,315 +1,142 @@
 <template>
   <div class="document-page">
-    <!-- 工具栏 -->
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <a-button type="primary" @click="showCreateModal">
-          <template #icon><FileAddOutlined /></template>
-          新建文档
-        </a-button>
-        <a-button @click="showUploadModal">
-          <template #icon><UploadOutlined /></template>
-          上传文档
-        </a-button>
-        <a-button @click="showCreateFolderModal">
-          <template #icon><FolderAddOutlined /></template>
-          新建文件夹
-        </a-button>
-        <a-dropdown v-if="selectedCount > 0">
-          <a-button>
-            批量操作 ({{ selectedCount }})
-            <DownOutlined />
-          </a-button>
-          <template #overlay>
-            <a-menu>
-              <a-menu-item key="move" @click="showBatchMoveModal">
-                <FolderOutlined /> 移动
-              </a-menu-item>
-              <a-menu-item key="download" @click="handleBatchDownload">
-                <DownloadOutlined /> 下载
-              </a-menu-item>
-              <a-menu-item key="delete" danger @click="handleBatchDelete">
-                <DeleteOutlined /> 删除
-              </a-menu-item>
-            </a-menu>
-          </template>
-        </a-dropdown>
-      </div>
+    <div class="document-page__layout">
+      <!-- Inline Left Rail (Libraries / Favorites / Recent) -->
+      <aside class="document-page__rail">
+        <KbSidebar
+          :active-category="activeCategory"
+          @category-change="handleCategoryChange"
+          @favorite-click="goToDetail"
+          @recent-click="goToDetail"
+          @archive="handleArchive"
+          @settings="handleSettings"
+        />
+      </aside>
 
-      <div class="toolbar-right">
-        <a-input-group compact>
-          <a-select
-            v-model:value="searchScope"
-            style="width: 100px"
-          >
-            <a-select-option value="title">标题</a-select-option>
-            <a-select-option value="content">内容</a-select-option>
-            <a-select-option value="all">全部</a-select-option>
-          </a-select>
-          <a-input-search
-            v-model:value="searchKeyword"
-            placeholder="搜索文档..."
-            style="width: 200px"
-            @search="handleSearch"
+      <!-- Main Content -->
+      <main class="document-page__main">
+        <div class="document-page__bento">
+        <!-- Stats Bar -->
+        <KbStatsBar
+          :total-docs="pagination.total"
+          :new-this-week="18"
+          :collaborating="12"
+          :favorites="23"
+          :search-keyword="searchKeyword"
+          @create="showCreateModal"
+          @search="handleSearchInput"
+        />
+
+        <!-- Toolbar -->
+        <KbToolbar
+          :view-mode="currentViewMode"
+          :total="pagination.total"
+          sort="最近编辑"
+          @view-change="handleViewModeChange"
+          @filter-click="handleFilterClick"
+          @sort-change="handleSortChange"
+        />
+
+        <!-- Weekly Highlight -->
+        <KbHighlight
+          :highlight-docs="highlightDocs"
+          @doc-click="goToDetail"
+          @toggle-fav="toggleFavorite"
+        />
+
+        <!-- Document Grid -->
+        <template v-if="currentViewMode === 'grid'">
+          <KbDocCard
+            v-for="(doc, index) in documentList"
+            :key="doc.id"
+            :doc="doc"
+            :glow="index === 0"
+            :is-favorited="favoritedIds.has(doc.id)"
+            class="document-page__card"
+            @click="goToDetail"
+            @toggle-fav="toggleFavorite"
+            @comment="handleComment"
           />
-        </a-input-group>
-        <a-button @click="showFilterDrawer">
-          <template #icon><FilterOutlined /></template>
-          筛选
-        </a-button>
-        <a-radio-group v-model:value="currentViewMode" button-style="solid" @change="handleViewModeChange">
-          <a-radio-button value="list">
-            <UnorderedListOutlined /> 列表
-          </a-radio-button>
-          <a-radio-button value="grid">
-            <AppstoreOutlined /> 网格
-          </a-radio-button>
-          <a-radio-button value="tree">
-            <PartitionOutlined /> 树形
-          </a-radio-button>
-        </a-radio-group>
-      </div>
-    </div>
+        </template>
 
-    <!-- 内容区域 -->
-    <div class="content-wrapper">
-      <!-- 左侧文件夹树 -->
-      <div v-if="showFolderTree" class="folder-sidebar">
-        <div class="sidebar-header">
-          <span>文件夹</span>
-          <a-button type="text" size="small" @click="showFolderTree = false">
-            <template #icon><CloseOutlined /></template>
-          </a-button>
-        </div>
-        <a-tree
-          v-model:selectedKeys="selectedFolderKeys"
-          :tree-data="folderTreeData"
-          :field-names="{ key: 'id', title: 'name', children: 'children' }"
-          @select="handleFolderSelect"
-        >
-          <template #title="{ name, documentCount }">
-            <span>{{ name }} <span class="folder-count">({{ documentCount }})</span></span>
-          </template>
-        </a-tree>
-      </div>
-
-      <!-- 主内容区 -->
-      <div class="main-content">
-        <!-- 面包屑 -->
-        <div v-if="currentFolderPath" class="breadcrumb">
-          <a-breadcrumb>
-            <a-breadcrumb-item>
-              <a @click="handleFolderSelect([])">全部文档</a>
-            </a-breadcrumb-item>
-            <a-breadcrumb-item v-for="folder in currentFolderPath" :key="folder.id">
-              <a @click="handleFolderSelect([folder.id])">{{ folder.name }}</a>
-            </a-breadcrumb-item>
-          </a-breadcrumb>
-        </div>
-
-        <!-- 筛选标签 -->
-        <div v-if="hasActiveFilters" class="filter-tags">
-          <a-tag
-            v-for="filter in activeFilters"
-            :key="filter.key"
-            closable
-            @close="removeFilter(filter.key)"
+        <!-- List View -->
+        <BentoCell v-else :col-span="12" class="document-page__list">
+          <a-table
+            :columns="columns"
+            :data-source="documentList"
+            :pagination="false"
+            :loading="loading"
+            row-key="id"
+            @change="handleTableChange"
           >
-            {{ filter.label }}: {{ filter.value }}
-          </a-tag>
-          <a-button type="link" size="small" @click="clearAllFilters">
-            清空筛选
-          </a-button>
-        </div>
-
-        <!-- 文档列表 -->
-        <a-spin :spinning="loading">
-          <!-- 列表视图 -->
-          <div v-if="currentViewMode === 'list'" class="list-view">
-            <a-table
-              :columns="columns"
-              :data-source="documentList"
-              :pagination="false"
-              :row-selection="rowSelection"
-              :loading="loading"
-              row-key="id"
-              @change="handleTableChange"
-            >
-              <template #bodyCell="{ column, record }">
-                <template v-if="column.key === 'name'">
-                  <div class="document-name">
-                    <component :is="getFileIcon(record.fileType)" class="file-icon" />
-                    <a @click="goToDetail(record.id)">{{ record.name }}</a>
-                    <a-tag v-if="record.isTemplate" color="blue">模板</a-tag>
-                  </div>
-                </template>
-                <template v-else-if="column.key === 'size'">
-                  {{ formatFileSize(record.size) }}
-                </template>
-                <template v-else-if="column.key === 'priority'">
-                  <a-tag v-if="record.priority === 1" color="green">低</a-tag>
-                  <a-tag v-else-if="record.priority === 2" color="orange">中</a-tag>
-                  <a-tag v-else-if="record.priority === 3" color="red">高</a-tag>
-                </template>
-                <template v-else-if="column.key === 'tags'">
-                  <a-tag v-for="tag in record.tags" :key="tag" color="blue">
-                    {{ tag }}
-                  </a-tag>
-                </template>
-                <template v-else-if="column.key === 'status'">
-                  <a-tag v-if="record.status === 'DRAFT'" color="orange">草稿</a-tag>
-                  <a-tag v-else-if="record.status === 'UNDER_REVIEW'" color="blue">审核中</a-tag>
-                  <a-tag v-else-if="record.status === 'APPROVED'" color="green">已批准</a-tag>
-                  <a-tag v-else-if="record.status === 'ARCHIVED'" color="gray">已归档</a-tag>
-                  <a-tag v-else-if="record.status === 'DEPRECATED'" color="red">已废弃</a-tag>
-                </template>
-                <template v-else-if="column.key === 'author'">
-                  <div class="author-cell">
-                    <a-avatar :src="record.author.avatar" :size="24">
-                      {{ record.author.name.charAt(0) }}
-                    </a-avatar>
-                    <span>{{ record.author.name }}</span>
-                  </div>
-                </template>
-                <template v-else-if="column.key === 'createdAt'">
-                  {{ formatDate(record.createdAt) }}
-                </template>
-                <template v-else-if="column.key === 'updatedAt'">
-                  {{ formatDate(record.updatedAt) }}
-                </template>
-                <template v-else-if="column.key === 'actions'">
-                  <a-space>
-                    <a-button type="link" size="small" @click="handleDownload(record)">
-                      下载
-                    </a-button>
-                    <a-dropdown>
-                      <a-button type="link" size="small">
-                        更多 <DownOutlined />
-                      </a-button>
-                      <template #overlay>
-                        <a-menu>
-                          <a-menu-item @click="handleShare(record)">
-                            <ShareAltOutlined /> 分享
-                          </a-menu-item>
-                          <a-menu-item @click="handleMove(record)">
-                            <FolderOutlined /> 移动
-                          </a-menu-item>
-                          <a-menu-item @click="handleCopy(record)">
-                            <CopyOutlined /> 复制
-                          </a-menu-item>
-                          <a-menu-divider />
-                          <a-menu-item danger @click="handleDelete(record)">
-                            <DeleteOutlined /> 删除
-                          </a-menu-item>
-                        </a-menu>
-                      </template>
-                    </a-dropdown>
-                  </a-space>
-                </template>
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'name'">
+                <div class="document-page__list-name">
+                  <component :is="getFileIcon(record.fileType)" class="document-page__list-icon" />
+                  <a @click="goToDetail(record.id)">{{ record.name }}</a>
+                </div>
               </template>
-            </a-table>
-          </div>
-
-          <!-- 树形视图 -->
-          <div v-else-if="currentViewMode === 'tree'" class="tree-view">
-            <a-tree
-              :tree-data="documentTreeData"
-              :field-names="{ title: 'name', key: 'id', children: 'children' }"
-              show-line
-              @select="handleTreeSelect"
-            >
-              <template #title="{ name, fileType, isLeaf }">
-                <span v-if="isLeaf" class="tree-doc-item">
-                  <component :is="getFileIcon(fileType)" class="tree-doc-icon" />
-                  {{ name }}
-                </span>
-                <span v-else class="tree-folder-item">
-                  <FolderOutlined class="tree-folder-icon" />
-                  {{ name }}
+              <template v-else-if="column.key === 'author'">
+                <div class="document-page__list-author">
+                  <a-avatar :src="record.author?.avatar" :size="24">
+                    {{ record.author?.name?.charAt(0) }}
+                  </a-avatar>
+                  <span>{{ record.author?.name }}</span>
+                </div>
+              </template>
+              <template v-else-if="column.key === 'tags'">
+                <span
+                  v-for="tag in record.tags?.slice(0, 2)"
+                  :key="tag"
+                  class="document-page__list-tag"
+                >
+                  {{ tag }}
                 </span>
               </template>
-            </a-tree>
-          </div>
-
-          <!-- 网格视图 -->
-          <div v-else-if="currentViewMode === 'grid'" class="grid-view">
-            <div class="document-grid">
-              <div
-                v-for="doc in documentList"
-                :key="doc.id"
-                class="document-card"
-                :class="{ selected: selectedDocumentIds.includes(doc.id) }"
-                @click="handleCardClick(doc)"
-              >
-                <a-checkbox
-                  :checked="selectedDocumentIds.includes(doc.id)"
-                  class="card-checkbox"
-                  @click.stop
-                  @change="() => documentStore.toggleDocumentSelect(doc.id)"
-                />
-                <div class="card-preview" @click.stop="goToDetail(doc.id)">
-                  <component :is="getFileIcon(doc.fileType)" class="preview-icon" />
-                </div>
-                <div class="card-info">
-                  <div class="card-title" :title="doc.name">
-                    {{ doc.name }}
-                    <a-tag v-if="doc.isTemplate" color="blue" size="small">模板</a-tag>
-                  </div>
-                  <div class="card-meta">
-                    <span>{{ formatFileSize(doc.size) }}</span>
-                    <span>{{ formatDate(doc.createdAt) }}</span>
-                  </div>
-                  <div class="card-tags">
-                    <a-tag v-for="tag in doc.tags.slice(0, 2)" :key="tag" size="small">
-                      {{ tag }}
-                    </a-tag>
-                  </div>
-                  <div class="card-status">
-                    <a-tag v-if="doc.status === 'DRAFT'" color="orange">草稿</a-tag>
-                    <a-tag v-else-if="doc.status === 'UNDER_REVIEW'" color="blue">审核中</a-tag>
-                    <a-tag v-else-if="doc.status === 'APPROVED'" color="green">已批准</a-tag>
-                    <a-tag v-else-if="doc.status === 'ARCHIVED'" color="gray">已归档</a-tag>
-                    <a-tag v-else-if="doc.status === 'DEPRECATED'" color="red">已废弃</a-tag>
-                  </div>
-                </div>
-                <div class="card-actions">
-                  <a-button type="text" size="small" @click.stop="handleDownload(doc)">
-                    <DownloadOutlined />
+              <template v-else-if="column.key === 'updatedAt'">
+                {{ formatDate(record.updatedAt) }}
+              </template>
+              <template v-else-if="column.key === 'actions'">
+                <a-space>
+                  <a-button type="link" size="small" @click="handleDownload(record)">
+                    下载
                   </a-button>
                   <a-dropdown>
-                    <a-button type="text" size="small" @click.stop>
-                      <EllipsisOutlined />
+                    <a-button type="link" size="small">
+                      更多 <DownOutlined />
                     </a-button>
                     <template #overlay>
                       <a-menu>
-                        <a-menu-item @click="handleShare(doc)">
+                        <a-menu-item @click="handleShare(record)">
                           <ShareAltOutlined /> 分享
                         </a-menu-item>
-                        <a-menu-item @click="handleMove(doc)">
-                          <FolderOutlined /> 移动
-                        </a-menu-item>
-                        <a-menu-divider />
-                        <a-menu-item danger @click="handleDelete(doc)">
+                        <a-menu-item danger @click="handleDelete(record)">
                           <DeleteOutlined /> 删除
                         </a-menu-item>
                       </a-menu>
                     </template>
                   </a-dropdown>
-                </div>
-              </div>
-            </div>
-          </div>
+                </a-space>
+              </template>
+            </template>
+          </a-table>
+        </BentoCell>
 
-          <!-- 空状态 -->
-          <a-empty v-if="!loading && documentList.length === 0" description="暂无文档">
+        <!-- Empty State -->
+        <BentoCell
+          v-if="!loading && documentList.length === 0"
+          :col-span="12"
+          class="document-page__empty"
+        >
+          <a-empty description="暂无文档">
             <a-button type="primary" @click="showCreateModal">
               新建文档
             </a-button>
           </a-empty>
-        </a-spin>
+        </BentoCell>
 
-        <!-- 分页 -->
-        <div v-if="pagination.total > 0" class="pagination-wrapper">
+        <!-- Pagination -->
+        <BentoCell v-if="pagination.total > 0" :col-span="12" class="document-page__pagination">
           <a-pagination
             v-model:current="pagination.page"
             v-model:page-size="pagination.pageSize"
@@ -318,57 +145,22 @@
             :show-total="(total: number) => `共 ${total} 个文档`"
             @change="handlePageChange"
           />
+        </BentoCell>
         </div>
-      </div>
+      </main>
     </div>
 
-    <!-- 新建文档模态框 -->
+    <!-- Modals -->
     <CreateDocumentModal
-      v-model:open="createModalVisible"
+      v-model:visible="createModalVisible"
       @success="handleCreateSuccess"
-    />
-
-    <!-- 上传模态框 -->
-    <UploadModal
-      v-model:open="uploadModalVisible"
-      @success="handleUploadSuccess"
-    />
-
-    <!-- 筛选抽屉 -->
-    <FilterDrawer
-      v-model:open="filterDrawerVisible"
-      :filters="queryParams"
-      @apply="handleFilterApply"
-    />
-
-    <!-- 文件夹模态框 -->
-    <FolderModal
-      v-model:open="folderModalVisible"
-      :folder="currentFolder"
-      :folders="folders"
-      @success="handleFolderSuccess"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import {
-  FileAddOutlined,
-  UploadOutlined,
-  FolderAddOutlined,
-  DownOutlined,
-  FilterOutlined,
-  UnorderedListOutlined,
-  AppstoreOutlined,
-  PartitionOutlined,
-  CloseOutlined,
-  DownloadOutlined,
-  DeleteOutlined,
-  ShareAltOutlined,
-  FolderOutlined,
-  CopyOutlined,
-  EllipsisOutlined,
   FileTextOutlined,
   FilePdfOutlined,
   FileWordOutlined,
@@ -376,40 +168,102 @@ import {
   FilePptOutlined,
   FileImageOutlined,
   FileZipOutlined,
-  FileOutlined
+  FileOutlined,
+  DownOutlined,
+  ShareAltOutlined,
+  DeleteOutlined
 } from '@ant-design/icons-vue'
+import { Modal, message } from 'ant-design-vue'
 import { useDocumentView } from '@/composables/useDocumentView'
-import type { FileType } from '@/types/document'
+import type { FileType, Document } from '@/types/document'
+import BentoCell from '@/components/bento/BentoCell.vue'
 import CreateDocumentModal from '@/components/document/CreateDocumentModal.vue'
-import UploadModal from '@/components/document/UploadModal.vue'
-import FilterDrawer from '@/components/document/FilterDrawer.vue'
-import FolderModal from '@/components/document/FolderModal.vue'
+import KbSidebar from './components/KbSidebar.vue'
+import KbStatsBar from './components/KbStatsBar.vue'
+import KbToolbar from './components/KbToolbar.vue'
+import KbHighlight from './components/KbHighlight.vue'
+import KbDocCard from './components/KbDocCard.vue'
 import dayjs from 'dayjs'
 
-const view = useDocumentView()
+const {
+  documentList,
+  loading,
+  pagination,
+  searchKeyword,
+  createModalVisible,
+  currentViewMode,
+  handleSearch,
+  showCreateModal,
+  handleViewModeChange: originalViewModeChange,
+  handleTableChange,
+  handlePageChange,
+  goToDetail,
+  handleDownload,
+  handleDelete,
+  handleShare,
+  handleCreateSuccess
+} = useDocumentView()
 
-// 表格列配置（View-specific presentation）
-const columns = [
-  { title: '文档名称', key: 'name', dataIndex: 'name', width: 300, ellipsis: true, sorter: true },
-  { title: '大小', key: 'size', dataIndex: 'size', width: 100, sorter: true },
-  { title: '优先级', key: 'priority', dataIndex: 'priority', width: 100 },
-  { title: '标签', key: 'tags', dataIndex: 'tags', width: 200 },
-  { title: '状态', key: 'status', dataIndex: 'status', width: 120 },
-  { title: '上传者', key: 'author', dataIndex: 'author', width: 150 },
-  { title: '上传时间', key: 'createdAt', dataIndex: 'createdAt', width: 180, sorter: true },
-  { title: '更新时间', key: 'updatedAt', dataIndex: 'updatedAt', width: 180, sorter: true },
-  { title: '操作', key: 'actions', width: 150, fixed: 'right' }
+// Local state
+const activeCategory = ref('all')
+const favoritedIds = ref(new Set<number>([1, 2, 3]))
+
+// Highlight docs (mock data based on prototype)
+const highlightDocs = [
+  {
+    id: 101,
+    title: 'Phoenix 项目 PRD v2.1',
+    description: '本文档详述了 Phoenix 核心引擎的重构路线图。包含新的数据持久化层设计、多区域延迟优化以及与旧版 API 的兼容性方案。',
+    type: 'PRD',
+    typeBg: 'rgba(137, 206, 255, 0.15)',
+    typeColor: '#89ceff',
+    accentColor: '#a78bfa',
+    authorName: '李晓明',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=lxm',
+    viewCount: 142,
+    commentCount: 18,
+    isFavorited: true
+  },
+  {
+    id: 102,
+    title: '新版工作台视觉规范',
+    description: '重新定义了 ProManage 2026 的色彩系统与网格系统。重点在于提升高密度数据场景下的信息辨识度。',
+    type: 'DESIGN',
+    typeBg: 'rgba(167, 139, 250, 0.15)',
+    typeColor: '#a78bfa',
+    accentColor: '#a78bfa',
+    authorName: '陈雅琪',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=cyq',
+    viewCount: 208,
+    commentCount: 24,
+    isFavorited: false
+  },
+  {
+    id: 103,
+    title: 'Hermes Agent API 接口规范',
+    description: '针对边缘计算节点的通信协议升级说明。涵盖了 gRPC 流式传输实现细节及异常熔断机制。',
+    type: 'API',
+    typeBg: 'rgba(93, 230, 255, 0.15)',
+    typeColor: '#5de6ff',
+    accentColor: '#5de6ff',
+    authorName: '张建国',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=zgj',
+    viewCount: 95,
+    commentCount: 12,
+    isFavorited: false
+  }
 ]
 
-// 行选择配置
-const rowSelection = {
-  selectedRowKeys: view.selectedDocumentIds,
-  onChange: (selectedKeys: number[]) => {
-    view.selectedDocumentIds.value = selectedKeys
-  }
-}
+// Table columns for list view
+const columns = [
+  { title: '文档名称', key: 'name', dataIndex: 'name', width: 300, ellipsis: true, sorter: true },
+  { title: '作者', key: 'author', dataIndex: 'author', width: 140 },
+  { title: '标签', key: 'tags', dataIndex: 'tags', width: 180 },
+  { title: '更新时间', key: 'updatedAt', dataIndex: 'updatedAt', width: 160, sorter: true },
+  { title: '操作', key: 'actions', width: 140, fixed: 'right' }
+]
 
-// 获取文件图标（View-specific icon mapping）
+// Icon mapping
 const getFileIcon = (fileType: FileType) => {
   const iconMap: Record<FileType, any> = {
     PDF: FilePdfOutlined,
@@ -425,254 +279,226 @@ const getFileIcon = (fileType: FileType) => {
   return iconMap[fileType] || FileTextOutlined
 }
 
-// 格式化文件大小
-const formatFileSize = (bytes: number): string => {
-  if (bytes === 0) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i]
-}
-
-// 格式化日期
+// Format date
 const formatDate = (date: string): string => {
   return dayjs(date).format('YYYY-MM-DD HH:mm')
+}
+
+const handleViewModeChange = (mode: 'grid' | 'list') => {
+  currentViewMode.value = mode
+  originalViewModeChange()
+}
+
+// Event handlers
+const handleSearchInput = (keyword: string) => {
+  searchKeyword.value = keyword
+  handleSearch()
+}
+
+const handleCategoryChange = (key: string) => {
+  activeCategory.value = key
+  // Map category to filter params
+  const categoryMap: Record<string, string | undefined> = {
+    all: undefined,
+    prd: 'PRD',
+    design: 'DESIGN',
+    tech: 'TECH',
+    meeting: 'MEETING'
+  }
+  // This would integrate with actual category filtering
+  message.info(`切换到分类: ${key}`)
+}
+
+const handleFilterClick = (key: string) => {
+  message.info(`打开筛选: ${key}`)
+}
+
+const handleSortChange = (sort: string) => {
+  message.info(`排序: ${sort}`)
+}
+
+const toggleFavorite = (id: number) => {
+  if (favoritedIds.value.has(id)) {
+    favoritedIds.value.delete(id)
+  } else {
+    favoritedIds.value.add(id)
+  }
+}
+
+const handleComment = (id: number) => {
+  goToDetail(id)
+}
+
+const handleArchive = () => {
+  message.info('归档功能')
+}
+
+const handleSettings = () => {
+  message.info('系统设置')
 }
 </script>
 
 <style scoped lang="scss">
 .document-page {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-family: 'Inter', sans-serif;
 
-  .toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: var(--space-4) var(--space-6);
-    background: var(--bg-secondary);
-    border-bottom: 1px solid var(--border-subtle);
+  &__layout {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
 
-    .toolbar-left,
-    .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+  &__rail {
+    position: sticky;
+    top: 96px; /* layout header 64 + content padding 32 */
+    max-height: calc(100vh - 96px - 32px);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-container-low);
+  }
+
+  &__main {
+    min-width: 0; /* allow grid items to shrink below content size */
+  }
+
+  &__bento {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+
+  &__card {
+    grid-column: span 4;
+  }
+
+  &__list {
+    padding: 20px;
+
+    :deep(.ant-table) {
+      background: transparent;
+    }
+
+    :deep(.ant-table-thead > tr > th) {
+      background: var(--surface-container-high);
+      color: var(--text-tertiary);
+      border-bottom: 1px solid var(--outline-variant);
+      font-family: var(--font-mono-label);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    :deep(.ant-table-tbody > tr > td) {
+      border-bottom: 1px solid var(--outline-variant);
+      color: var(--text-secondary);
+    }
+
+    :deep(.ant-table-tbody > tr:hover > td) {
+      background: rgba(137, 206, 255, 0.04);
     }
   }
 
-  .content-wrapper {
-    flex: 1;
+  &__list-name {
     display: flex;
-    overflow: hidden;
+    align-items: center;
+    gap: 8px;
 
-    .folder-sidebar {
-      width: 260px;
-      background: var(--bg-secondary);
-      border-right: 1px solid var(--border-subtle);
-      overflow-y: auto;
+    a {
+      color: var(--text-primary);
+    }
+  }
 
-      .sidebar-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: var(--space-4);
-        border-bottom: 1px solid var(--border-subtle);
-        font-weight: var(--font-weight-medium);
-        color: var(--text-primary);
-      }
+  &__list-icon {
+    font-size: 18px;
+    color: var(--primary);
+  }
 
-      .folder-count {
-        color: var(--text-muted);
-        font-size: var(--font-size-xs);
+  &__list-author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__list-tag {
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    margin-right: 4px;
+  }
+
+  &__empty {
+    padding: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  &__pagination {
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+
+    :deep(.ant-pagination-item) {
+      background: var(--surface);
+      border-color: var(--outline-variant);
+
+      a {
+        color: var(--text-secondary);
       }
     }
 
-    .main-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+    :deep(.ant-pagination-item-active) {
+      background: #a78bfa;
+      border-color: #a78bfa;
 
-      .breadcrumb {
-        padding: var(--space-3) var(--space-6);
-        background: var(--bg-secondary);
-        border-bottom: 1px solid var(--border-subtle);
-      }
-
-      .filter-tags {
-        padding: var(--space-3) var(--space-6);
-        background: var(--bg-secondary);
-        border-bottom: 1px solid var(--border-subtle);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-
-      .list-view {
-        flex: 1;
-        background: var(--bg-secondary);
-        padding: var(--space-6);
-        overflow-y: auto;
-
-        :deep(.ant-table) {
-          background: transparent;
-        }
-
-        :deep(.ant-table-thead > tr > th) {
-          background: var(--bg-tertiary);
-          color: var(--text-tertiary);
-          border-bottom: 1px solid var(--border-subtle);
-        }
-
-        :deep(.ant-table-tbody > tr > td) {
-          border-bottom: 1px solid var(--border-subtle);
-          color: var(--text-secondary);
-        }
-
-        :deep(.ant-table-tbody > tr:hover > td) {
-          background: rgba(34, 211, 238, 0.04);
-        }
-
-        .document-name {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-
-          .file-icon {
-            font-size: 18px;
-            color: var(--accent-primary);
-          }
-
-          a {
-            color: var(--text-primary);
-          }
-        }
-
-        .author-cell {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-      }
-
-      .grid-view {
-        flex: 1;
-        padding: var(--space-6);
-        overflow-y: auto;
-
-        .document-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-          gap: 16px;
-
-          .document-card {
-            position: relative;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            padding: var(--space-4);
-            cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-
-            &:hover {
-              box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-              transform: translateY(-2px);
-              border-color: var(--border-default);
-
-              .card-actions {
-                opacity: 1;
-              }
-            }
-
-            &.selected {
-              border-color: var(--accent-primary);
-              background: rgba(34, 211, 238, 0.06);
-            }
-
-            .card-checkbox {
-              position: absolute;
-              top: 12px;
-              left: 12px;
-              z-index: 1;
-            }
-
-            .card-preview {
-              display: flex;
-              justify-content: center;
-              align-items: center;
-              height: 120px;
-              margin-bottom: 12px;
-              border-radius: var(--radius-md);
-              background: var(--bg-tertiary);
-
-              .preview-icon {
-                font-size: 64px;
-                color: var(--accent-primary);
-                opacity: 0.5;
-              }
-            }
-
-            .card-info {
-              .card-title {
-                font-weight: var(--font-weight-medium);
-                margin-bottom: 8px;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                color: var(--text-primary);
-              }
-
-              .card-meta {
-                display: flex;
-                justify-content: space-between;
-                font-size: var(--font-size-xs);
-                color: var(--text-muted);
-                margin-bottom: 8px;
-              }
-
-              .card-tags {
-                display: flex;
-                gap: 4px;
-                flex-wrap: wrap;
-                margin-bottom: 8px;
-              }
-
-              .card-status {
-                .ant-tag {
-                  font-size: var(--font-size-xs);
-                  margin-right: 4px;
-                }
-              }
-            }
-
-            .card-actions {
-              position: absolute;
-              top: 12px;
-              right: 12px;
-              display: flex;
-              gap: 4px;
-              opacity: 0;
-              transition: opacity 0.3s;
-            }
-          }
-        }
-      }
-
-      .pagination-wrapper {
-        padding: var(--space-4) var(--space-6);
-        background: var(--bg-secondary);
-        border-top: 1px solid var(--border-subtle);
-        display: flex;
-        justify-content: center;
+      a {
+        color: #2c1600;
       }
     }
+
+    :deep(.ant-pagination-prev, .ant-pagination-next) {
+      .ant-pagination-item-link {
+        background: var(--surface);
+        border-color: var(--outline-variant);
+        color: var(--text-secondary);
+      }
+    }
+
+    :deep(.ant-select-selector) {
+      background: var(--surface) !important;
+      border-color: var(--outline-variant) !important;
+      color: var(--text-secondary) !important;
+    }
+  }
+}
+
+@media (max-width: 1280px) {
+  .document-page__card {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 1024px) {
+  .document-page__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .document-page__rail {
+    position: relative;
+    top: 0;
+    max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .document-page__card {
+    grid-column: span 12;
   }
 }
 </style>

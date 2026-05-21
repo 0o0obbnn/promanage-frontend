@@ -14,6 +14,9 @@ import 'ant-design-vue/dist/reset.css'
 // 全局样式
 import '@/assets/styles/global.scss'
 
+// 国际化
+import i18n from './locales'
+
 // 懒加载指令
 import { setupLazyLoad } from './directives/lazyLoad'
 // 安全输入指令
@@ -29,6 +32,7 @@ setupRouterGuards(router)
 app.use(router)
 app.use(pinia)
 app.use(Ant)
+app.use(i18n)
 
 // 注册懒加载指令
 setupLazyLoad(app)
@@ -39,43 +43,16 @@ setupSafeInput(app)
 import performancePlugin from './plugins/performance'
 app.use(performancePlugin)
 
+// 注册监控与错误报告插件
+import monitorPlugin from './plugins/monitor'
+app.use(monitorPlugin)
+
 // 注册 Service Worker
 import { registerServiceWorker } from './utils/serviceWorker'
 
 // 只在生产环境注册 Service Worker
 if (import.meta.env.PROD) {
   registerServiceWorker()
-}
-
-// 全局错误处理
-app.config.errorHandler = (err, instance, info) => {
-  console.error('Global error:', err, info)
-  
-  // 上报到监控系统
-  if (import.meta.env.PROD) {
-    // TODO: 集成 Sentry 或其他监控服务
-    // Sentry.captureException(err, {
-    //   contexts: {
-    //     vue: {
-    //       componentName: instance?.$options.name,
-    //       propsData: instance?.$props,
-    //       info
-    //     }
-    //   }
-    // })
-  }
-  
-  // 显示用户友好的错误提示
-  import('ant-design-vue').then(({ message }) => {
-    message.error('应用发生错误，请刷新页面重试')
-  })
-}
-
-// 全局警告处理
-app.config.warnHandler = (msg, instance, trace) => {
-  if (import.meta.env.DEV) {
-    console.warn('Vue warning:', msg, trace)
-  }
 }
 
 // 生产环境禁用console
@@ -86,5 +63,10 @@ if (import.meta.env.PROD) {
   // 保留 console.warn 和 console.error 用于错误追踪
 }
 
+// 初始化北极星埋点 SDK
+import { telemetry } from '@/services/telemetry'
+telemetry.init({ endpoint: import.meta.env.VITE_TELEMETRY_ENDPOINT ?? '/api/events/batch' })
+
 // 挂载应用
 app.mount('#app')
+

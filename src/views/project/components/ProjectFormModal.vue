@@ -64,10 +64,10 @@
 
       <a-form-item label="项目颜色" name="color">
         <a-input
+          id="project-color-input"
           v-model:value="formData.color"
           type="color"
           style="width: 100px; padding: 0; cursor: pointer;"
-          id="project-color-input"
           aria-label="选择项目颜色"
         />
       </a-form-item>

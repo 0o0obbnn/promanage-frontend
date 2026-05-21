@@ -50,34 +50,6 @@
         </a-col>
       </a-row>
 
-      <a-divider />
-
-      <!-- 图表展示 -->
-      <a-row :gutter="16">
-        <!-- 任务进度图 -->
-        <a-col :xs="24" :lg="12">
-          <TaskProgressChart
-            v-if="statistics"
-            :total-tasks="statistics.totalTasks"
-            :completed-tasks="statistics.completedTasks"
-            :in-progress-tasks="statistics.inProgressTasks"
-          />
-        </a-col>
-
-        <!-- 成员贡献图 -->
-        <a-col :xs="24" :lg="12">
-          <MemberContributionChart
-            v-if="memberContributions.length > 0"
-            :data="memberContributions"
-          />
-          <a-empty
-            v-else
-            description="暂无成员贡献数据"
-            :image="Empty.PRESENTED_IMAGE_SIMPLE"
-          />
-        </a-col>
-      </a-row>
-
       <!-- 其他统计信息 -->
       <a-divider />
       <a-row :gutter="16">
@@ -101,17 +73,6 @@
             </template>
           </a-statistic>
         </a-col>
-        <a-col :xs="24" :sm="8">
-          <a-statistic
-            title="平均任务完成率"
-            :value="avgTaskCompletionRate"
-            suffix="%"
-          >
-            <template #prefix>
-              <BarChartOutlined />
-            </template>
-          </a-statistic>
-        </a-col>
       </a-row>
     </a-spin>
   </a-card>
@@ -119,20 +80,16 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { Empty } from 'ant-design-vue'
 import {
   CheckCircleOutlined,
   CheckOutlined,
   SyncOutlined,
   RiseOutlined,
   FileTextOutlined,
-  TeamOutlined,
-  BarChartOutlined
+  TeamOutlined
 } from '@ant-design/icons-vue'
 import type { ProjectStatistics } from '@/types/project'
 import { getProjectStatistics } from '@/api/modules/project'
-import TaskProgressChart from '@/components/charts/TaskProgressChart.vue'
-import MemberContributionChart from '@/components/charts/MemberContributionChart.vue'
 
 /**
  * 组件属性
@@ -148,17 +105,6 @@ const loading = ref(false)
 const statistics = ref<ProjectStatistics | null>(null)
 
 /**
- * 成员贡献数据(模拟数据,实际应从API获取)
- */
-const memberContributions = ref([
-  { name: '张三', taskCount: 15, completedCount: 12 },
-  { name: '李四', taskCount: 12, completedCount: 10 },
-  { name: '王五', taskCount: 10, completedCount: 8 },
-  { name: '赵六', taskCount: 8, completedCount: 7 },
-  { name: '钱七', taskCount: 6, completedCount: 5 }
-])
-
-/**
  * 计算完成率
  */
 const completionRate = computed(() => {
@@ -166,20 +112,6 @@ const completionRate = computed(() => {
     return 0
   }
   return Math.round((statistics.value.completedTasks / statistics.value.totalTasks) * 100)
-})
-
-/**
- * 计算平均任务完成率
- */
-const avgTaskCompletionRate = computed(() => {
-  if (memberContributions.value.length === 0) {
-    return 0
-  }
-  const totalRate = memberContributions.value.reduce((sum, member) => {
-    const rate = member.taskCount > 0 ? (member.completedCount / member.taskCount) * 100 : 0
-    return sum + rate
-  }, 0)
-  return Math.round(totalRate / memberContributions.value.length)
 })
 
 /**

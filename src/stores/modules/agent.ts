@@ -7,7 +7,7 @@ import type {
   WhatIfScenario,
   CotNode,
   SubAgent,
-  HermesSkill
+  AgentSkill
 } from '@/types/agent'
 
 export const useAgentStore = defineStore('agent', () => {
@@ -20,7 +20,7 @@ export const useAgentStore = defineStore('agent', () => {
   const isThinking = ref(false)
   const chatHistory = ref<ChatMessage[]>([])
 
-  // --- Hermes 核心引擎状态 ---
+  // --- AI 核心引擎状态 ---
   const mainStatus = ref<'idle' | 'thinking' | 'executing' | 'waiting_approval' | 'recovering'>('idle')
   
   // 融合工作台新状态
@@ -28,7 +28,7 @@ export const useAgentStore = defineStore('agent', () => {
   const copilotState = ref<'idle' | 'thinking' | 'waiting_approval' | 'completed'>('idle')
   
   // 今日晨间简报与反模式状态
-  const dailyPulseBrief = ref<string>('早安，项目经理！今天项目整体健康度为 94%。昨夜 Hermes 自动协助开发人员自愈了 2 个白屏崩溃 Bug；目前有 1 项付款需求亟待拆解。')
+  const dailyPulseBrief = ref<string>('早安，项目经理！今天项目整体健康度为 94%。昨夜 AI 自动协助开发人员自愈了 2 个白屏崩溃 Bug；目前有 1 项付款需求亟待拆解。')
   const antiPatterns = ref<Array<{ id: string; type: string; title: string; desc: string; severity: 'Red' | 'Yellow' }>>([
     { id: 'ap-1', type: 'Scope Creep', title: '需求漫灌', desc: '本周期需求量超出前端开发承诺容量的 150%。', severity: 'Yellow' },
     { id: 'ap-2', type: 'Parallel Explosion', title: '并行爆炸', desc: '核心开发人员“阿伟”同时负责了超过 4 个并行高优里程碑。', severity: 'Red' }
@@ -46,7 +46,7 @@ export const useAgentStore = defineStore('agent', () => {
   const cotSteps = cotTree // Alias for test compatibility
 
   // 2. 拥有的自进化技能树
-  const skills = ref<HermesSkill[]>([
+  const skills = ref<AgentSkill[]>([
     { id: 'e2e-crash-recovery', name: 'E2E 崩溃自愈排查', description: '分析 Playwright 测试报告，截图并智能定位 UI 元素碰撞，自动分配给匹配的开发。', status: 'active', triggerType: 'Event', lastRun: '2小时前' },
     { id: 'batch-assign-bugs', name: '跨模块 Bug 批量分拨', description: '自动比对缺陷描述与团队人员技术画像，执行最优人员匹配和一键批量派发。', status: 'active', triggerType: 'Manual', lastRun: '1天前' },
     { id: 'perf-lighthouse-watch', name: '性能衰退自动拦截', description: '定时夜间审计 Lighthouse 分数，若发生超过 10% 的衰减，则自动截屏、归档并发出警报。', status: 'active', triggerType: 'Cron', lastRun: '今天凌晨' }
@@ -561,7 +561,7 @@ export const useAgentStore = defineStore('agent', () => {
         type: 'success',
         nodeType: 'success',
         label: '授权任务发布与合并执行成功！',
-        details: 'Hermes 协作流程执行完毕。所有监控指标正常，技能进化闭环沉淀。',
+        details: 'AI 协作流程执行完毕。所有监控指标正常，技能进化闭环沉淀。',
         status: 'success'
       })
     } else {
@@ -580,7 +580,7 @@ export const useAgentStore = defineStore('agent', () => {
     toggleAgent,
     addMessage,
     sendMessage,
-    // Hermes 核心
+    // AI 核心
     mainStatus,
     activeRole,
     copilotState,

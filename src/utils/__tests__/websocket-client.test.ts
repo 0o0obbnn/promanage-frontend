@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { WebSocketClient, WebSocketMessageType, createWebSocketClient } from './websocket-client'
+import { WebSocketClient, WebSocketMessageType, createWebSocketClient } from '../websocket-client'
 
 // Mock WebSocket
 class MockWebSocket {

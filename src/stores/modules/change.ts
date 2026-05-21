@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import request from '@/api/request'
+import { changeApi } from '@/api/modules/change'
 import type { Result } from '@/types/result'
 import { ok, err } from '@/types/result'
+import { telemetry, EventName } from '@/services/telemetry'
+import type { PageResult } from '@/types/global'
 import type {
   ChangeRequest,
   ChangeQueryParams,
@@ -22,13 +24,12 @@ export const useChangeStore = defineStore('change', () => {
 
   const total = computed(() => statistics.value?.total || 0)
 
-  async function fetchChanges(params?: Partial<ChangeQueryParams>): Promise<Result<any, string>> {
+  async function fetchChanges(params?: Partial<ChangeQueryParams>): Promise<Result<PageResult<ChangeRequest>, string>> {
     loading.value = true
     try {
       const merged = { ...queryParams.value, ...params }
-      const res = await request.get('/api/v1/changes', { params: merged })
-      const list = (res as any)?.list || []
-      changes.value = list
+      const res = await changeApi.list(merged)
+      changes.value = res.list || []
       return ok(res)
     } catch (e) {
       console.error('Fetch changes failed:', e)
@@ -40,8 +41,8 @@ export const useChangeStore = defineStore('change', () => {
 
   async function fetchStatistics(): Promise<Result<ChangeStatistics, string>> {
     try {
-      const res = await request.get('/api/v1/changes/statistics')
-      statistics.value = res as unknown as ChangeStatistics
+      const res = await changeApi.statistics()
+      statistics.value = res
       return ok(statistics.value)
     } catch (e) {
       console.error('Fetch change statistics failed:', e)
@@ -51,7 +52,8 @@ export const useChangeStore = defineStore('change', () => {
 
   async function createChange(data: CreateChangeRequest): Promise<Result<ChangeRequest, string>> {
     try {
-      const res = await request.post('/api/v1/changes', data)
+      const res = await changeApi.create(data)
+      telemetry.track(EventName.CHANGE_REQUEST_CREATED, { changeType: data.type, priority: data.priority })
       return ok(res)
     } catch (e) {
       console.error('Create change failed:', e)
@@ -61,8 +63,8 @@ export const useChangeStore = defineStore('change', () => {
 
   async function approveChange(id: number, status: 'APPROVED' | 'REJECTED', comment?: string): Promise<Result<ApproveChangeRequest, string>> {
     try {
-      const res = await request.post(`/api/v1/changes/${id}/approve`, { status, comment })
-      return ok(res)
+      const res = await changeApi.approve(id, { status, comment })
+      return ok(res as unknown as ApproveChangeRequest)
     } catch (e) {
       console.error('Approve change failed:', e)
       return err('审批变更失败')
@@ -71,7 +73,7 @@ export const useChangeStore = defineStore('change', () => {
 
   async function implementChange(id: number): Promise<Result<ChangeRequest, string>> {
     try {
-      const res = await request.post(`/api/v1/changes/${id}/implement`)
+      const res = await changeApi.implement(id)
       return ok(res)
     } catch (e) {
       console.error('Implement change failed:', e)
@@ -81,7 +83,7 @@ export const useChangeStore = defineStore('change', () => {
 
   async function completeChange(id: number): Promise<Result<ChangeRequest, string>> {
     try {
-      const res = await request.post(`/api/v1/changes/${id}/complete`)
+      const res = await changeApi.complete(id)
       return ok(res)
     } catch (e) {
       console.error('Complete change failed:', e)

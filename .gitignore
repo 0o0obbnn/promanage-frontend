@@ -8,5 +8,9 @@ coverage/
 test-results/
 playwright-report/
 .omx/
+.playwright-mcp/
+tmp/
 auto-imports.d.ts
 components.d.ts
+*.bak
+run_tests.bat

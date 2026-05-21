@@ -123,9 +123,9 @@ describe('Project Detail Page', () => {
     vi.spyOn(projectStore, 'fetchProjectDetail').mockResolvedValue(mockProject)
     vi.spyOn(projectStore, 'fetchProjectMembers').mockResolvedValue([])
     vi.spyOn(projectStore, 'fetchProjectStatistics').mockResolvedValue(mockProject.statistics!)
-    vi.spyOn(projectStore, 'deleteProjectById').mockResolvedValue()
-    vi.spyOn(projectStore, 'archiveProjectById').mockResolvedValue()
-    vi.spyOn(projectStore, 'restoreProjectById').mockResolvedValue()
+    vi.spyOn(projectStore, 'deleteProjectById').mockResolvedValue({ success: true, data: undefined })
+    vi.spyOn(projectStore, 'archiveProjectById').mockResolvedValue({ success: true, data: undefined })
+    vi.spyOn(projectStore, 'restoreProjectById').mockResolvedValue({ success: true, data: undefined })
 
     // Set initial store state
     projectStore.currentProject = mockProject

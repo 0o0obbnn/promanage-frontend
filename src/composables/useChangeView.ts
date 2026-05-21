@@ -7,6 +7,7 @@ import { storeToRefs } from 'pinia'
 import { Modal, message } from 'ant-design-vue'
 import { useChangeStore } from '@/stores/modules/change'
 import type { ChangeRequest, ChangeStatus, ChangeType, ChangePriority } from '@/types/change'
+import { formatDateTime as formatDate } from '@/utils/display'
 
 export function useChangeView() {
   const changeStore = useChangeStore()
@@ -33,7 +34,7 @@ export function useChangeView() {
   })
 
   async function fetchData() {
-    const data = await changeStore.fetchChanges({
+    const result = await changeStore.fetchChanges({
       keyword: searchKeyword.value,
       status: filterStatus.value,
       type: filterType.value,
@@ -41,8 +42,8 @@ export function useChangeView() {
       page: pagination.page,
       pageSize: pagination.pageSize
     })
-    if (data?.pagination) {
-      pagination.total = data.pagination.total
+    if (result.success && result.data?.total !== undefined) {
+      pagination.total = result.data.total
     }
     await changeStore.fetchStatistics()
   }
@@ -148,10 +149,6 @@ export function useChangeView() {
 
   const truncate = (text: string, max: number): string => {
     return text.length > max ? text.slice(0, max) + '...' : text
-  }
-
-  const formatDate = (date: string): string => {
-    return new Date(date).toLocaleDateString('zh-CN')
   }
 
   return {

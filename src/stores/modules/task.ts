@@ -24,6 +24,7 @@ import type {
 } from '@/types/task'
 import type { PageResult } from '@/types/global'
 import * as taskApi from '@/api/modules/task'
+import { telemetry, EventName } from '@/services/telemetry'
 
 const TaskStatusValue = {
   TODO: 'todo' as TaskStatus,
@@ -219,6 +220,13 @@ export const useTaskStore = defineStore('task', () => {
       const index = crud.list.value.findIndex(t => t.id === id)
       if (index !== -1) {
         crud.list.value[index] = task
+      }
+
+      if (status === 'done') {
+        const cycleTimeHours = task.createdAt
+          ? Math.round((new Date().getTime() - new Date(task.createdAt).getTime()) / (1000 * 60 * 60))
+          : 0
+        telemetry.track(EventName.TASK_COMPLETED, { taskId: task.id, cycleTimeHours })
       }
 
       updateKanbanColumns()

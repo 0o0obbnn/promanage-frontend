@@ -188,6 +188,7 @@ import GanttView from '@/views/task/components/GanttView.vue'
 import TaskDetailDrawer from '@/views/task/components/TaskDetailDrawer.vue'
 import TaskFormModal from '@/views/task/components/TaskFormModal.vue'
 import type { Task } from '@/types/task'
+import { TaskStatus, TaskPriority } from '@/types/task'
 import type { TableColumnsType, TableProps } from 'ant-design-vue'
 import dayjs from 'dayjs'
 
@@ -270,7 +271,7 @@ const columns: TableColumnsType = [
 
 // 计算属性
 const filteredTasks = computed(() => {
-  let result = tasks.value
+  let result = tasks.value || []
 
   // 搜索过滤
   if (searchKeyword.value) {
@@ -312,11 +313,13 @@ const loadTasks = async () => {
       page: pagination.value.current,
       pageSize: pagination.value.pageSize,
       keyword: searchKeyword.value || undefined,
-      status: filterStatus.value || undefined,
-      priority: filterPriority.value || undefined
+      status: (filterStatus.value as TaskStatus) || undefined,
+      priority: (filterPriority.value as TaskPriority) || undefined
     })
-    tasks.value = result.list
-    pagination.value.total = result.total
+    if (result.success) {
+      tasks.value = result.data.list
+      pagination.value.total = result.data.total
+    }
   } catch (error) {
     console.error('Load tasks failed:', error)
     message.error('加载任务列表失败')

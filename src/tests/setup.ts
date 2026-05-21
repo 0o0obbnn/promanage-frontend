@@ -178,7 +178,40 @@ config.global.stubs = {
         renderSlot(slots)
       ])
     }
-  })
+  }),
+  'a-drawer': defineComponent({
+    props: ['open', 'visible', 'title'],
+    emits: ['close'],
+    setup(props, { slots, emit }) {
+      return () => h('div', { class: 'ant-drawer' }, [
+        h('div', { class: 'ant-drawer-title' }, props.title),
+        h('div', { class: 'ant-drawer-body' }, renderSlot(slots)),
+        h('button', { onClick: () => emit('close') }, 'Close')
+      ])
+    }
+  }),
+  'a-avatar': createAntStub('div'),
+  'a-tooltip': createAntStub('div'),
+  'a-badge': createAntStub('div'),
+  'a-tag': createAntStub('span'),
+  'a-divider': createAntStub('hr'),
+  'a-dropdown': createAntStub('div'),
+  'a-menu': createAntStub('ul'),
+  'a-menu-item': createAntStub('li'),
+  'a-tabs': createAntStub('div'),
+  'a-tab-pane': createAntStub('div'),
+  'a-select': createAntStub('div'),
+  'a-select-option': createAntStub('div'),
+  'a-checkbox': createAntStub('div'),
+  'a-radio': createAntStub('div'),
+  'a-radio-group': createAntStub('div'),
+  'a-pagination': createAntStub('div'),
+  'a-table': createAntStub('table'),
+  'a-popconfirm': createAntStub('div'),
+  'a-switch': createAntStub('div'),
+  'a-input-number': createAntStub('div'),
+  'a-breadcrumb': createAntStub('div'),
+  'a-breadcrumb-item': createAntStub('div')
 }
 
 const localStorageMock = createStorageMock()

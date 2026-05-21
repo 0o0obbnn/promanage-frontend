@@ -8,7 +8,7 @@
         <div class="draft-header">
           <div class="title-area">
             <span class="pulse-dot"></span>
-            <span class="title-txt">🧠 Hermes Staging Area / 智能协作草稿箱</span>
+            <span class="title-txt">🧠 AI Staging Area / 智能协作草稿箱</span>
             <span class="type-tag">{{ getDraftTypeName(agentStore.activeDraftType) }}</span>
           </div>
           <button class="close-btn" @click="handleClose">
@@ -119,7 +119,7 @@
                   <!-- 原理科普小卡 -->
                   <div class="scenic-theory-info">
                     <span class="info-icon">💡</span>
-                    <p class="info-text">Hermes 采用关键路径法 (CPM) 进行自动回溯模拟。此排期仅在 Staging 沙箱生效，PM 授权合并后，才将正式改写项目排期甘特图。</p>
+                    <p class="info-text">AI 采用关键路径法 (CPM) 进行自动回溯模拟。此排期仅在 Staging 沙箱生效，PM 授权合并后，才将正式改写项目排期甘特图。</p>
                   </div>
                 </div>
               </div>
@@ -159,16 +159,16 @@
           <!-- 右栏：HIL 人机纠偏交互环 -->
           <div class="right-hil-pane">
             <div class="pane-title">
-              <span>🤖 Hermes 纠偏对话环</span>
+              <span>🤖 AI 纠偏对话环</span>
               <span class="sub-desc">（通过自然语言持续校准 AI 决策）</span>
             </div>
 
             <!-- 消息列表 -->
-            <div class="hil-chat-history" ref="chatHistoryRef">
+            <div ref="chatHistoryRef" class="hil-chat-history">
               <div class="welcome-hint">
                 <span class="hint-avatar">🤖</span>
                 <div class="hint-bubble">
-                  <strong>Hermes AI 协同官</strong>: PM 您好！这是我基于项目上下文制定的草稿。若有细节不合心意，请随时直接通过右下方输入框“吩咐”我修正（如：<em>“增加一个安全审计任务分拨给QA智脑”</em>，或者 <em>“切换周报到高管汇报视角”</em>）。
+                  <strong>AI 协同官</strong>: PM 您好！这是我基于项目上下文制定的草稿。若有细节不合心意，请随时直接通过右下方输入框“吩咐”我修正（如：<em>“增加一个安全审计任务分拨给QA智脑”</em>，或者 <em>“切换周报到高管汇报视角”</em>）。
                 </div>
               </div>
 

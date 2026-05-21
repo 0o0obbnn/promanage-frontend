@@ -4,20 +4,35 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { notification as notificationMsg } from '@/services/notificationService'
-import { WebSocketClient, WebSocketMessageType, createWebSocketClient, type WebSocketMessage } from '@/utils/websocket-client'
+import { WebSocketClient, WebSocketMessageType, createWebSocketClient } from '@/utils/websocket-client'
+import type { WebSocketMessage } from '@/types/websocket'
 import { notificationApi } from '@/api/modules/notification'
-import type { Notification } from '@/types/notification'
+import type { Notification, NotificationQueryParams, NotificationSettings } from '@/types/notification'
 import type { TaskUpdateContent, DocumentUpdateContent, ChangeUpdateContent, CommentContent, MentionContent } from '@/types/websocket'
+import { useCrudStore } from '@/composables/useCrudStore'
+import { ok, err, type Result } from '@/types/result'
+import { telemetry, EventName } from '@/services/telemetry'
 
 /**
  * 通知Store
  */
 export const useNotificationStore = defineStore('notification', () => {
   /**
+   * CRUD 状态
+   */
+  const crud = useCrudStore<Notification, NotificationQueryParams>({
+    page: 1,
+    pageSize: 20,
+    type: undefined,
+    isRead: undefined,
+    startDate: undefined,
+    endDate: undefined
+  })
+
+  /**
    * 状态
    */
   const wsClient = ref<WebSocketClient | null>(null)
-  const notifications = ref<Notification[]>([])
   const unreadCount = ref(0)
   const isConnected = ref(false)
   const audioEnabled = ref(true)
@@ -157,8 +172,11 @@ export const useNotificationStore = defineStore('notification', () => {
    */
   const addNotification = (notification: Notification) => {
     // 添加到列表开头
-    notifications.value.unshift(notification)
-    
+    crud.list.value.unshift(notification)
+    if (crud.pagination.value) {
+      crud.pagination.value.total++
+    }
+
     // 更新未读数
     if (!notification.isRead) {
       unreadCount.value++
@@ -230,78 +248,131 @@ export const useNotificationStore = defineStore('notification', () => {
   /**
    * 获取通知列表
    */
-  const fetchNotifications = async () => {
-    try {
-      const res = await notificationApi.getNotifications({
-        page: 1,
-        pageSize: 20
-      })
-      notifications.value = res.list
-    } catch (error) {
-      console.error('获取通知列表失败:', error)
+  const fetchNotifications = async (params?: Partial<NotificationQueryParams>) => {
+    const res = await crud.fetchList(notificationApi.getNotifications, params, '获取通知列表失败')
+    if (res.success) {
+      void fetchUnreadCount()
     }
+    return res
   }
 
   /**
    * 获取未读数量
    */
-  const fetchUnreadCount = async () => {
+  const fetchUnreadCount = async (): Promise<Result<number, string>> => {
     try {
       const res = await notificationApi.getUnreadCount()
       unreadCount.value = res.total
+      return ok(res.total)
     } catch (error) {
-      console.error('获取未读数量失败:', error)
+      const msg = '获取未读数量失败'
+      console.error(msg, error)
+      return err(msg)
     }
   }
 
   /**
    * 标记为已读
    */
-  const markAsRead = async (id: number) => {
+  const markAsRead = async (id: number): Promise<Result<void, string>> => {
     try {
       await notificationApi.markAsRead(id)
-      const index = notifications.value.findIndex(n => n.id === id)
-      const notification = notifications.value[index]
+      const index = crud.list.value.findIndex(n => n.id === id)
+      const notification = crud.list.value[index]
       if (index !== -1 && notification && !notification.isRead) {
-        notifications.value = notifications.value.map((n, i) =>
+        crud.list.value = crud.list.value.map((n, i) =>
           i === index ? { ...n, isRead: true } : n
         )
         unreadCount.value = Math.max(0, unreadCount.value - 1)
       }
+      if (notification) {
+        telemetry.track(EventName.NOTIFICATION_CLICKED, { notificationType: notification.type })
+      }
+      return ok(undefined)
     } catch (error) {
-      console.error('标记已读失败:', error)
+      const msg = '标记已读失败'
+      console.error(msg, error)
+      return err(msg)
     }
   }
 
   /**
    * 全部已读
    */
-  const markAllAsRead = async () => {
+  const markAllAsRead = async (): Promise<Result<void, string>> => {
     try {
       await notificationApi.markAllAsRead()
-      notifications.value = notifications.value.map(n => ({ ...n, isRead: true }))
+      crud.list.value = crud.list.value.map(n => ({ ...n, isRead: true }))
       unreadCount.value = 0
+      return ok(undefined)
     } catch (error) {
-      console.error('全部已读失败:', error)
+      const msg = '全部已读失败'
+      console.error(msg, error)
+      return err(msg)
     }
   }
 
   /**
    * 删除通知
    */
-  const deleteNotification = async (id: number) => {
+  const deleteNotification = async (id: number): Promise<Result<void, string>> => {
     try {
       await notificationApi.deleteNotification(id)
-      const index = notifications.value.findIndex(n => n.id === id)
+      const index = crud.list.value.findIndex(n => n.id === id)
       if (index > -1) {
-        const notification = notifications.value[index]
+        const notification = crud.list.value[index]
         if (notification && !notification.isRead) {
           unreadCount.value = Math.max(0, unreadCount.value - 1)
         }
-        notifications.value.splice(index, 1)
+        crud.list.value.splice(index, 1)
+        if (crud.pagination.value) {
+          crud.pagination.value.total--
+        }
       }
+      return ok(undefined)
     } catch (error) {
-      console.error('删除通知失败:', error)
+      const msg = '删除通知失败'
+      console.error(msg, error)
+      return err(msg)
+    }
+  }
+
+  /**
+   * 批量删除通知
+   */
+  const batchDeleteNotifications = async (ids: number[]): Promise<Result<void, string>> => {
+    try {
+      await notificationApi.batchDeleteNotifications(ids)
+      const removed = crud.list.value.filter(n => ids.includes(n.id))
+      const unreadRemoved = removed.filter(n => !n.isRead).length
+      crud.list.value = crud.list.value.filter(n => !ids.includes(n.id))
+      unreadCount.value = Math.max(0, unreadCount.value - unreadRemoved)
+      if (crud.pagination.value) {
+        crud.pagination.value.total -= ids.length
+      }
+      return ok(undefined)
+    } catch (error) {
+      const msg = '批量删除失败'
+      console.error(msg, error)
+      return err(msg)
+    }
+  }
+
+  /**
+   * 清空已读通知
+   */
+  const clearReadNotifications = async (): Promise<Result<void, string>> => {
+    try {
+      await notificationApi.clearReadNotifications()
+      crud.list.value = crud.list.value.filter(n => !n.isRead)
+      if (crud.pagination.value) {
+        crud.pagination.value.total = crud.list.value.length
+      }
+      return ok(undefined)
+    } catch (error) {
+      const msg = '清空已读通知失败'
+      console.error(msg, error)
+      return err(msg)
     }
   }
 
@@ -343,18 +414,49 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   }
 
+  /**
+   * 获取通知设置
+   */
+  const fetchPreferences = async (): Promise<Result<NotificationSettings, string>> => {
+    try {
+      const res = await notificationApi.getNotificationSettings()
+      return ok(res)
+    } catch (error) {
+      const msg = '获取通知设置失败'
+      console.error(msg, error)
+      return err(msg)
+    }
+  }
+
+  /**
+   * 更新通知设置
+   */
+  const updatePreferences = async (settings: Partial<NotificationSettings>): Promise<Result<NotificationSettings, string>> => {
+    try {
+      const res = await notificationApi.updateNotificationSettings(settings)
+      return ok(res)
+    } catch (error) {
+      const msg = '更新通知设置失败'
+      console.error(msg, error)
+      return err(msg)
+    }
+  }
+
   // 初始化
   init()
 
   return {
     // 状态
     wsClient,
-    notifications,
+    notifications: crud.list,
     unreadCount,
     isConnected,
     audioEnabled,
     desktopNotificationEnabled,
     hasUnread,
+    loading: crud.loading,
+    pagination: crud.pagination,
+    queryParams: crud.queryParams,
 
     // 方法
     connectWebSocket,
@@ -367,8 +469,22 @@ export const useNotificationStore = defineStore('notification', () => {
     markAsRead,
     markAllAsRead,
     deleteNotification,
+    batchDeleteNotifications,
+    clearReadNotifications,
+    setQueryParams: crud.setQueryParams,
+    resetQueryParams: () => crud.resetQueryParams({
+      page: 1,
+      pageSize: 20,
+      type: undefined,
+      isRead: undefined,
+      startDate: undefined,
+      endDate: undefined
+    }),
+    setPagination: crud.setPagination,
     toggleAudio,
     toggleDesktopNotification,
-    requestNotificationPermission
+    requestNotificationPermission,
+    fetchPreferences,
+    updatePreferences
   }
 })

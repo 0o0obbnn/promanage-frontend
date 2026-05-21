@@ -21,6 +21,8 @@ import type {
 import type { PageResult } from '@/types/global'
 import * as documentApi from '@/api/modules/document'
 
+import { telemetry, EventName } from '@/services/telemetry'
+
 export const useDocumentStore = defineStore('document', () => {
   // Generic CRUD state (list, current, loading, pagination, queryParams)
   const crud = useCrudStore<Document, DocumentQueryParams>({
@@ -68,6 +70,7 @@ export const useDocumentStore = defineStore('document', () => {
     try {
       const document = await documentApi.createDocument(projectId, data)
       await fetchDocuments()
+      telemetry.track(EventName.DOCUMENT_CREATED, { documentType: data.type || 'unknown' })
       return ok(document)
     } catch (error) {
       console.error('Create document failed:', error)

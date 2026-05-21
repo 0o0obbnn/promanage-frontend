@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Lexend:wght@500;600;700;800;900&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #f6f7fb;
+            color: #0f172a;
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+        }
+        .inset-highlight {
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#0ea5e9",
+                        "on-secondary-container": "#00515d",
+                        "surface-dim": "#e2e8f0",
+                        "on-secondary": "#ffffff",
+                        "bg-base": "#f6f7fb",
+                        "primary-fixed-dim": "#89ceff",
+                        "on-tertiary-fixed-variant": "#693c00",
+                        "outline": "#cbd5e1",
+                        "on-tertiary-container": "#4d2b00",
+                        "on-secondary-fixed": "#001f25",
+                        "surface-container-highest": "#f1f5f9",
+                        "primary-container": "#0ea5e9",
+                        "info": "#a78bfa",
+                        "secondary-fixed-dim": "#2fd9f4",
+                        "text-secondary": "#475569",
+                        "text-muted": "#64748b",
+                        "inverse-surface": "#0f172a",
+                        "inverse-primary": "#0ea5e9",
+                        "secondary-fixed": "#a2eeff",
+                        "on-secondary-fixed-variant": "#004e5a",
+                        "on-primary-fixed": "#001e2f",
+                        "on-primary-container": "#ffffff",
+                        "inverse-on-surface": "#f8fafc",
+                        "on-surface-variant": "#64748b",
+                        "on-error": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#f8fafc",
+                        "surface-variant": "#f1f5f9",
+                        "danger": "#ec4899",
+                        "on-background": "#0f172a",
+                        "background": "#f6f7fb",
+                        "surface-bright": "#ffffff",
+                        "error": "#ef4444",
+                        "tertiary-fixed-dim": "#ffb86e",
+                        "on-surface": "#0f172a",
+                        "accent-bright": "#38bdf8",
+                        "secondary-container": "#0ea5e9",
+                        "secondary": "#0ea5e9",
+                        "on-primary": "#ffffff",
+                        "error-container": "#fee2e2",
+                        "surface-hover": "#f1f5f9",
+                        "tertiary-fixed": "#ffdcbd",
+                        "bg-elevated": "#ffffff",
+                        "on-primary-fixed-variant": "#004c6e",
+                        "surface-container-low": "#f8fafc",
+                        "surface": "#ffffff",
+                        "primary": "#0ea5e9",
+                        "tertiary": "#f59e0b",
+                        "on-tertiary-fixed": "#2c1600",
+                        "surface-container": "#ffffff",
+                        "success": "#16a34a",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-container": "#fef3c7",
+                        "warning": "#f59e0b",
+                        "on-error-container": "#7f1d1d",
+                        "primary-fixed": "#bae6fd",
+                        "outline-variant": "rgba(15, 23, 42, 0.12)",
+                        "text-primary": "#0f172a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "px-9": "96px",
+                        "px-2": "8px",
+                        "px-1": "4px",
+                        "px-3": "12px",
+                        "px-6": "32px",
+                        "px-8": "64px",
+                        "margin": "24px",
+                        "px-7": "48px",
+                        "px-4": "16px",
+                        "px-5": "24px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "body": ["Inter"],
+                        "body-small": ["Inter"],
+                        "display": ["Lexend"],
+                        "h2": ["Lexend"],
+                        "mono-label": ["JetBrains Mono"],
+                        "metric": ["Lexend"],
+                        "h1": ["Lexend"],
+                        "h3": ["Inter"],
+                        "mono-data": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "body": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "body-small": ["12px", {"lineHeight": "1.45", "fontWeight": "400"}],
+                        "display": ["64px", {"lineHeight": "1.05", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "h2": ["22px", {"lineHeight": "1.25", "fontWeight": "500"}],
+                        "mono-label": ["11px", {"lineHeight": "1", "letterSpacing": "0.12em", "fontWeight": "500"}],
+                        "metric": ["36px", {"lineHeight": "1", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "h1": ["32px", {"lineHeight": "1.15", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+                        "h3": ["16px", {"lineHeight": "1.35", "fontWeight": "600"}],
+                        "mono-data": ["14px", {"lineHeight": "1", "letterSpacing": "0.04em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background font-body text-on-background selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 w-full flex justify-between items-center px-px-5 h-px-7 bg-surface-container-lowest border-b border-outline-variant z-50">
+<div class="flex items-center gap-px-4">
+<span class="font-h1 text-h1 font-black text-primary tracking-tighter uppercase">ProManage</span>
+<div class="h-px-4 w-[1px] bg-outline-variant hidden md:block"></div>
+<div class="hidden md:flex gap-px-4">
+<a class="font-h3 text-h3 font-semibold text-primary border-b-2 border-primary pb-px-1" href="#">System Status</a>
+<a class="font-h3 text-h3 font-semibold text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Network Log</a>
+</div>
+</div>
+<div class="flex items-center gap-px-3">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">settings</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">terminal</button>
+<div class="w-px-6 h-px-6 rounded-full overflow-hidden border border-outline-variant">
+<img alt="System Admin Avatar" data-alt="A professional headshot of a system administrator with a focused and intelligent expression. The lighting is clean and soft, characteristic of a modern office environment. The background is a slightly out-of-focus tech office with cool blue and grey tones, maintaining a high-key light-theme aesthetic consistent with a premium SaaS platform interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBja9LLVh5YRY_EitKHOAZufd2UitEQU7CM6wMlCGzPOnoJJHialmo6ZGkmqUk_UAfVUWdLBxFJdTb4qUqE8DDCNnyAdZOxTzVxCX0Pp-k5s82lkH99ugt4qkzGhBDz0pKROvNn2Qwr2rikzCURm5XivvkDmQXj2D8xPcxajXltinVsFKkqj7vzdQxw0cFizEq20zQi1gmNJvh0OrsluLVM8xLcz0Nx3oPala9OeN7QusGakWYd-u7hnHnCb_j0JONgU_MYOL3VRXw"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-64 flex flex-col border-r border-outline-variant bg-surface-container-low z-40 pt-px-7">
+<div class="p-px-5 flex flex-col gap-px-1 border-b border-outline-variant">
+<span class="font-h2 text-h2 text-primary font-bold">OPERATOR_REG</span>
+<span class="font-mono-label text-mono-label uppercase tracking-widest text-text-muted">V.2.4.0-STABLE</span>
+</div>
+<div class="flex-1 px-px-3 py-px-5 flex flex-col gap-px-2">
+<div class="flex items-center gap-px-3 px-px-4 py-px-2 text-on-surface-variant font-mono-label uppercase tracking-widest">
+<span class="material-symbols-outlined">fingerprint</span>
+<span>Identity</span>
+</div>
+<div class="flex items-center gap-px-3 px-px-4 py-px-2 bg-primary-container text-on-primary-container rounded-lg border-l-4 border-primary font-mono-label uppercase tracking-widest">
+<span class="material-symbols-outlined">grid_view</span>
+<span>Workspace</span>
+</div>
+<div class="flex items-center gap-px-3 px-px-4 py-px-2 text-on-surface-variant font-mono-label uppercase tracking-widest hover:bg-surface-container-high hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined">admin_panel_settings</span>
+<span>Role Selection</span>
+</div>
+</div>
+<div class="p-px-5 flex flex-col gap-px-3">
+<button class="w-full py-px-3 bg-danger text-white rounded-lg font-mono-label uppercase tracking-widest hover:opacity-90 transition-opacity">
+                Emergency Protocol
+            </button>
+<div class="flex flex-col gap-px-1">
+<a class="flex items-center gap-px-2 text-on-surface-variant font-mono-label uppercase tracking-widest hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+                    Docs
+                </a>
+<a class="flex items-center gap-px-2 text-on-surface-variant font-mono-label uppercase tracking-widest hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined text-[16px]">support_agent</span>
+                    Support
+                </a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 mt-px-7 p-px-5 min-h-[calc(100vh-48px)]">
+<div class="max-w-[1400px] mx-auto">
+<!-- Header Section -->
+<div class="mb-px-6">
+<h2 class="font-h1 text-h1 text-on-surface font-bold">Provision your workspace</h2>
+<p class="font-body text-text-secondary">Three steps to stand up your command deck</p>
+</div>
+<!-- Bento Grid Layout -->
+<div class="bento-grid">
+<!-- WHAT YOU GET Cell (Left) -->
+<div class="col-span-12 lg:col-span-3 flex flex-col gap-px-4">
+<div class="bg-surface rounded-xl border border-outline-variant p-px-5 inset-highlight flex flex-col gap-px-4 h-full">
+<div class="flex items-center justify-between border-b border-outline-variant pb-px-3">
+<span class="font-mono-label text-mono-label text-text-muted uppercase tracking-widest">WHAT YOU GET</span>
+<span class="material-symbols-outlined text-primary">verified_user</span>
+</div>
+<ul class="flex flex-col gap-px-3">
+<li class="flex items-start gap-px-3">
+<span class="material-symbols-outlined text-success mt-1">check_circle</span>
+<div class="flex flex-col">
+<span class="font-h3 text-h3 text-on-surface">Universal Node Hub</span>
+<span class="font-body-small text-text-secondary">Centralized telemetry for all active system instances.</span>
+</div>
+</li>
+<li class="flex items-start gap-px-3">
+<span class="material-symbols-outlined text-success mt-1">check_circle</span>
+<div class="flex flex-col">
+<span class="font-h3 text-h3 text-on-surface">Identity Vault</span>
+<span class="font-body-small text-text-secondary">Biometric and hardware-bound encryption keys.</span>
+</div>
+</li>
+<li class="flex items-start gap-px-3">
+<span class="material-symbols-outlined text-success mt-1">check_circle</span>
+<div class="flex flex-col">
+<span class="font-h3 text-h3 text-on-surface">API Orchestrator</span>
+<span class="font-body-small text-text-secondary">Automated routing for cross-region data packets.</span>
+</div>
+</li>
+</ul>
+<div class="mt-auto pt-px-4">
+<img alt="Server Hardware" class="rounded-lg opacity-80" data-alt="A close-up shot of high-tech server racks in a modern data center. The hardware glows with subtle blue and green status LEDs. The composition is clean and architectural, utilizing a light color palette with deep blacks and metallic silvers. The mood is one of immense processing power and organized data flow, perfect for a high-end tech platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTfwtrtqKiABzCxMZlc1RoA8dC6wSFpR2aSrvjj5XHYPgiitmlFKuN8ubhicLF-QommzbkKPNTD4vftXLC6y9qdFhOL5_Potv2zKMqoBmMY_8JJ3oZjw9p1MOrNScrYw4JiEkZ2Zc-CfDe2jGRdMXG4Bb8RagnAvyLsvxaQY7nYh7r56lVff7mK6YgK2TnsiYg0kzk67IL8S9rhFL5Rgs6XUepDsK6qg5RC-yHfDbt4v_DcRzn2iLgP4ysmRjt-MvGTS2CfQXyJzc"/>
+</div>
+</div>
+</div>
+<!-- Central Form Card -->
+<div class="col-span-12 lg:col-span-6">
+<div class="bg-surface rounded-xl border border-outline-variant p-px-8 inset-highlight shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+<!-- Step Indicator -->
+<div class="flex items-center justify-between mb-px-8 relative">
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-outline-variant -z-10 -translate-y-1/2"></div>
+<div class="flex flex-col items-center gap-px-2 bg-surface px-px-2">
+<div class="w-10 h-10 rounded-full bg-outline-variant border-2 border-outline flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">fingerprint</span>
+</div>
+<span class="font-mono-label text-mono-label text-text-muted">ID</span>
+</div>
+<div class="flex flex-col items-center gap-px-2 bg-surface px-px-2">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined text-white">grid_view</span>
+</div>
+<span class="font-mono-label text-mono-label text-primary">WORKSPACE</span>
+</div>
+<div class="flex flex-col items-center gap-px-2 bg-surface px-px-2">
+<div class="w-10 h-10 rounded-full border-2 border-outline-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-text-muted">admin_panel_settings</span>
+</div>
+<span class="font-mono-label text-mono-label text-text-muted">ROLE</span>
+</div>
+</div>
+<!-- Form -->
+<div class="space-y-px-6">
+<div class="space-y-px-2">
+<label class="font-mono-label text-mono-label text-text-muted uppercase tracking-widest block">WORKSPACE NAME</label>
+<input class="w-full h-11 bg-surface-container-low border border-outline-variant rounded-lg px-px-4 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono-data" type="text" value="Alpha_Command_Deck"/>
+</div>
+<div class="space-y-px-2">
+<label class="font-mono-label text-mono-label text-text-muted uppercase tracking-widest block">OPERATOR ROLE</label>
+<div class="grid grid-cols-2 gap-px-3">
+<button class="flex flex-col items-center p-px-4 border border-primary bg-primary/5 rounded-xl transition-all">
+<span class="material-symbols-outlined text-primary mb-px-1" style="font-variation-settings: 'FILL' 1;">monitoring</span>
+<span class="font-mono-label text-mono-label text-primary">ANALYST</span>
+</button>
+<button class="flex flex-col items-center p-px-4 border border-outline-variant hover:border-primary/50 rounded-xl transition-all">
+<span class="material-symbols-outlined text-text-muted mb-px-1">terminal</span>
+<span class="font-mono-label text-mono-label text-text-muted">ARCHITECT</span>
+</button>
+</div>
+</div>
+<div class="space-y-px-2">
+<div class="flex justify-between items-center">
+<label class="font-mono-label text-mono-label text-text-muted uppercase tracking-widest block">SECURITY OVERRIDE CODE</label>
+<span class="font-mono-label text-mono-label text-success">STRENGTH: OPTIMAL</span>
+</div>
+<div class="relative">
+<input class="w-full h-11 bg-surface-container-low border border-outline-variant rounded-lg px-px-4 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono-data" type="password" value="••••••••••••••••"/>
+<span class="material-symbols-outlined absolute right-px-4 top-1/2 -translate-y-1/2 text-text-muted cursor-pointer">visibility</span>
+</div>
+<div class="h-1.5 w-full bg-outline-variant rounded-full overflow-hidden flex gap-px-1">
+<div class="h-full w-1/4 bg-success"></div>
+<div class="h-full w-1/4 bg-success"></div>
+<div class="h-full w-1/4 bg-success"></div>
+<div class="h-full w-1/4 bg-success"></div>
+</div>
+</div>
+<button class="w-full h-12 bg-primary text-white rounded-lg font-h3 text-h3 flex items-center justify-center gap-px-2 hover:bg-primary/90 hover:-translate-y-px transition-all active:scale-95 shadow-lg shadow-primary/20">
+                                Deploy Workspace
+                                <span class="material-symbols-outlined">rocket_launch</span>
+</button>
+</div>
+</div>
+</div>
+<!-- OPERATOR STATS Cell (Right) -->
+<div class="col-span-12 lg:col-span-3 flex flex-col gap-px-4">
+<div class="bg-surface rounded-xl border border-outline-variant p-px-5 inset-highlight flex flex-col gap-px-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-px-3">
+<span class="font-mono-label text-mono-label text-text-muted uppercase tracking-widest">SYSTEM_LOG</span>
+<div class="flex items-center gap-px-2">
+<div class="w-2 h-2 rounded-full bg-success animate-pulse"></div>
+<span class="font-mono-label text-[9px] text-success">LIVE</span>
+</div>
+</div>
+<div class="space-y-px-4">
+<div class="flex flex-col">
+<span class="font-mono-label text-mono-label text-text-muted">LATENCY</span>
+<span class="font-metric text-metric text-on-surface">12ms</span>
+</div>
+<div class="flex flex-col">
+<span class="font-mono-label text-mono-label text-text-muted">NODE_LOAD</span>
+<span class="font-metric text-metric text-on-surface">24%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-mono-label text-mono-label text-text-muted">THROUGHPUT</span>
+<span class="font-metric text-metric text-on-surface">8.4GB/s</span>
+</div>
+</div>
+<div class="mt-2 h-24 w-full bg-surface-container-low rounded-lg border border-outline-variant flex items-end p-1 gap-1">
+<div class="bg-primary/20 w-full h-[40%] rounded-sm"></div>
+<div class="bg-primary/20 w-full h-[60%] rounded-sm"></div>
+<div class="bg-primary/40 w-full h-[80%] rounded-sm"></div>
+<div class="bg-primary w-full h-[70%] rounded-sm"></div>
+<div class="bg-primary/60 w-full h-[90%] rounded-sm"></div>
+<div class="bg-primary w-full h-[100%] rounded-sm"></div>
+</div>
+</div>
+<div class="bg-surface rounded-xl border border-outline-variant p-px-5 inset-highlight flex flex-col gap-px-2">
+<span class="font-mono-label text-mono-label text-text-muted uppercase tracking-widest">CURRENT_REGION</span>
+<div class="flex items-center gap-px-3">
+<span class="material-symbols-outlined text-primary">public</span>
+<span class="font-h3 text-h3 text-on-surface">North_Atlantic_HQ</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full flex flex-col md:flex-row justify-between items-center px-px-5 py-px-3 border-t border-outline-variant bg-surface-container-lowest mt-px-8 gap-px-3">
+<div class="flex items-center gap-px-4">
+<span class="font-h3 text-h3 text-primary font-bold">ProManage</span>
+<span class="font-mono-label text-mono-label text-on-surface-variant uppercase tracking-widest">© 2024 PROMANAGE OPS CORE</span>
+</div>
+<div class="flex gap-px-6">
+<a class="font-mono-label text-mono-label text-on-surface-variant hover:text-primary underline transition-all" href="#">Privacy Protocol</a>
+<a class="font-mono-label text-mono-label text-on-surface-variant hover:text-primary underline transition-all" href="#">Terms of Service</a>
+<a class="font-mono-label text-mono-label text-on-surface-variant hover:text-primary underline transition-all" href="#">API Status</a>
+</div>
+</footer>
+</body></html>

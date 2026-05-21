@@ -1,48 +1,46 @@
 <template>
-  <div class="role-workbench dev-workbench">
+  <div class="role-workbench dev-pod">
     <div class="workbench-header">
-      <h3 class="sci-fi-sub-title">我的敏捷卡片与缺陷自愈舱</h3>
+      <h3 class="pod-title">DEV_POD_01: AGILE_HEALING_BAY</h3>
     </div>
 
-    <!-- 数据指标 -->
-    <div class="stats-panel-grid">
-      <div class="glass-card metric-item animate-pop">
-        <span class="label">我的待办任务</span>
-        <div class="val text-glow text-primary">5 个</div>
-        <div class="desc">今日新增 2</div>
+    <!-- METRIC_GRID -->
+    <div class="pod-grid">
+      <div class="glass-card-cyber metric-node">
+        <span class="node-label">PENDING_TASKS</span>
+        <div class="node-val text-primary">05_UNITS</div>
+        <div class="node-desc">NEW_INCOMING: 02</div>
       </div>
-      <div class="glass-card metric-item animate-pop" style="animation-delay: 0.05s">
-        <span class="label">当前激活 Bug</span>
-        <div class="val text-glow error">2 个</div>
-        <div class="desc">紧急缺陷需自愈</div>
+      <div class="glass-card-cyber metric-node">
+        <span class="node-label">ACTIVE_BUGS</span>
+        <div class="node-val text-danger">02_CRITICAL</div>
+        <div class="node-desc">HEALING_REQUIRED</div>
       </div>
-      <div class="glass-card metric-item animate-pop" style="animation-delay: 0.1s">
-        <span class="label">合并请求 PR</span>
-        <div class="val text-glow success">1 条</div>
-        <div class="desc">等待测试通过中</div>
+      <div class="glass-card-cyber metric-node">
+        <span class="node-label">PULL_REQUESTS</span>
+        <div class="node-val text-success">01_ACTIVE</div>
+        <div class="node-desc">WAITING_FOR_CI</div>
       </div>
     </div>
 
-    <!-- 紧急待解决缺陷列表 -->
-    <div class="glass-card bug-healing-table">
-      <div class="table-title">紧急待解决缺陷（支持 AI 试错沙箱自愈）</div>
-      <div class="bug-row" v-for="bug in bugs" :key="bug.id">
-        <div class="bug-info">
-          <span class="badge-bug">致命 Bug</span>
+    <!-- HEALING_MATRIX -->
+    <div class="glass-card-cyber healing-matrix">
+      <div class="matrix-title">CRITICAL_DEFECT_QUEUE [AI_SANDBOX_READY]</div>
+      <div v-for="bug in bugs" :key="bug.id" class="defect-row">
+        <div class="defect-info">
+          <span class="badge-danger">FATAL</span>
           <span class="id-tag">#{{ bug.id }}</span>
-          <span class="title">{{ bug.title }}</span>
+          <span class="defect-title">{{ bug.title }}</span>
         </div>
-        <a-button 
-          type="primary" 
-          danger 
-          size="small" 
-          class="sci-fi-button-heal"
-          :loading="agentStore.currentContext?.id === bug.id && agentStore.copilotState === 'thinking'"
+        <button 
+          class="btn-neon-danger"
+          :class="{ 'is-loading': agentStore.currentContext?.id === bug.id && agentStore.copilotState === 'thinking' }"
           @click="handleHeal(bug)"
         >
-          <template #icon><ThunderboltOutlined /></template>
-          一键 AI 自愈
-        </a-button>
+          <ThunderboltOutlined v-if="!(agentStore.currentContext?.id === bug.id && agentStore.copilotState === 'thinking')" />
+          <span v-else class="material-symbols-outlined spin">autorenew</span>
+          AUTO_HEAL
+        </button>
       </div>
     </div>
   </div>
@@ -56,8 +54,8 @@ import { useAgentStore } from '@/stores/modules/agent'
 const agentStore = useAgentStore()
 
 const bugs = ref([
-  { id: 'BUG-104', title: '项目详情页信息卡片排版在窄屏缩放时折行报错' },
-  { id: 'BUG-105', title: 'WebSocket 挂载在断网后未能执行指数级自动重连' }
+  { id: 'BUG-104', title: 'Layout overflow on mobile viewports' },
+  { id: 'BUG-105', title: 'WebSocket exponential backoff failure' }
 ])
 
 const handleHeal = (bug: any) => {
@@ -66,56 +64,115 @@ const handleHeal = (bug: any) => {
 </script>
 
 <style scoped lang="scss">
-.sci-fi-sub-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #fff;
-  border-left: 3px solid #ff4d4f;
-  padding-left: 10px;
-  margin-bottom: 20px;
+.dev-pod {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
 }
-.stats-panel-grid {
+
+.pod-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  border-left: 2px solid var(--accent-error);
+  padding-left: var(--space-sm);
+  letter-spacing: 0.1em;
+}
+
+.pod-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: var(--space-md);
 }
-.glass-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 16px;
+
+.metric-node {
+  .node-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+  .node-val { font-size: var(--font-size-xl); font-weight: bold; margin: 8px 0; font-family: var(--font-display); }
+  .node-desc { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); opacity: 0.8; }
+  
+  .text-primary { color: var(--accent-secondary); text-shadow: var(--shadow-glow-secondary); }
+  .text-danger { color: var(--accent-error); text-shadow: var(--shadow-glow-error); }
+  .text-success { color: var(--accent-primary); text-shadow: var(--shadow-glow-primary); }
 }
-.metric-item {
-  .label { color: #8c8c8c; font-size: 12px; }
-  .val { font-size: 24px; font-weight: bold; margin: 8px 0; font-family: monospace; }
-  .desc { color: #595959; font-size: 11px; }
-  .error { color: #ff4d4f; }
-  .success { color: #52c41a; }
-  .text-primary { color: #1890ff; }
-}
-.bug-healing-table {
-  background: rgba(30, 10, 15, 0.4);
-  .table-title { font-size: 14px; font-weight: bold; color: #fff; margin-bottom: 16px; }
-  .bug-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    &:last-child { border-bottom: none; }
-    .bug-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      .badge-bug { background: #ff4d4f; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 11px; }
-      .id-tag { color: #ff7875; font-family: monospace; }
-      .title { color: #e8e8e8; font-size: 13px; }
-    }
+
+.healing-matrix {
+  background: rgba(236, 72, 153, 0.03) !important;
+  
+  .matrix-title { 
+    font-family: var(--font-mono); 
+    font-size: 12px; 
+    color: var(--text-secondary); 
+    margin-bottom: var(--space-md);
+    letter-spacing: 0.05em;
   }
 }
-.sci-fi-button-heal {
-  background: linear-gradient(135deg, #ff4d4f, #d4380d);
-  border: none;
+
+.defect-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--outline-variant);
+  &:last-child { border-bottom: none; }
+  
+  .defect-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    
+    .badge-danger { 
+      background: var(--accent-error); 
+      color: var(--surface-container-lowest); 
+      padding: 2px 6px; 
+      font-size: 10px; 
+      font-weight: bold;
+      font-family: var(--font-mono);
+    }
+    .id-tag { color: var(--accent-error); font-family: var(--font-mono); font-size: 12px; }
+    .defect-title { color: var(--text-secondary); font-size: 13px; }
+  }
+}
+
+.btn-neon-danger {
+  background: transparent;
+  border: 1px solid var(--accent-error);
+  color: var(--accent-error);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  &:hover { 
+    background: var(--accent-error); 
+    color: var(--surface-container-lowest); 
+    box-shadow: var(--shadow-glow-error);
+  }
+  
+  &.is-loading { opacity: 0.7; pointer-events: none; }
+}
+
+.spin { animation: spin 2s linear infinite; font-size: 16px; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.glass-card-cyber {
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-xs);
+  padding: var(--space-md);
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; width: 10px; height: 10px;
+    border-top: 2px solid var(--accent-primary);
+    border-left: 2px solid var(--accent-primary);
+    opacity: 0.5;
+  }
 }
 </style>

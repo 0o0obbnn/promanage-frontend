@@ -2,121 +2,115 @@
   <div class="kanban-board">
     <div class="kanban-container">
       <div
-        v-for="column in kanbanColumns"
+        v-for="column in displayColumns"
         :key="column.id"
         class="kanban-column"
+        :class="{ 'kanban-column--done': column.status === TaskStatusValue.DONE }"
         @drop="handleDrop($event, column.status)"
         @dragover.prevent
         @dragenter.prevent
       >
-        <div class="column-header">
-          <div class="column-title">
-            <span class="column-dot" :style="{ backgroundColor: column.color }" />
-            <span class="column-name">{{ column.title }}</span>
+        <!-- Column Header -->
+        <div class="column-header" :class="`column-header--${column.id}`">
+          <div class="column-header__accent" />
+          <div class="column-header__content">
+            <div class="column-title">
+              <span class="column-dot" :style="{ backgroundColor: column.color }" />
+              <span class="column-name">{{ column.title }}</span>
+            </div>
             <span class="column-count">{{ column.tasks.length }}</span>
           </div>
-
-          <a-dropdown>
-            <button class="column-menu-btn">
-              <MoreOutlined />
-            </button>
-            <template #overlay>
-              <a-menu class="dark-menu">
-                <a-menu-item @click="handleAddTask(column.status)">
-                  <PlusOutlined /> 添加任务
-                </a-menu-item>
-              </a-menu>
-            </template>
-          </a-dropdown>
         </div>
 
-        <div class="column-content">
+        <!-- Column Content -->
+        <div class="column-content custom-scrollbar">
           <TransitionGroup name="task-list">
             <div
               v-for="task in column.tasks"
               :key="task.id"
               class="task-card"
+              :class="{
+                'task-card--done': task.status === TaskStatusValue.DONE,
+                'task-card--active': task.status === TaskStatusValue.IN_PROGRESS
+              }"
               draggable="true"
               @dragstart="handleDragStart($event, task)"
               @dragend="handleDragEnd"
               @click="handleOpenTask(task)"
             >
-              <div class="task-header">
-                <div class="task-title">
-                  <a-checkbox
-                    v-model:checked="task.completed"
-                    @click.stop
-                    @change="handleTaskComplete(task)"
+              <!-- Top accent bar -->
+              <div class="task-card__accent-bar" :style="{ backgroundColor: getTaskAccentColor(task) }" />
+
+              <!-- Task header -->
+              <div class="task-card__header">
+                <span class="task-card__id" :style="{ color: getTaskAccentColor(task) }">
+                  {{ formatTaskId(task.id) }}
+                </span>
+                <DragIndicatorIcon class="task-card__drag" />
+              </div>
+
+              <!-- Task title -->
+              <h4 class="task-card__title">{{ task.title }}</h4>
+
+              <!-- Progress bar for in-progress tasks -->
+              <div v-if="task.status === TaskStatusValue.IN_PROGRESS && task.progress > 0" class="task-card__progress">
+                <div class="task-card__progress-header">
+                  <MonoLabel size="xs" muted>PROGRESS</MonoLabel>
+                  <span class="task-card__progress-value">{{ task.progress }}%</span>
+                </div>
+                <div class="task-card__progress-bar">
+                  <div
+                    class="task-card__progress-fill"
+                    :style="{ width: `${task.progress}%` }"
                   />
-                  <span>{{ task.title }}</span>
                 </div>
-
-                <span
-                  v-if="String(task.priority).toUpperCase() === 'URGENT'"
-                  class="priority-pill priority-pill--urgent"
-                >
-                  紧急
-                </span>
-                <span
-                  v-else-if="String(task.priority).toUpperCase() === 'HIGH'"
-                  class="priority-pill priority-pill--high"
-                >
-                  高
-                </span>
               </div>
 
-              <div v-if="task.description" class="task-description">
-                {{ truncateText(task.description, 80) }}
+              <!-- PR badge for testing tasks -->
+              <div v-if="task.status === TaskStatusValue.TESTING" class="task-card__pr-badge">
+                <span class="pr-tag">PR #{{ getPrNumber(task.id) }} Pending</span>
               </div>
 
-              <div v-if="task.tags && task.tags.length > 0" class="task-tags">
-                <span
-                  v-for="tag in task.tags.slice(0, 3)"
-                  :key="tag"
-                  class="task-tag"
-                >
-                  {{ tag }}
+              <!-- Task footer -->
+              <div class="task-card__footer">
+                <div class="task-card__avatars">
+                  <template v-if="task.assignee">
+                    <a-avatar
+                      :src="task.assignee.avatar"
+                      :size="24"
+                      class="task-card__avatar"
+                      :class="{ 'task-card__avatar--grayscale': task.status === TaskStatusValue.DONE }"
+                    >
+                      {{ task.assignee.name.charAt(0) }}
+                    </a-avatar>
+                  </template>
+                  <template v-if="task.participants && task.participants.length > 0">
+                    <a-avatar
+                      v-for="p in task.participants.slice(0, 2)"
+                      :key="p.id"
+                      :src="p.avatar"
+                      :size="24"
+                      class="task-card__avatar task-card__avatar--stacked"
+                      :class="{ 'task-card__avatar--grayscale': task.status === TaskStatusValue.DONE }"
+                    >
+                      {{ p.name.charAt(0) }}
+                    </a-avatar>
+                    <div
+                      v-if="task.participants.length > 2"
+                      class="task-card__avatar task-card__avatar--more"
+                    >
+                      +{{ task.participants.length - 2 }}
+                    </div>
+                  </template>
+                </div>
+                <span class="task-card__priority" :class="`task-card__priority--${task.priority}`">
+                  {{ getPriorityLabel(task.priority) }}
                 </span>
-              </div>
-
-              <div class="task-footer">
-                <div class="task-meta-group">
-                  <span v-if="task.subtaskCount > 0" class="task-meta">
-                    <CheckSquareOutlined />
-                    {{ task.completedSubtasks }}/{{ task.subtaskCount }}
-                  </span>
-
-                  <span v-if="task.attachmentCount > 0" class="task-meta">
-                    <PaperClipOutlined />
-                    {{ task.attachmentCount }}
-                  </span>
-
-                  <span v-if="task.commentCount > 0" class="task-meta">
-                    <CommentOutlined />
-                    {{ task.commentCount }}
-                  </span>
-
-                  <span
-                    v-if="task.dueDate"
-                    class="task-meta"
-                    :class="{ 'overdue': isOverdue(task.dueDate) }"
-                  >
-                    <ClockCircleOutlined />
-                    {{ formatDueDate(task.dueDate) }}
-                  </span>
-                </div>
-
-                <div
-                  v-if="task.assignee"
-                  class="task-assignee"
-                  :title="task.assignee.name"
-                >
-                  {{ task.assignee.name.charAt(0) }}
-                </div>
               </div>
             </div>
           </TransitionGroup>
 
+          <!-- Add task button -->
           <button class="add-task-btn" @click="handleAddTask(column.status)">
             <PlusOutlined /> 添加任务
           </button>
@@ -131,20 +125,12 @@ import { computed } from 'vue'
 import { message } from 'ant-design-vue'
 import { useTaskStore } from '@/stores/modules/task'
 import type { Task, TaskStatus } from '@/types/task'
+import { TaskStatus as TaskStatusEnum, TaskPriority } from '@/types/task'
 import {
-  MoreOutlined,
-  PlusOutlined,
-  CheckSquareOutlined,
-  PaperClipOutlined,
-  CommentOutlined,
-  ClockCircleOutlined
+  PlusOutlined
 } from '@ant-design/icons-vue'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-import 'dayjs/locale/zh-cn'
-
-dayjs.extend(relativeTime)
-dayjs.locale('zh-cn')
+import MonoLabel from '@/components/bento/MonoLabel.vue'
+import DragIndicatorIcon from './DragIndicatorIcon.vue'
 
 const emit = defineEmits<{
   openTask: [task: Task]
@@ -154,10 +140,33 @@ const emit = defineEmits<{
 const taskStore = useTaskStore()
 
 const TaskStatusValue = {
+  TODO: 'todo' as TaskStatus,
+  IN_PROGRESS: 'in_progress' as TaskStatus,
+  TESTING: 'testing' as TaskStatus,
   DONE: 'done' as TaskStatus
 }
 
-const kanbanColumns = computed(() => taskStore.kanbanColumns)
+// Map store columns to display columns with Bento Editorial naming
+const displayColumns = computed(() => {
+  const columns = taskStore.kanbanColumns
+  const titleMap: Record<string, string> = {
+    todo: 'BACKLOG',
+    in_progress: 'IN PROGRESS',
+    testing: 'IN REVIEW',
+    done: 'DONE'
+  }
+  const colorMap: Record<string, string> = {
+    todo: '#88929b',
+    in_progress: '#5de6ff',
+    testing: '#22c55e',
+    done: '#3e4850'
+  }
+  return columns.map(col => ({
+    ...col,
+    title: `${titleMap[col.id] || col.title} · ${col.tasks.length} TASKS`,
+    color: colorMap[col.id] || col.color
+  }))
+})
 
 const handleDragStart = (event: DragEvent, task: Task) => {
   taskStore.handleDragStart(task)
@@ -187,260 +196,382 @@ const handleAddTask = (status: TaskStatus) => {
   emit('addTask', status)
 }
 
-const handleTaskComplete = async (task: Task) => {
-  const newStatus = task.completed ? TaskStatusValue.DONE : task.status
-  const result = await taskStore.updateTaskStatus(task.id, newStatus)
-  if (!result.success) {
-    message.error(result.error)
+const formatTaskId = (id: number) => {
+  return `#T-${id.toString().padStart(3, '0')}`
+}
+
+const getPrNumber = (taskId: number) => {
+  return 800 + (taskId % 100)
+}
+
+const getTaskAccentColor = (task: Task): string => {
+  const priorityColors: Record<string, string> = {
+    urgent: '#ec4899',
+    high: '#f59e0b',
+    medium: '#a78bfa',
+    low: '#22d3ee'
   }
+  return priorityColors[task.priority] || '#a78bfa'
 }
 
-const truncateText = (text: string, maxLength: number) => {
-  if (text.length <= maxLength) return text
-  return text.substring(0, maxLength) + '...'
-}
-
-const isOverdue = (dueDate: string) => {
-  return dayjs(dueDate).isBefore(dayjs())
-}
-
-const formatDueDate = (dueDate: string) => {
-  return dayjs(dueDate).fromNow()
+const getPriorityLabel = (priority: TaskPriority): string => {
+  const labels: Record<string, string> = {
+    urgent: 'P0 Critical',
+    high: 'P1 High',
+    medium: 'P2 Medium',
+    low: 'P3 Low'
+  }
+  return labels[priority] || priority
 }
 </script>
 
 <style scoped lang="scss">
 .kanban-board {
-  .kanban-container {
+  height: 100%;
+}
+
+.kanban-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  height: 100%;
+  min-width: 1200px;
+}
+
+.kanban-column {
+  display: flex;
+  flex-direction: column;
+  background: rgba(27, 32, 36, 0.3);
+  border: 1px solid rgba(62, 72, 80, 0.1);
+  border-radius: var(--radius-lg);
+  height: 100%;
+  overflow: hidden;
+
+  &--done {
+    opacity: 0.85;
+  }
+}
+
+.column-header {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+
+  &__accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    box-shadow: 0 0 10px rgba(93, 230, 255, 0.4);
+    opacity: 0;
+
+    .column-header--in_progress & {
+      background: var(--secondary);
+      opacity: 1;
+    }
+  }
+
+  &__content {
     display: flex;
-    gap: 16px;
-    overflow-x: auto;
-    padding-bottom: 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid rgba(62, 72, 80, 0.2);
+    margin-bottom: var(--space-4);
+  }
+}
 
-    .kanban-column {
-      flex: 0 0 300px;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      max-height: calc(100vh - 400px);
+.column-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.column-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.column-name {
+  font-family: var(--font-mono-label);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.column-count {
+  padding: 2px 8px;
+  background: var(--surface-container-high);
+  color: var(--text-tertiary);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono-data);
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+}
+
+.column-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+// Custom scrollbar
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--outline-variant);
+  border-radius: 10px;
+}
+
+.task-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid rgba(62, 72, 80, 0.3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04), inset 0 -1px 0 0 rgba(0, 0, 0, 0.2);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    border-color: rgba(62, 72, 80, 0.5);
+  }
+
+  &:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease;
+  }
+
+  &--done {
+    background: var(--surface-container);
+    border-color: rgba(62, 72, 80, 0.2);
+
+    .task-card__title {
+      color: var(--text-tertiary);
+      text-decoration: line-through;
+    }
+
+    .task-card__id {
+      text-decoration: line-through;
+    }
+  }
+
+  &--active {
+    background: var(--surface-hover);
+    border-color: rgba(93, 230, 255, 0.3);
+  }
+
+  &__accent-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-2);
+  }
+
+  &__id {
+    font-family: var(--font-mono-label);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__drag {
+    font-size: 14px;
+    color: var(--text-muted);
+    cursor: grab;
+
+    &:hover {
+      color: var(--text-secondary);
+    }
+  }
+
+  &__title {
+    font-family: var(--font-headline);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    line-height: 1.5;
+    margin: 0 0 var(--space-4);
+  }
+
+  &__progress {
+    margin-bottom: var(--space-3);
+
+    &-header {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-1);
+    }
 
-      .column-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 12px 16px;
-        border-bottom: 1px solid var(--border-subtle);
-        background: var(--bg-secondary);
-        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-      }
+    &-value {
+      font-family: var(--font-mono-data);
+      font-size: 10px;
+      color: var(--secondary);
+      font-weight: var(--font-weight-semibold);
+    }
 
-      .column-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
+    &-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--surface-container);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
 
-      .column-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        flex-shrink: 0;
-      }
+    &-fill {
+      height: 100%;
+      background: var(--secondary);
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
+    }
+  }
 
-      .column-name {
-        font-weight: var(--font-weight-semibold);
-        font-size: var(--font-size-sm);
-        color: var(--text-primary);
-      }
+  &__pr-badge {
+    margin-bottom: var(--space-3);
 
-      .column-count {
-        font-size: var(--font-size-xs);
-        color: var(--text-muted);
-        background: var(--bg-tertiary);
-        padding: 1px 8px;
-        border-radius: 10px;
-        font-family: var(--font-mono);
-      }
+    .pr-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: rgba(137, 206, 255, 0.1);
+      color: var(--primary);
+      font-size: 8px;
+      font-weight: var(--font-weight-bold);
+      text-transform: uppercase;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(137, 206, 255, 0.2);
+    }
+  }
 
-      .column-menu-btn {
-        width: 24px;
-        height: 24px;
-        border-radius: var(--radius-sm);
-        background: transparent;
-        border: none;
-        color: var(--text-tertiary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.2s ease;
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 
-        &:hover {
-          background: var(--bg-tertiary);
-          color: var(--text-secondary);
-        }
-      }
+  &__avatars {
+    display: flex;
+    align-items: center;
 
-      .column-content {
-        flex: 1;
-        overflow-y: auto;
-        padding: 12px;
+    :deep(.ant-avatar) {
+      border: 2px solid var(--surface);
+    }
+  }
 
-        .task-card {
-          background: var(--bg-secondary);
-          border-radius: var(--radius-md);
-          padding: 12px;
-          margin-bottom: 8px;
-          cursor: pointer;
-          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-          border: 1px solid var(--border-subtle);
+  &__avatar {
+    margin-right: -6px;
+    font-size: 10px;
 
-          &:hover {
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-            transform: translateY(-2px);
-            border-color: var(--border-default);
-          }
+    &--stacked {
+      margin-left: -6px;
+    }
 
-          .task-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 8px;
+    &--more {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface-container);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: var(--font-weight-bold);
+      color: var(--text-secondary);
+      border: 2px solid var(--surface);
+      margin-left: -6px;
+    }
 
-            .task-title {
-              display: flex;
-              align-items: flex-start;
-              gap: 8px;
-              flex: 1;
-              font-weight: var(--font-weight-medium);
-              font-size: var(--font-size-sm);
-              line-height: 1.5;
-              color: var(--text-primary);
-            }
-          }
+    &--grayscale {
+      filter: grayscale(100%);
+    }
+  }
 
-          .task-description {
-            color: var(--text-tertiary);
-            font-size: var(--font-size-xs);
-            margin-bottom: 8px;
-            line-height: 1.5;
-          }
+  &__priority {
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 9px;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
 
-          .task-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 8px;
+    &--urgent {
+      background: rgba(236, 72, 153, 0.1);
+      color: var(--accent-danger);
+    }
 
-            .task-tag {
-              font-size: var(--font-size-xs);
-              padding: 2px 8px;
-              border-radius: 4px;
-              background: var(--bg-tertiary);
-              color: var(--text-tertiary);
-              border: 1px solid var(--border-subtle);
-            }
-          }
+    &--high {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--accent-warning);
+    }
 
-          .task-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: var(--font-size-xs);
-            color: var(--text-muted);
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid var(--border-subtle);
+    &--medium {
+      background: rgba(167, 139, 250, 0.1);
+      color: var(--accent-info);
+    }
 
-            .task-meta-group {
-              display: flex;
-              gap: 12px;
-            }
-
-            .task-meta {
-              display: inline-flex;
-              align-items: center;
-              gap: 4px;
-
-              :deep(.anticon) {
-                font-size: 12px;
-              }
-
-              &.overdue {
-                color: var(--accent-error);
-              }
-            }
-
-            .task-assignee {
-              width: 24px;
-              height: 24px;
-              border-radius: 50%;
-              background: var(--accent-primary);
-              color: #0f0f12;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              font-size: 11px;
-              font-weight: var(--font-weight-bold);
-              flex-shrink: 0;
-            }
-          }
-        }
-
-        .add-task-btn {
-          margin-top: 8px;
-          width: 100%;
-          padding: 8px;
-          border-radius: var(--radius-md);
-          background: transparent;
-          border: 1px dashed var(--border-subtle);
-          color: var(--text-tertiary);
-          font-size: var(--font-size-sm);
-          cursor: pointer;
-          transition: all 0.2s ease;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-
-          &:hover {
-            border-color: var(--border-default);
-            color: var(--text-secondary);
-            background: var(--bg-tertiary);
-          }
-        }
-      }
+    &--low {
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--secondary);
     }
   }
 }
 
-.priority-pill {
-  font-size: var(--font-size-xs);
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: var(--font-weight-medium);
-  flex-shrink: 0;
+.add-task-btn {
+  width: 100%;
+  height: 48px;
+  border: 1px dashed rgba(62, 72, 80, 0.3);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono-label);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
 
-  &--urgent {
-    background: rgba(248, 113, 113, 0.12);
-    color: #f87171;
-  }
-
-  &--high {
-    background: rgba(251, 191, 36, 0.12);
-    color: #fbbf24;
+  &:hover {
+    border-color: var(--outline);
+    color: var(--text-secondary);
+    background: var(--surface-hover);
   }
 }
 
+// Transition animations
 .task-list-move {
-  transition: transform 0.3s;
+  transition: transform 0.3s ease;
 }
 
 .task-list-enter-active,
 .task-list-leave-active {
-  transition: all 0.3s;
+  transition: all 0.3s ease;
 }
 
 .task-list-enter-from {

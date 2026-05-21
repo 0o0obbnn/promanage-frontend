@@ -147,13 +147,50 @@ const routes: RouteRecordRaw[] = [
         }
       },
       {
-        path: 'hermes',
-        name: 'Hermes',
-        component: () => import('@/views/hermes/index.vue'),
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('@/views/user/Profile.vue'),
         meta: {
-          title: 'Hermes 智能体',
+          title: '个人资料',
           requiresAuth: true,
-          icon: 'SparklesOutlined'
+          icon: 'UserOutlined'
+        }
+      },
+      {
+        path: 'settings',
+        name: 'Settings',
+        component: () => import('@/views/settings/index.vue'),
+        meta: {
+          title: '系统设置',
+          requiresAuth: true,
+          icon: 'SettingOutlined'
+        }
+      },
+      {
+        path: 'dev/tokens',
+        name: 'DevTokens',
+        component: () => import('@/views/dev/Tokens.vue'),
+        meta: {
+          title: 'Dev · Tokens Preview',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'notifications',
+        name: 'Notifications',
+        component: () => import('@/views/notification/index.vue'),
+        meta: {
+          title: '通知中心',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'notifications/settings',
+        name: 'NotificationSettings',
+        component: () => import('@/views/notification/Settings.vue'),
+        meta: {
+          title: '通知设置',
+          requiresAuth: true
         }
       }
     ]
@@ -189,6 +226,16 @@ const router = createRouter({
   scrollBehavior() {
     return { top: 0 }
   }
+})
+
+import { telemetry, EventName } from '@/services/telemetry'
+
+router.afterEach((to) => {
+  telemetry.track(EventName.PAGE_VIEW, {
+    path: to.path,
+    name: String(to.name ?? ''),
+    title: String(to.meta?.title ?? '')
+  })
 })
 
 export default router

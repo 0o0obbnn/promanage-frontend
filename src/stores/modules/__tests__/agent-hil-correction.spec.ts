@@ -2,7 +2,7 @@ import { setActivePinia, createPinia } from 'pinia'
 import { describe, beforeEach, it, expect } from 'vitest'
 import { useAgentStore } from '../agent'
 
-describe('Hermes Agent HIL Correction Store Tests', () => {
+describe('Agent HIL Correction Store Tests', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
   })

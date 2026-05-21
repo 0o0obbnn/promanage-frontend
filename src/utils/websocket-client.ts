@@ -2,31 +2,18 @@
  * WebSocket客户端工具
  * 与NotificationStore兼容的WebSocket实现
  */
-import type {
-  NotificationContent,
-  TaskUpdateContent,
-  DocumentUpdateContent,
-  ChangeUpdateContent,
-  CommentContent,
-  MentionContent
+import {
+  WebSocketMessageType,
+  type WebSocketMessage,
+  type NotificationContent,
+  type TaskUpdateContent,
+  type DocumentUpdateContent,
+  type ChangeUpdateContent,
+  type CommentContent,
+  type MentionContent
 } from '@/types/websocket'
 
-export const WebSocketMessageType = {
-  NOTIFICATION: 'notification',
-  TASK_UPDATE: 'task_update',
-  DOCUMENT_UPDATE: 'document_update',
-  CHANGE_UPDATE: 'change_update',
-  COMMENT: 'comment',
-  MENTION: 'mention'
-} as const
-
-export type WebSocketMessageType = typeof WebSocketMessageType[keyof typeof WebSocketMessageType]
-
-export interface WebSocketMessage<T = unknown> {
-  type: WebSocketMessageType;
-  data: T;
-  timestamp?: string;
-}
+export { WebSocketMessageType }
 
 export interface WebSocketClientOptions {
   url: string;

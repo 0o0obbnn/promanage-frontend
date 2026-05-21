@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ProManage - DEV_DECK Workbench</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@400;500;600&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#00cbe6",
+                        "outline-variant": "#3e4850",
+                        "tertiary-fixed-dim": "#ffb86e",
+                        "on-primary-fixed": "#001e2f",
+                        "error-container": "#93000a",
+                        "on-error": "#690005",
+                        "risk-healthy": "#22c55e",
+                        "primary-fixed-dim": "#89ceff",
+                        "on-secondary-container": "#00515d",
+                        "on-tertiary-fixed": "#2c1600",
+                        "secondary": "#5de6ff",
+                        "primary": "#89ceff",
+                        "surface-container-high": "#252b2f",
+                        "surface-variant": "#30353a",
+                        "accent-info": "#a78bfa",
+                        "on-secondary-fixed": "#001f25",
+                        "on-surface": "#dee3e9",
+                        "bg-elevated": "#0b1220",
+                        "accent-success": "#22c55e",
+                        "accent-danger": "#ec4899",
+                        "text-muted": "#64748b",
+                        "secondary-fixed": "#a2eeff",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#2fd9f4",
+                        "on-background": "#dee3e9",
+                        "bg-base": "#020617",
+                        "error": "#ffb4ab",
+                        "tertiary-fixed": "#ffdcbd",
+                        "on-secondary": "#00363e",
+                        "surface-dim": "#0f1418",
+                        "risk-high": "#f59e0b",
+                        "inverse-on-surface": "#2c3135",
+                        "on-primary-container": "#003751",
+                        "risk-resource": "#22d3ee",
+                        "tertiary-container": "#de8712",
+                        "on-primary-fixed-variant": "#004c6e",
+                        "on-tertiary-fixed-variant": "#693c00",
+                        "on-secondary-fixed-variant": "#004e5a",
+                        "accent-warning": "#f59e0b",
+                        "primary-container": "#0ea5e9",
+                        "surface-tint": "#89ceff",
+                        "on-primary": "#00344d",
+                        "risk-critical": "#ec4899",
+                        "surface-container-highest": "#30353a",
+                        "surface-bright": "#353a3e",
+                        "on-tertiary": "#492900",
+                        "background": "#0f1418",
+                        "tertiary": "#ffb86e",
+                        "text-primary": "#f8fafc",
+                        "surface-container-low": "#171c20",
+                        "surface-container": "#1b2024",
+                        "primary-fixed": "#c9e6ff",
+                        "on-surface-variant": "#bec8d2",
+                        "inverse-surface": "#dee3e9",
+                        "inverse-primary": "#006591",
+                        "surface-container-lowest": "#0a0f13",
+                        "surface": "#0e1626",
+                        "outline": "#88929b",
+                        "on-tertiary-container": "#4d2b00"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "px-7": "48px",
+                        "px-5": "24px",
+                        "px-1": "4px",
+                        "px-9": "96px",
+                        "px-8": "64px",
+                        "px-2": "8px",
+                        "px-3": "12px",
+                        "px-4": "16px",
+                        "px-6": "32px"
+                    },
+                    "fontFamily": {
+                        "mono-data": ["JetBrains Mono"],
+                        "body": ["Inter"],
+                        "h2": ["Lexend Exa"],
+                        "h1": ["Lexend Exa"],
+                        "body-small": ["Inter"],
+                        "display": ["Lexend Exa"],
+                        "metric-numeral": ["Lexend Exa"],
+                        "h3": ["Inter"],
+                        "mono-label": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "mono-data": ["14px", {"lineHeight": "1", "letterSpacing": "0.04em", "fontWeight": "600"}],
+                        "body": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "h2": ["22px", {"lineHeight": "1.25", "fontWeight": "500"}],
+                        "h1": ["32px", {"lineHeight": "1.15", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+                        "body-small": ["12px", {"lineHeight": "1.45", "fontWeight": "400"}],
+                        "display": ["64px", {"lineHeight": "1.05", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "metric-numeral": ["36px", {"lineHeight": "1", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "h3": ["16px", {"lineHeight": "1.35", "fontWeight": "600"}],
+                        "mono-label": ["11px", {"lineHeight": "1", "letterSpacing": "0.12em", "fontWeight": "500"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #020617;
+            color: #dee3e9;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .bento-cell {
+            background-color: #0e1626;
+            border: 1px solid rgba(62, 72, 80, 0.3);
+            border-radius: 1rem;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+        .glow-blob {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, transparent 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .mono-chip {
+            @apply font-mono-label text-mono-label px-px-2 py-px-1 rounded bg-surface-variant/50 border border-outline-variant uppercase tracking-widest;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+<!-- Glow Blobs -->
+<div class="glow-blob top-0 left-0"></div>
+<div class="glow-blob bottom-0 right-0"></div>
+<!-- TOP APP BAR -->
+<header class="fixed top-0 left-0 w-full h-px-7 bg-surface-container-low border-b border-outline-variant z-50 flex items-center justify-between px-px-5">
+<div class="flex items-center gap-px-4">
+<span class="font-h2 text-h2 font-black text-text-primary tracking-tighter">ProManage</span>
+<span class="mono-chip text-primary border-primary/30">COMMAND_DECK</span>
+</div>
+<div class="hidden md:flex items-center flex-1 max-w-xl mx-px-6">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-[20px]">search</span>
+<input class="w-full bg-surface-container h-px-4 rounded-lg border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary text-body pl-10" placeholder="Search systems or telemetry..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-px-4">
+<div class="flex bg-surface-container-lowest p-1 rounded-lg border border-outline-variant">
+<button class="px-px-3 py-1 font-mono-label text-mono-label text-text-muted hover:text-text-primary">PM</button>
+<button class="px-px-3 py-1 font-mono-label text-mono-label bg-primary-container text-on-primary-container rounded shadow-sm">DEV</button>
+<button class="px-px-3 py-1 font-mono-label text-mono-label text-text-muted hover:text-text-primary">QA</button>
+</div>
+<button class="text-text-muted hover:text-text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="w-8 h-8 rounded-full border border-outline overflow-hidden">
+<img alt="User avatar" data-alt="A professional headshot of a software engineer in a high-tech office environment. Soft, cool-toned cinematic lighting illuminates the subject against a blurred background of glowing server racks and monitors. The overall aesthetic is clean, modern, and highly professional, reflecting a dark-mode UI color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAynMlE30wqFg1Df_qYJUm1LlgcKOstPzSN-lNIsw0XK5jAvT7WzQQljyFtbwKt62_o1woavcAsQ9TJE6Ykpru1Yjm5iuoEVsUnCYdKFiVokqBvalq6IFJrhT2nKavucIy1nHTeemFo8w3lpJikN5DG5zzZPqivQqwn-ClNnZWbOm2RdfTWqm423KTffAmvMMBDpQNshwizFyz_iqpJ7_vob1l1chYtz4ESsDa3D3dGNv_JwCoyhFPZcCUuf07DffFL9tB_mwUOsAE"/>
+</div>
+</div>
+</header>
+<!-- SIDE NAV (Shared Component Reference) -->
+<nav class="hidden lg:flex flex-col h-screen fixed left-0 top-0 py-px-5 w-px-9 bg-surface-container-lowest border-r border-outline-variant z-40 mt-px-7">
+<div class="flex flex-col gap-px-2 px-px-3">
+<a class="flex items-center justify-center h-12 w-12 rounded-xl bg-surface-variant text-primary border-r-2 border-primary-container" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+</a>
+<a class="flex items-center justify-center h-12 w-12 rounded-xl text-on-surface-variant opacity-70 hover:bg-surface-container-high hover:opacity-100 transition-all" href="#">
+<span class="material-symbols-outlined">analytics</span>
+</a>
+<a class="flex items-center justify-center h-12 w-12 rounded-xl text-on-surface-variant opacity-70 hover:bg-surface-container-high hover:opacity-100 transition-all" href="#">
+<span class="material-symbols-outlined">lan</span>
+</a>
+<a class="flex items-center justify-center h-12 w-12 rounded-xl text-on-surface-variant opacity-70 hover:bg-surface-container-high hover:opacity-100 transition-all" href="#">
+<span class="material-symbols-outlined">group</span>
+</a>
+<a class="flex items-center justify-center h-12 w-12 rounded-xl text-on-surface-variant opacity-70 hover:bg-surface-container-high hover:opacity-100 transition-all" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+</a>
+</div>
+</nav>
+<!-- MAIN CONTENT AREA -->
+<main class="lg:ml-px-9 pt-px-7 pb-32 px-px-5">
+<!-- TELEMETRY STRIP -->
+<div class="w-full h-12 flex items-center gap-px-6 overflow-x-auto whitespace-nowrap border-b border-outline-variant mb-px-6 scrollbar-hide">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-risk-healthy shadow-[0_0_8px_rgba(34,197,94,0.5)]"></span>
+<span class="font-mono-label text-mono-label text-text-primary">BUILDS_GREEN</span>
+<span class="font-mono-data text-mono-data text-primary">96%</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-mono-label text-text-muted uppercase">OPEN_BUGS</span>
+<span class="font-mono-data text-mono-data text-accent-danger">14</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-mono-label text-text-muted uppercase">AUTO_HEAL_QUEUE</span>
+<span class="font-mono-data text-mono-data">03</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-mono-label text-text-muted uppercase">PR_AWAITING</span>
+<span class="font-mono-data text-mono-data">07</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-mono-label text-text-muted uppercase">TASKS_TODAY</span>
+<span class="font-mono-data text-mono-data">12</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-mono-label text-text-muted uppercase">CYCLE_TIME</span>
+<span class="font-mono-data text-mono-data text-secondary">4.2d</span>
+</div>
+</div>
+<!-- BENTO GRID -->
+<div class="grid grid-cols-12 gap-px-4 auto-rows-[160px]">
+<!-- HERO CELL -->
+<div class="bento-cell col-span-12 lg:col-span-8 row-span-2 p-px-6 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-px-4">
+<span class="mono-chip">DEV BRIEF · TUESDAY 14:32 UTC</span>
+<div class="flex gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-mono-label text-[10px] text-text-muted">LIVE_FEED</span>
+</div>
+</div>
+<h1 class="font-h1 text-h1 text-text-primary max-w-lg">Good afternoon, Yibin</h1>
+<p class="font-body text-body text-text-muted mt-2">03 critical defects need patching · 07 PRs awaiting review</p>
+</div>
+<div class="grid grid-cols-2 gap-px-4 mt-px-6">
+<div class="bg-surface-container-low border border-outline-variant p-px-4 rounded-xl flex items-end justify-between">
+<div>
+<p class="font-mono-label text-mono-label text-text-muted mb-2">COMMITS THIS WEEK</p>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-numeral text-metric-numeral text-text-primary">42</span>
+<span class="font-mono-data text-[12px] text-risk-healthy">+18%</span>
+</div>
+</div>
+<div class="h-12 w-24">
+<svg class="w-full h-full stroke-risk-healthy fill-none stroke-2" viewbox="0 0 100 40">
+<path d="M0,35 Q10,32 20,25 T40,28 T60,15 T80,20 T100,5"></path>
+</svg>
+</div>
+</div>
+<div class="bg-surface-container-low border border-outline-variant p-px-4 rounded-xl flex items-end justify-between">
+<div>
+<p class="font-mono-label text-mono-label text-text-muted mb-2">BLOCKED_BUILDS</p>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-numeral text-metric-numeral text-accent-danger">02</span>
+<span class="font-mono-label text-[10px] text-accent-danger px-1.5 py-0.5 rounded bg-error-container/20">CRITICAL</span>
+</div>
+</div>
+<div class="flex items-end gap-1 h-12">
+<div class="w-2 h-4 bg-outline-variant rounded-t"></div>
+<div class="w-2 h-8 bg-outline-variant rounded-t"></div>
+<div class="w-2 h-10 bg-accent-danger rounded-t"></div>
+<div class="w-2 h-6 bg-accent-danger rounded-t"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- HERMES COPILOT -->
+<div class="bento-cell col-span-12 lg:col-span-4 row-span-2 p-px-5 flex flex-col bg-surface-container-lowest">
+<div class="flex items-center gap-2 mb-px-4">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+<span class="font-mono-label text-mono-label text-text-primary">HERMES COPILOT</span>
+</div>
+<div class="flex-1 flex flex-col gap-px-3">
+<button class="w-full flex items-center justify-between p-px-3 rounded-lg bg-surface-variant/30 border border-outline-variant hover:bg-surface-variant/50 transition-all text-left">
+<span class="font-body text-body text-on-surface">⚡ Auto-fix memory leak</span>
+<span class="font-mono-label text-[10px] text-text-muted">⌘+A</span>
+</button>
+<button class="w-full flex items-center justify-between p-px-3 rounded-lg bg-surface-variant/30 border border-outline-variant hover:bg-surface-variant/50 transition-all text-left">
+<span class="font-body text-body text-on-surface">🔁 Rebase feature/auth</span>
+<span class="font-mono-label text-[10px] text-text-muted">⌘+R</span>
+</button>
+<button class="w-full flex items-center justify-between p-px-3 rounded-lg bg-surface-variant/30 border border-outline-variant hover:bg-surface-variant/50 transition-all text-left">
+<span class="font-body text-body text-on-surface">🧠 Suggest documentation</span>
+<span class="font-mono-label text-[10px] text-text-muted">⌘+D</span>
+</button>
+<div class="mt-px-4 p-px-4 rounded-2xl bg-primary-container/10 border-l-2 border-primary">
+<p class="font-body text-body italic text-primary">
+                            "Hermes › Detected potential memory leak in WebSocket connection logic. Suggesting retry-backoff implementation."
+                        </p>
+</div>
+</div>
+<div class="mt-px-4 flex gap-2 p-2 bg-surface-container rounded-xl border border-outline-variant items-center">
+<span class="font-mono-label bg-surface-variant px-1.5 py-0.5 rounded text-[10px]">⌘</span>
+<input class="bg-transparent border-none focus:ring-0 text-body flex-1 placeholder:text-text-muted" placeholder="Ask Hermes..." type="text"/>
+<button class="bg-primary text-on-primary w-8 h-8 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</div>
+</div>
+<!-- BUG CARDS -->
+<div class="bento-cell col-span-12 md:col-span-4 p-px-4 flex flex-col justify-between border-t-2 border-t-accent-danger">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-mono-label text-mono-label text-accent-danger">BUG.HRM-4821</span>
+<span class="mono-chip bg-error-container/20 text-error border-none px-1">P0</span>
+</div>
+<h3 class="font-h3 text-h3 text-text-primary">WebSocket reconnect storm</h3>
+</div>
+<div class="space-y-3">
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-accent-danger h-full w-[43%]"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-mono-label text-[10px] text-secondary border border-secondary/30 px-2 py-0.5 rounded-full">AUTO_HEAL</span>
+<div class="flex -space-x-2">
+<img alt="Avatar" class="w-6 h-6 rounded-full border-2 border-surface" data-alt="A portrait of a male developer with glasses, working in a dimly lit office environment. Neon blue accents from multiple computer screens reflect on his face, creating a tech-focused atmosphere. The shot is medium-close, emphasizing a focused and professional mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrW0j2CZ1-9tGb39K6Tp2er84n8KfvsM7aBBsuzpfFko2PR0SnC3n-r-dEChu-PfuRZpSex4F0lFceKqtu6H7hHo_WOznFnLN0UqMaOAylDDCrVX0I38AQ66-bQAD5CtkeJdavq-IUSwJkkn5RLSs9RUQQqznZHOSceyQsQZzNWnMHiU30Nhvu0IHt9ey561RHhN7y5GeXK274RI53k0J-IxCnxnM5LtqaGV7mO02i_OGjHirs-7XtI-gIg8jSHEVQ-bE02jyJ_SE"/>
+<img alt="Avatar" class="w-6 h-6 rounded-full border-2 border-surface" data-alt="A portrait of a female software architect in a professional studio setting. Soft, overhead key lighting creates a clean and authoritative look. The background is a dark matte grey, and her expression is confident, aligning with a high-end editorial tech aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAneqEEN1mmcF0EHYFUHXpFQHoPu28uPeZCdM6e3i8Ll6dBx4hTZ-DWPj02hRQJj95lCfFbNr6otjrltu-y5Dh1DPZyqC3beBTVUWphrRK4lyRCB-oCemzC6r2irg7pK0Z5CtBLnhnWCNgy_Y--lJxRhWHH9b-pbaOiQAIBt1xsT0PSP8fJr76jIhXRXIjufeBoMNtMwFUt4rUxsqxXBSr2SyqmzO3ewk4eCT0EYuKyPKSkLRWxRKSeUopiXOazN4OT3rSi81f3YgA"/>
+</div>
+</div>
+</div>
+</div>
+<div class="bento-cell col-span-12 md:col-span-4 p-px-4 flex flex-col justify-between border-t-2 border-t-risk-high">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-mono-label text-mono-label text-risk-high">BUG.NEON-2204</span>
+<span class="mono-chip bg-risk-high/10 text-risk-high border-none px-1">P1</span>
+</div>
+<h3 class="font-h3 text-h3 text-text-primary">TinyMCE editor freezes on paste</h3>
+</div>
+<div class="space-y-3">
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-risk-high h-full w-[67%]"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-mono-label text-[10px] text-secondary border border-secondary/30 px-2 py-0.5 rounded-full">AUTO_HEAL</span>
+<div class="flex -space-x-2">
+<img alt="Avatar" class="w-6 h-6 rounded-full border-2 border-surface" data-alt="A male tech leader in a high-contrast environment. Sharp lighting silhouettes the subject against a background of high-density technical displays and data charts. The look is professional, moody, and fits the Command Deck theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvgYTx0tdi-4vKGHzk-zjmP2RVuPDiow-IerV5EvAs0L4V9r8KWHcCK8XTEtF8eDVtswlsuns40zNMEwKrgS-e54F-g9lnZzgKHzRLmkipb9b88Ij9n1vLierWkJj_fwAkDSN4Mtg75rg345YJlfyCOmBd7MM0hUT1qhyFYEHyweakGowdjBx9HQZdqHNScgtciyqj6fpyKydEHNKGwgNXZHdL8DOlPltU7Qj0DH1SlqRmayKyrKlMzqC-NELP1xps5Ir-JMZzJEI"/>
+</div>
+</div>
+</div>
+</div>
+<div class="bento-cell col-span-12 md:col-span-4 p-px-4 flex flex-col justify-between border-t-2 border-t-risk-resource">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-mono-label text-mono-label text-risk-resource">PR.CKD-1180</span>
+<span class="mono-chip bg-risk-resource/10 text-risk-resource border-none px-1">P2</span>
+</div>
+<h3 class="font-h3 text-h3 text-text-primary">Refactor request retry policy</h3>
+</div>
+<div class="space-y-3">
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-risk-resource h-full w-[92%]"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-mono-label text-[10px] text-risk-healthy border border-risk-healthy/30 px-2 py-0.5 rounded-full">READY_FOR_REVIEW</span>
+<div class="flex -space-x-2">
+<img alt="Avatar" class="w-6 h-6 rounded-full border-2 border-surface" data-alt="A detailed portrait of a senior engineer in a modern workspace. The lighting is low-key with subtle cyan and magenta accents, suggesting a high-performance developer environment. The focus is sharp on the subject, expressing technical rigor." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjRxthzqs2pqzUwnUFF3xwBrloFIY7g7JXHze2TgOpr5sHWedLRRwm3J3szUa_4fWmHCKVRRf8099KEWtHdkHyKYsP_znr4ALm7CHD_2vs6oFnpeHbqOzreKBaR7C6iUAffETo0nVJibsuepbKNPWHJaYVYltO49yyemP43i4Pmd0Ibzy9dZ7SFsfCB8JEBmI_c1qwfGhN7Fz2fl1Ex5Gp6qQQ-WV9UA4Y9i5lCh634_tDZIA8gCgxIyvxgBdylz2668OfnLXz1tQ"/>
+</div>
+</div>
+</div>
+</div>
+<!-- HEALING MATRIX -->
+<div class="bento-cell col-span-12 lg:col-span-5 row-span-2 p-px-5">
+<div class="flex justify-between items-center mb-px-5">
+<span class="font-mono-label text-mono-label text-text-primary uppercase tracking-[0.2em]">HEALING_MATRIX</span>
+<span class="font-mono-data text-[12px] text-text-muted">ACTIVE_PROCESSES: 04</span>
+</div>
+<div class="space-y-px-5">
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-body text-body text-on-surface">e2e-crash-recovery</span>
+<span class="font-mono-data text-[12px] text-secondary">98% CONFIDENCE</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary to-risk-healthy w-[98%]"></div>
+</div>
+<div class="flex justify-between font-mono-label text-[10px] text-text-muted">
+<span>142 RUNS</span>
+<span>2m AGO</span>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-body text-body text-on-surface">batch-assign-bugs</span>
+<span class="font-mono-data text-[12px] text-secondary">84% CONFIDENCE</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary to-risk-healthy w-[84%]"></div>
+</div>
+<div class="flex justify-between font-mono-label text-[10px] text-text-muted">
+<span>89 RUNS</span>
+<span>14m AGO</span>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-body text-body text-on-surface">schema-drift-correction</span>
+<span class="font-mono-data text-[12px] text-secondary">62% CONFIDENCE</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary to-risk-healthy w-[62%]"></div>
+</div>
+<div class="flex justify-between font-mono-label text-[10px] text-text-muted">
+<span>212 RUNS</span>
+<span>1h AGO</span>
+</div>
+</div>
+</div>
+</div>
+<!-- AUTO_HEAL_QUEUE -->
+<div class="bento-cell col-span-12 lg:col-span-4 row-span-2 p-px-5 flex flex-col">
+<div class="flex justify-between items-center mb-px-4">
+<span class="font-mono-label text-mono-label text-text-primary uppercase">AUTO_HEAL_QUEUE</span>
+<span class="material-symbols-outlined text-text-muted text-[20px]">sort</span>
+</div>
+<div class="flex-1 space-y-2">
+<!-- Elevated row -->
+<div class="p-3 bg-surface-variant/40 rounded-xl border border-primary/30 flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(137,206,255,0.6)]"></div>
+<div class="flex-1">
+<div class="flex items-center gap-2">
+<span class="font-mono-data text-[12px]">HRM-4821</span>
+<span class="font-mono-label text-[9px] bg-primary/20 text-primary px-1 rounded">PRIORITY</span>
+</div>
+<p class="font-body text-body-small text-on-surface truncate">WebSocket reconnect storm</p>
+</div>
+<button class="bg-secondary-container text-on-secondary-container font-mono-label text-[10px] px-2 py-1 rounded">HEAL</button>
+</div>
+<div class="p-3 bg-surface-container-low/50 rounded-xl border border-outline-variant flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-text-muted"></div>
+<div class="flex-1">
+<span class="font-mono-data text-[12px]">NEON-2204</span>
+<p class="font-body text-body-small text-text-muted truncate">TinyMCE editor freezes...</p>
+</div>
+<button class="border border-outline-variant text-text-muted font-mono-label text-[10px] px-2 py-1 rounded">HEAL</button>
+</div>
+<div class="p-3 bg-surface-container-low/50 rounded-xl border border-outline-variant flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-text-muted"></div>
+<div class="flex-1">
+<span class="font-mono-data text-[12px]">DB-0912</span>
+<p class="font-body text-body-small text-text-muted truncate">Index fragmentation detected</p>
+</div>
+<button class="border border-outline-variant text-text-muted font-mono-label text-[10px] px-2 py-1 rounded">HEAL</button>
+</div>
+</div>
+</div>
+<!-- CYCLE_TIME -->
+<div class="bento-cell col-span-12 lg:col-span-3 row-span-2 p-px-5 flex flex-col justify-between">
+<div>
+<span class="font-mono-label text-mono-label text-text-muted uppercase">CYCLE_TIME</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-metric-numeral text-metric-numeral text-secondary">4.2d</span>
+<span class="font-mono-data text-risk-healthy text-[12px] flex items-center">
+<span class="material-symbols-outlined text-[16px]">arrow_downward</span>8%
+                        </span>
+</div>
+</div>
+<div class="h-24 w-full mt-4">
+<svg class="w-full h-full" viewbox="0 0 100 50">
+<defs>
+<lineargradient id="areaGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#5de6ff" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#5de6ff" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,45 L10,40 L20,42 L30,30 L40,35 L50,20 L60,25 L70,15 L80,22 L90,10 L100,12 L100,50 L0,50 Z" fill="url(#areaGrad)"></path>
+<path d="M0,45 L10,40 L20,42 L30,30 L40,35 L50,20 L60,25 L70,15 L80,22 L90,10 L100,12" fill="none" stroke="#5de6ff" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="grid grid-cols-3 gap-1 border-t border-outline-variant pt-px-3">
+<div class="text-center">
+<p class="font-mono-label text-[9px] text-text-muted">AVG</p>
+<p class="font-mono-data text-[12px] text-text-primary">4.1d</p>
+</div>
+<div class="text-center">
+<p class="font-mono-label text-[9px] text-text-muted">BEST</p>
+<p class="font-mono-data text-[12px] text-risk-healthy">2.8d</p>
+</div>
+<div class="text-center">
+<p class="font-mono-label text-[9px] text-text-muted">WORST</p>
+<p class="font-mono-data text-[12px] text-accent-danger">9.4d</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BOTTOM DOCK -->
+<div class="fixed bottom-px-4 left-1/2 -translate-x-1/2 w-full max-w-2xl px-px-4 z-50">
+<div class="bg-surface-container-high/90 backdrop-blur-md border border-outline-variant rounded-2xl h-16 flex items-center px-px-4 gap-px-3 shadow-2xl">
+<div class="flex items-center gap-2 bg-surface-variant/50 px-2 py-1 rounded-lg border border-outline-variant">
+<span class="font-mono-label text-[10px]">⌘</span>
+<span class="font-mono-label text-[10px]">K</span>
+</div>
+<input class="flex-1 bg-transparent border-none focus:ring-0 text-body placeholder:text-text-muted" placeholder="Tell Hermes to triage..." type="text"/>
+<div class="flex gap-px-2">
+<button class="font-mono-label text-[10px] bg-surface-variant hover:bg-primary-container hover:text-on-primary-container px-3 py-1.5 rounded-lg border border-outline-variant transition-colors">/heal</button>
+<button class="font-mono-label text-[10px] bg-surface-variant hover:bg-primary-container hover:text-on-primary-container px-3 py-1.5 rounded-lg border border-outline-variant transition-colors">/standup</button>
+<button class="font-mono-label text-[10px] bg-surface-variant hover:bg-primary-container hover:text-on-primary-container px-3 py-1.5 rounded-lg border border-outline-variant transition-colors">/branch</button>
+</div>
+</div>
+</div>
+</body></html>

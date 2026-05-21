@@ -19,7 +19,7 @@ export interface Pagination {
   totalPages: number
 }
 
-export interface CrudState<T, Q extends Record<string, unknown>> {
+export interface CrudState<T, Q extends object> {
   list: Ref<T[]>
   current: Ref<T | null>
   loading: Ref<boolean>
@@ -28,10 +28,11 @@ export interface CrudState<T, Q extends Record<string, unknown>> {
   hasData: ComputedRef<boolean>
 }
 
-export interface CrudActions<T, Q extends Record<string, unknown>> {
+export interface CrudActions<T, Q extends object> {
   fetchList: (
     fetchFn: (params: Q & Pagination) => Promise<{ list: T[]; page: number; pageSize: number; total: number; totalPages: number }>,
-    params?: Partial<Q>
+    params?: Partial<Q>,
+    errorMessage?: string
   ) => Promise<Result<{ list: T[]; page: number; pageSize: number; total: number; totalPages: number }>>
   setQueryParams: (params: Partial<Q>) => void
   resetQueryParams: (defaults: Partial<Q>) => void
@@ -39,7 +40,7 @@ export interface CrudActions<T, Q extends Record<string, unknown>> {
   setCurrent: (item: T | null) => void
 }
 
-export function useCrudStore<T, Q extends Record<string, unknown>>(
+export function useCrudStore<T, Q extends object>(
   defaultQuery: Partial<Q>,
   defaultPageSize = 20
 ): CrudState<T, Q> & CrudActions<T, Q> {
@@ -69,8 +70,8 @@ export function useCrudStore<T, Q extends Record<string, unknown>>(
       const mergedParams = {
         ...queryParams.value,
         ...params,
-        page: params?.page ?? pagination.value.page,
-        pageSize: params?.pageSize ?? pagination.value.pageSize
+        page: (params as any)?.page ?? pagination.value.page,
+        pageSize: (params as any)?.pageSize ?? pagination.value.pageSize
       } as Q & Pagination
 
       const response = await fetchFn(mergedParams)
@@ -116,7 +117,7 @@ export function useCrudStore<T, Q extends Record<string, unknown>>(
     current,
     loading,
     pagination,
-    queryParams,
+    queryParams: queryParams as Ref<Partial<Q>>,
     hasData,
     fetchList,
     setQueryParams,

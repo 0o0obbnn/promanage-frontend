@@ -181,6 +181,7 @@ export function cleanUserInput(input: string, maxLength: number = 1000): string 
   let cleaned = input.slice(0, maxLength)
   
   // 移除控制字符
+  // eslint-disable-next-line no-control-regex
   cleaned = cleaned.replace(/[\x00-\x1F\x7F]/g, '')
   
   // 移除多余的空白字符

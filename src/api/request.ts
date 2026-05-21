@@ -39,6 +39,9 @@ function formatErrorMessage(error: any): string {
 const service: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 30000,
+  withCredentials: true,
+  xsrfCookieName: 'XSRF-TOKEN',
+  xsrfHeaderName: 'X-XSRF-TOKEN',
   headers: {
     'Content-Type': 'application/json'
   }
@@ -51,12 +54,6 @@ service.interceptors.request.use(
     const token = SecureStorage.getItem('token', false)
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
-    }
-
-    // 添加 CSRF Token
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
-    if (csrfToken && ['post', 'put', 'delete', 'patch'].includes(config.method?.toLowerCase() || '')) {
-      config.headers['X-CSRF-Token'] = csrfToken
     }
 
     // 请求去重（只对GET请求去重）

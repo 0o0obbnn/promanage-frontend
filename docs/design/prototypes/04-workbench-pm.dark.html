@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ProManage | Command Deck</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "bg-base": "#020617",
+                    "on-error-container": "#ffdad6",
+                    "surface-container": "#1b2024",
+                    "secondary-fixed": "#a2eeff",
+                    "surface-container-highest": "#30353a",
+                    "risk-high": "#f59e0b",
+                    "inverse-surface": "#dee3e9",
+                    "on-secondary-container": "#00515d",
+                    "risk-healthy": "#22c55e",
+                    "outline-variant": "#3e4850",
+                    "primary-fixed": "#c9e6ff",
+                    "primary-fixed-dim": "#89ceff",
+                    "accent-danger": "#ec4899",
+                    "secondary-fixed-dim": "#2fd9f4",
+                    "secondary": "#5de6ff",
+                    "primary-container": "#0ea5e9",
+                    "on-tertiary-fixed": "#2c1600",
+                    "error": "#ffb4ab",
+                    "inverse-primary": "#006591",
+                    "accent-warning": "#f59e0b",
+                    "surface-container-lowest": "#0a0f13",
+                    "on-surface-variant": "#bec8d2",
+                    "primary": "#89ceff",
+                    "risk-critical": "#ec4899",
+                    "on-primary": "#00344d",
+                    "on-primary-fixed-variant": "#004c6e",
+                    "tertiary": "#ffb86e",
+                    "on-secondary-fixed": "#001f25",
+                    "text-primary": "#f8fafc",
+                    "on-tertiary-container": "#4d2b00",
+                    "surface-tint": "#89ceff",
+                    "on-primary-fixed": "#001e2f",
+                    "on-secondary-fixed-variant": "#004e5a",
+                    "surface-variant": "#30353a",
+                    "on-tertiary": "#492900",
+                    "on-background": "#dee3e9",
+                    "surface-dim": "#0f1418",
+                    "bg-elevated": "#0b1220",
+                    "on-tertiary-fixed-variant": "#693c00",
+                    "accent-success": "#22c55e",
+                    "secondary-container": "#00cbe6",
+                    "tertiary-fixed-dim": "#ffb86e",
+                    "surface-bright": "#353a3e",
+                    "on-error": "#690005",
+                    "risk-resource": "#22d3ee",
+                    "on-surface": "#dee3e9",
+                    "text-secondary": "#cbd5e1",
+                    "surface-container-high": "#252b2f",
+                    "accent-info": "#a78bfa",
+                    "on-secondary": "#00363e",
+                    "tertiary-container": "#de8712",
+                    "error-container": "#93000a",
+                    "background": "#0f1418",
+                    "inverse-on-surface": "#2c3135",
+                    "surface-container-low": "#171c20",
+                    "surface": "#0e1626",
+                    "on-primary-container": "#003751",
+                    "outline": "#88929b",
+                    "tertiary-fixed": "#ffdcbd"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "px-2": "8px",
+                    "px-5": "24px",
+                    "margin-desktop": "32px",
+                    "base": "4px",
+                    "margin-mobile": "16px",
+                    "px-4": "16px",
+                    "px-1": "4px",
+                    "gutter": "16px",
+                    "px-6": "32px",
+                    "px-3": "12px"
+            },
+            "fontFamily": {
+                    "metric-numeral": ["Lexend Exa"],
+                    "mono-data": ["JetBrains Mono"],
+                    "h2": ["Lexend Exa"],
+                    "mono-label": ["JetBrains Mono"],
+                    "h3": ["Inter"],
+                    "display": ["Lexend Exa"],
+                    "body": ["Inter"],
+                    "h1": ["Lexend Exa"]
+            },
+            "fontSize": {
+                    "metric-numeral": ["36px", {"lineHeight": "1", "fontWeight": "600"}],
+                    "mono-data": ["14px", {"lineHeight": "1", "letterSpacing": "0.04em", "fontWeight": "600"}],
+                    "h2": ["22px", {"lineHeight": "1.25", "fontWeight": "500"}],
+                    "mono-label": ["11px", {"lineHeight": "1", "letterSpacing": "0.12em", "fontWeight": "500"}],
+                    "h3": ["16px", {"lineHeight": "1.35", "fontWeight": "600"}],
+                    "display": ["64px", {"lineHeight": "1.05", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "body": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "h1": ["32px", {"lineHeight": "1.15", "letterSpacing": "-0.015em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #020617;
+            color: #dee3e9;
+            font-family: 'Inter', sans-serif;
+        }
+        .bento-cell {
+            background-color: #0e1626;
+            border: 1px solid rgba(62, 72, 80, 0.3);
+            border-radius: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .inset-highlight {
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .active-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col scrollbar-hide">
+<!-- TopAppBar Mapping from JSON -->
+<header class="bg-surface-container-low dark:bg-surface-container-low flex justify-between items-center w-full px-px-5 h-[64px] z-50 border-b border-outline-variant/30 backdrop-blur-xl sticky top-0">
+<div class="flex items-center gap-4">
+<span class="font-display text-h2 font-bold tracking-tight text-on-surface">PROMANAGE</span>
+<span class="font-mono-label text-mono-label bg-surface-container-highest/50 px-2 py-1 rounded text-primary-fixed border border-outline-variant/40">COMMAND_DECK</span>
+</div>
+<div class="flex-1 max-w-2xl px-6">
+<div class="relative flex items-center bg-surface-container-lowest border border-outline-variant/50 rounded-lg h-10 px-3 group focus-within:border-primary/50 transition-all">
+<span class="text-on-surface-variant font-mono-label mr-2">&gt;</span>
+<input class="bg-transparent border-none text-body font-body w-full focus:ring-0 placeholder:text-on-surface-variant/50" placeholder="Search projects, agents, commands… ⌘K" type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex bg-surface-container-lowest p-1 rounded-lg border border-outline-variant/20">
+<button class="px-3 py-1 text-mono-label font-mono-label rounded bg-primary/10 border border-primary/40 text-primary">PM</button>
+<button class="px-3 py-1 text-mono-label font-mono-label text-on-surface-variant hover:text-on-surface transition-colors">DEV</button>
+<button class="px-3 py-1 text-mono-label font-mono-label text-on-surface-variant hover:text-on-surface transition-colors">QA</button>
+</div>
+<div class="h-8 w-px bg-outline-variant/30 mx-1"></div>
+<button class="text-on-surface-variant hover:bg-surface-container-highest/50 p-1.5 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<img alt="User Avatar" class="w-8 h-8 rounded-full border border-outline-variant/50" data-alt="A professional headshot of a creative project manager in a high-tech studio environment. The lighting is dramatic and moody with deep shadows and subtle blue highlights reflecting off a glass background. The aesthetic is clean and modern, matching a dark-themed enterprise interface with high-end photographic quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQdxlVB7nGPAuQOf32FyMDAmKYjHn5ZSU6kg23ZAM5m4yu5BgXZCUP6NSAlZGvlRPN0Ui5eRCDV8XkWH9NDQxT8NagwM2dOntR1zJfbiNcT3dWfIaVYnsXL5uA-JVPdm0yffdBDpbWYjwug20PMqr7afESSnvDcyhVwe5xY-VJbQDyNqgkbLeRYOqbZK5VK-DAaIqit5oVop921OD4hhRHUdblDpK0sCQUudE2SEh4KQOvHLd7nPfNXPL2eplilAdH4BrQs_dGkls"/>
+</div>
+</header>
+<!-- Telemetry Strip -->
+<div class="h-[40px] bg-surface-container-lowest border-b border-outline-variant/20 flex items-center px-px-5 gap-6">
+<div class="flex items-center gap-2 font-mono-label text-mono-label">
+<span class="text-on-surface-variant">ACTIVE_PROJECTS</span>
+<span class="text-on-surface">·</span>
+<span class="text-on-surface">12</span>
+<span class="active-dot bg-risk-healthy shadow-[0_0_8px_rgba(34,197,94,0.5)]"></span>
+</div>
+<div class="h-4 w-px bg-outline-variant/30"></div>
+<div class="flex items-center gap-2 font-mono-label text-mono-label">
+<span class="text-on-surface-variant">AGENTS_ONLINE</span>
+<span class="text-on-surface">·</span>
+<span class="text-on-surface">47/48</span>
+<span class="active-dot bg-risk-healthy shadow-[0_0_8px_rgba(34,197,94,0.5)]"></span>
+</div>
+<div class="h-4 w-px bg-outline-variant/30"></div>
+<div class="flex items-center gap-2 font-mono-label text-mono-label">
+<span class="text-on-surface-variant">CRITICAL_RISKS</span>
+<span class="text-on-surface">·</span>
+<span class="text-on-surface">02</span>
+<span class="active-dot bg-risk-critical shadow-[0_0_8px_rgba(236,72,153,0.5)]"></span>
+</div>
+<div class="h-4 w-px bg-outline-variant/30"></div>
+<div class="flex items-center gap-2 font-mono-label text-mono-label">
+<span class="text-on-surface-variant">APPROVALS_QUEUED</span>
+<span class="text-on-surface">·</span>
+<span class="text-on-surface">07</span>
+<span class="active-dot bg-accent-warning shadow-[0_0_8px_rgba(245,158,11,0.5)]"></span>
+</div>
+<div class="h-4 w-px bg-outline-variant/30"></div>
+<div class="flex items-center gap-2 font-mono-label text-mono-label">
+<span class="text-on-surface-variant">PIPELINES_GREEN</span>
+<span class="text-on-surface">·</span>
+<span class="text-on-surface">96%</span>
+<span class="active-dot bg-secondary shadow-[0_0_8px_rgba(93,230,255,0.5)]"></span>
+</div>
+</div>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-gutter max-w-[1440px] mx-auto w-full grid grid-cols-12 gap-gutter pb-32">
+<!-- ROW 1 -->
+<!-- HERO GREETING CELL -->
+<div class="col-span-8 row-span-2 bento-cell inset-highlight p-px-6 flex flex-col justify-between">
+<div>
+<p class="font-mono-label text-mono-label text-on-surface-variant mb-2">OPERATIONS BRIEF · TUESDAY 14:32 UTC</p>
+<h1 class="font-h1 text-h1 text-text-primary mb-2">Good afternoon, Yibin</h1>
+<p class="font-body text-body text-text-secondary">You have <span class="font-bold text-on-surface">03 PROJECTS</span> at risk and <span class="font-bold text-on-surface">07 APPROVALS</span> waiting on your review.</p>
+</div>
+<div class="grid grid-cols-2 gap-8 mt-12 border-t border-outline-variant/20 pt-8">
+<div class="flex flex-col gap-2">
+<p class="font-mono-label text-mono-label text-on-surface-variant">VELOCITY THIS SPRINT</p>
+<div class="flex items-end gap-3">
+<span class="font-metric-numeral text-metric-numeral text-text-primary">142 pts</span>
+<div class="flex items-center text-risk-healthy mb-1">
+<span class="material-symbols-outlined text-sm" data-icon="north_east">north_east</span>
+<span class="font-mono-data text-mono-data">18%</span>
+</div>
+</div>
+<!-- Sparkline Mock -->
+<div class="h-12 w-full flex items-end gap-1 mt-2">
+<div class="bg-risk-healthy/20 w-full h-[40%] rounded-sm"></div>
+<div class="bg-risk-healthy/20 w-full h-[55%] rounded-sm"></div>
+<div class="bg-risk-healthy/20 w-full h-[45%] rounded-sm"></div>
+<div class="bg-risk-healthy/20 w-full h-[70%] rounded-sm"></div>
+<div class="bg-risk-healthy/40 w-full h-[60%] rounded-sm"></div>
+<div class="bg-risk-healthy w-full h-[85%] rounded-sm"></div>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<p class="font-mono-label text-mono-label text-on-surface-variant">BLOCKED_TASKS</p>
+<div class="flex items-end gap-3">
+<span class="font-metric-numeral text-metric-numeral text-risk-critical">04</span>
+<div class="flex items-center text-risk-critical mb-1">
+<span class="material-symbols-outlined text-sm" data-icon="north">north</span>
+<span class="font-mono-data text-mono-data">+2</span>
+</div>
+</div>
+<!-- Bar Chart Mock -->
+<div class="h-12 w-full flex items-end gap-2 mt-2">
+<div class="bg-surface-variant w-full h-[30%] rounded-sm"></div>
+<div class="bg-surface-variant w-full h-[25%] rounded-sm"></div>
+<div class="bg-risk-critical w-full h-[90%] rounded-sm"></div>
+<div class="bg-risk-critical/60 w-full h-[60%] rounded-sm"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- AI COPILOT CELL -->
+<div class="col-span-4 row-span-2 bento-cell inset-highlight border-t-2 border-t-secondary flex flex-col">
+<div class="p-4 border-b border-outline-variant/20 flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="font-mono-label text-mono-label text-on-surface">HERMES · AGENT COPILOT</span>
+<span class="active-dot bg-risk-healthy animate-pulse"></span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-base" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<div class="flex-1 p-4 flex flex-col gap-3">
+<div class="bg-surface-container-low/50 border border-outline-variant/30 rounded-lg p-3 hover:border-secondary/40 transition-colors cursor-pointer group">
+<span class="text-body font-body text-text-primary">⚡ Auto-triage 02 critical defects</span>
+</div>
+<div class="bg-surface-container-low/50 border border-outline-variant/30 rounded-lg p-3 hover:border-secondary/40 transition-colors cursor-pointer group">
+<span class="text-body font-body text-text-primary">📅 Reschedule sprint cutoff +1 day</span>
+</div>
+<div class="bg-surface-container-low/50 border border-outline-variant/30 rounded-lg p-3 hover:border-secondary/40 transition-colors cursor-pointer group">
+<span class="text-body font-body text-text-primary">✉️ Draft stakeholder update</span>
+</div>
+<div class="mt-4 p-3 bg-surface-container-highest/20 rounded-lg border-l-2 border-secondary/50">
+<p class="font-body text-body text-text-secondary leading-relaxed">
+<span class="text-secondary font-mono-label">Hermes ›</span> Sprint 24 velocity trending 18% above plan. Reroute Q3 capacity?
+                    </p>
+</div>
+</div>
+<div class="p-4 border-t border-outline-variant/20">
+<div class="flex items-center bg-surface-container-lowest border border-outline-variant/50 rounded-lg h-10 px-3">
+<span class="text-secondary font-mono-label mr-2">&gt;</span>
+<input class="bg-transparent border-none text-body font-body w-full focus:ring-0 placeholder:text-on-surface-variant/40" placeholder="/command or ask…" type="text"/>
+</div>
+</div>
+</div>
+<!-- ROW 2 -->
+<!-- PROJECT CARDS RIBBON -->
+<div class="col-span-4 bento-cell inset-highlight border-t-2 border-t-risk-critical p-4 flex flex-col gap-4">
+<div class="flex justify-between items-start">
+<div class="flex flex-col gap-1">
+<span class="font-mono-label text-mono-label text-on-surface-variant">PROJECT.HERMES-PMG</span>
+<span class="font-mono-label text-[10px] w-fit bg-risk-critical/10 text-risk-critical border border-risk-critical/30 px-1.5 rounded">P0</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="more_horiz">more_horiz</span>
+</div>
+<h3 class="font-h3 text-h3 text-text-primary">Hermes Copilot v2</h3>
+<p class="font-body text-body text-on-surface-variant line-clamp-2">Realtime risk routing across PM/Dev/QA workbenches.</p>
+<div class="mt-auto">
+<div class="flex justify-between font-mono-label text-mono-label mb-2">
+<span>72%</span>
+<span>18d to GA</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-risk-critical w-[72%]"></div>
+</div>
+</div>
+<div class="pt-3 border-t border-outline-variant/20 flex justify-between items-center">
+<div class="flex -space-x-2">
+<div class="w-6 h-6 rounded-full bg-primary-container border border-bg-base flex items-center justify-center text-[10px]">KC</div>
+<div class="w-6 h-6 rounded-full bg-secondary-container border border-bg-base flex items-center justify-center text-[10px]">ML</div>
+</div>
+<span class="font-mono-label text-[10px] text-on-surface-variant">LAST_PUSH · 12m AGO</span>
+</div>
+</div>
+<div class="col-span-4 bento-cell inset-highlight border-t-2 border-t-risk-high p-4 flex flex-col gap-4">
+<div class="flex justify-between items-start">
+<div class="flex flex-col gap-1">
+<span class="font-mono-label text-mono-label text-on-surface-variant">PROJECT.NEON-CORE</span>
+<span class="font-mono-label text-[10px] w-fit bg-risk-high/10 text-risk-high border border-risk-high/30 px-1.5 rounded">P1</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="more_horiz">more_horiz</span>
+</div>
+<h3 class="font-h3 text-h3 text-text-primary">Neon Infra Upgrade</h3>
+<p class="font-body text-body text-on-surface-variant line-clamp-2">Migration of core telemetry nodes to region-04 clusters.</p>
+<div class="mt-auto">
+<div class="flex justify-between font-mono-label text-mono-label mb-2">
+<span>45%</span>
+<span>04d to MILESTONE</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-risk-high w-[45%] shadow-[0_0_8px_rgba(245,158,11,0.3)]"></div>
+</div>
+</div>
+<div class="pt-3 border-t border-outline-variant/20 flex justify-between items-center">
+<div class="flex -space-x-2">
+<div class="w-6 h-6 rounded-full bg-tertiary-container border border-bg-base flex items-center justify-center text-[10px]">AJ</div>
+</div>
+<span class="font-mono-label text-[10px] text-on-surface-variant">LAST_PUSH · 2h AGO</span>
+</div>
+</div>
+<div class="col-span-4 bento-cell inset-highlight border-t-2 border-t-risk-healthy p-4 flex flex-col gap-4">
+<div class="flex justify-between items-start">
+<div class="flex flex-col gap-1">
+<span class="font-mono-label text-mono-label text-on-surface-variant">PROJECT.QA-AUTO</span>
+<span class="font-mono-label text-[10px] w-fit bg-risk-healthy/10 text-risk-healthy border border-risk-healthy/30 px-1.5 rounded">P2</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="more_horiz">more_horiz</span>
+</div>
+<h3 class="font-h3 text-h3 text-text-primary">Automation Suite</h3>
+<p class="font-body text-body text-on-surface-variant line-clamp-2">Unified testing framework for cross-agent communication.</p>
+<div class="mt-auto">
+<div class="flex justify-between font-mono-label text-mono-label mb-2">
+<span>92%</span>
+<span>READY</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-risk-healthy w-[92%]"></div>
+</div>
+</div>
+<div class="pt-3 border-t border-outline-variant/20 flex justify-between items-center">
+<div class="flex -space-x-2">
+<div class="w-6 h-6 rounded-full bg-on-tertiary-fixed-variant border border-bg-base flex items-center justify-center text-[10px]">RX</div>
+<div class="w-6 h-6 rounded-full bg-primary-fixed-dim border border-bg-base flex items-center justify-center text-[10px]">S</div>
+</div>
+<span class="font-mono-label text-[10px] text-on-surface-variant">LAST_PUSH · 45m AGO</span>
+</div>
+</div>
+<!-- ROW 3 -->
+<!-- SCHEDULE CELL -->
+<div class="col-span-5 bento-cell inset-highlight p-5">
+<p class="font-mono-label text-mono-label text-on-surface-variant mb-6">SCHEDULE · 04 ITEMS</p>
+<div class="flex flex-col gap-4 relative">
+<div class="absolute left-[59px] top-2 bottom-2 w-px bg-outline-variant/30"></div>
+<div class="flex items-center gap-6 group">
+<span class="font-mono-data text-mono-data text-on-surface-variant w-12">09:30</span>
+<div class="w-2.5 h-2.5 rounded-full border-2 border-outline-variant bg-bg-base z-10"></div>
+<div class="flex-1 p-2 rounded hover:bg-surface-container-highest/30 transition-all">
+<span class="text-body font-body text-text-secondary">SPRINT_STANDUP</span>
+</div>
+</div>
+<div class="flex items-center gap-6 group">
+<span class="font-mono-data text-mono-data text-primary w-12">11:00</span>
+<div class="w-2.5 h-2.5 rounded-full border-2 border-primary bg-primary z-10 shadow-[0_0_8px_rgba(137,206,255,0.6)]"></div>
+<div class="flex-1 p-2 rounded bg-primary/10 border border-primary/30">
+<span class="text-body font-bold text-primary">PROJECT.HERMES_REVIEW</span>
+</div>
+</div>
+<div class="flex items-center gap-6 group">
+<span class="font-mono-data text-mono-data text-on-surface-variant w-12">14:00</span>
+<div class="w-2.5 h-2.5 rounded-full border-2 border-outline-variant bg-bg-base z-10"></div>
+<div class="flex-1 p-2 rounded hover:bg-surface-container-highest/30 transition-all">
+<span class="text-body font-body text-text-secondary">EXEC_BRIEF</span>
+</div>
+</div>
+<div class="flex items-center gap-6 group">
+<span class="font-mono-data text-mono-data text-on-surface-variant w-12">16:30</span>
+<div class="w-2.5 h-2.5 rounded-full border-2 border-outline-variant bg-bg-base z-10"></div>
+<div class="flex-1 p-2 rounded hover:bg-surface-container-highest/30 transition-all">
+<span class="text-body font-body text-text-secondary">ARCHITECTURE_SYNC</span>
+</div>
+</div>
+</div>
+</div>
+<!-- APPROVALS QUEUE -->
+<div class="col-span-4 bento-cell inset-highlight p-5 flex flex-col">
+<p class="font-mono-label text-mono-label text-on-surface-variant mb-4">APPROVALS · 07 PENDING</p>
+<div class="flex flex-col gap-2">
+<div class="p-3 bg-surface-container-low border border-outline-variant/20 rounded-lg flex justify-between items-center group cursor-pointer hover:border-outline transition-colors">
+<span class="text-body font-body text-text-secondary">Merge PR #841 from @kchen</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm group-hover:text-primary" data-icon="chevron_right">chevron_right</span>
+</div>
+<div class="p-3 bg-surface-container-low border border-outline-variant/20 rounded-lg flex justify-between items-center group cursor-pointer hover:border-outline transition-colors">
+<span class="text-body font-body text-text-secondary">Hire request: Senior PM</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm group-hover:text-primary" data-icon="chevron_right">chevron_right</span>
+</div>
+<div class="p-3 bg-risk-critical/10 border border-risk-critical/40 rounded-lg flex flex-col gap-2 group cursor-pointer hover:bg-risk-critical/20 transition-all">
+<div class="flex justify-between items-center">
+<span class="text-body font-bold text-on-surface">Vendor change order $48,200</span>
+<span class="font-mono-label text-[9px] bg-risk-critical text-on-primary px-1.5 py-0.5 rounded">PRIORITY</span>
+</div>
+<p class="text-[12px] text-on-surface-variant font-body">CloudFlare migration budget adjustment</p>
+</div>
+</div>
+</div>
+<!-- VELOCITY SPARKLINE -->
+<div class="col-span-3 bento-cell inset-highlight p-5 flex flex-col justify-between">
+<div>
+<p class="font-mono-label text-mono-label text-on-surface-variant mb-2">VELOCITY · 14-DAY TREND</p>
+<span class="font-metric-numeral text-metric-numeral text-text-primary">142 PTS</span>
+</div>
+<div class="h-[60px] w-full flex items-end gap-1 px-1">
+<svg class="w-full h-full preserve-3d" viewbox="0 0 100 40">
+<path class="drop-shadow-[0_0_4px_rgba(34,197,94,0.4)]" d="M0 35 Q 10 32, 20 28 T 40 22 T 60 15 T 80 18 T 100 5" fill="none" stroke="#22c55e" stroke-width="2.5"></path>
+<path d="M0 35 Q 10 32, 20 28 T 40 22 T 60 15 T 80 18 T 100 5 L 100 40 L 0 40 Z" fill="url(#grad)" opacity="0.1"></path>
+<defs>
+<lineargradient id="grad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#22c55e;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#22c55e;stop-opacity:0"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+<div class="grid grid-cols-3 border-t border-outline-variant/20 pt-3 mt-3">
+<div class="flex flex-col">
+<span class="font-mono-label text-[10px] text-on-surface-variant">AVG</span>
+<span class="font-mono-data text-[12px] text-on-surface">121</span>
+</div>
+<div class="flex flex-col">
+<span class="font-mono-label text-[10px] text-on-surface-variant">PEAK</span>
+<span class="font-mono-data text-[12px] text-on-surface">168</span>
+</div>
+<div class="flex flex-col">
+<span class="font-mono-label text-[10px] text-on-surface-variant">LOW</span>
+<span class="font-mono-data text-[12px] text-on-surface">87</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Sticky Bottom Dock -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 w-full max-w-2xl z-50 px-4">
+<div class="bg-surface-container-high/90 backdrop-blur-xl border border-outline-variant/40 shadow-2xl rounded-2xl h-14 flex items-center px-4 gap-3">
+<div class="bg-surface-container-lowest border border-outline-variant/50 px-2.5 py-1 rounded-lg text-primary font-bold">⌘</div>
+<div class="flex-1 relative flex items-center">
+<span class="text-on-surface-variant font-mono-label mr-2">&gt;</span>
+<input class="bg-transparent border-none text-body font-body w-full focus:ring-0 placeholder:text-on-surface-variant/50" placeholder="Ask Hermes or type / for commands" type="text"/>
+</div>
+<div class="flex gap-2">
+<button class="font-mono-label text-[11px] bg-surface-container-highest/50 px-3 py-1.5 rounded-lg border border-outline-variant/30 hover:bg-surface-container-highest transition-all text-on-surface-variant">/standup</button>
+<button class="font-mono-label text-[11px] bg-surface-container-highest/50 px-3 py-1.5 rounded-lg border border-outline-variant/30 hover:bg-surface-container-highest transition-all text-on-surface-variant">/risk-scan</button>
+<button class="font-mono-label text-[11px] bg-surface-container-highest/50 px-3 py-1.5 rounded-lg border border-outline-variant/30 hover:bg-surface-container-highest transition-all text-on-surface-variant">/handoff</button>
+</div>
+</div>
+</div>
+<!-- Background Decoration (Ambient subtle glows) -->
+<div class="fixed top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/5 blur-[120px] pointer-events-none -z-10"></div>
+<div class="fixed bottom-[-5%] left-[-5%] w-[30%] h-[30%] bg-risk-critical/5 blur-[100px] pointer-events-none -z-10"></div>
+</body></html>

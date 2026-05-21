@@ -1,5 +1,5 @@
 /**
- * Agent / Hermes Copilot domain types
+ * Agent / AI Copilot domain types
  */
 
 export interface AgentContext {
@@ -55,7 +55,7 @@ export interface SubAgent {
   progress: number
 }
 
-export interface HermesSkill {
+export interface AgentSkill {
   id: string
   name: string
   description: string

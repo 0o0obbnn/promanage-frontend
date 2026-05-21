@@ -74,7 +74,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 获取项目详情
    */
-  const fetchProjectDetail = async (id: number): Promise<Result<ProjectDetail>> => {
+  const fetchProjectDetail = async (id: number): Promise<Result<ProjectDetail, string>> => {
     try {
       crud.loading.value = true
       const project = await getProjectDetail(id)
@@ -91,7 +91,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 创建项目
    */
-  const createNewProject = async (data: CreateProjectRequest): Promise<Result<Project>> => {
+  const createNewProject = async (data: CreateProjectRequest): Promise<Result<Project, string>> => {
     try {
       crud.loading.value = true
 
@@ -117,7 +117,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 更新项目
    */
-  const updateProjectInfo = async (id: number, data: UpdateProjectRequest): Promise<Result<Project>> => {
+  const updateProjectInfo = async (id: number, data: UpdateProjectRequest): Promise<Result<Project, string>> => {
     try {
       crud.loading.value = true
       const project = await updateProject(id, data)
@@ -145,7 +145,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 删除项目
    */
-  const deleteProjectById = async (id: number): Promise<Result<void>> => {
+  const deleteProjectById = async (id: number): Promise<Result<void, string>> => {
     try {
       crud.loading.value = true
       await deleteProject(id)
@@ -170,7 +170,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 归档项目
    */
-  const archiveProjectById = async (id: number): Promise<Result<void>> => {
+  const archiveProjectById = async (id: number): Promise<Result<void, string>> => {
     try {
       crud.loading.value = true
       await archiveProject(id)
@@ -190,7 +190,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 恢复项目
    */
-  const restoreProjectById = async (id: number): Promise<Result<void>> => {
+  const restoreProjectById = async (id: number): Promise<Result<void, string>> => {
     try {
       crud.loading.value = true
       await restoreProject(id)
@@ -210,7 +210,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 获取项目成员
    */
-  const fetchProjectMembers = async (projectId: number): Promise<Result<ProjectMember[]>> => {
+  const fetchProjectMembers = async (projectId: number): Promise<Result<ProjectMember[], string>> => {
     try {
       memberLoading.value = true
       const membersResult: any = await getProjectMembers(projectId)
@@ -228,7 +228,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 添加项目成员
    */
-  const addMember = async (projectId: number, data: AddProjectMemberRequest): Promise<Result<void>> => {
+  const addMember = async (projectId: number, data: AddProjectMemberRequest): Promise<Result<void, string>> => {
     try {
       memberLoading.value = true
       await addProjectMember(projectId, data.userId, data.roleId)
@@ -252,7 +252,7 @@ export const useProjectStore = defineStore('project', () => {
     projectId: number,
     userId: number,
     data: UpdateProjectMemberRequest
-  ): Promise<Result<void>> => {
+  ): Promise<Result<void, string>> => {
     try {
       memberLoading.value = true
       await updateProjectMemberRole(projectId, userId, data.roleId)
@@ -272,7 +272,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 移除项目成员
    */
-  const removeMember = async (projectId: number, userId: number): Promise<Result<void>> => {
+  const removeMember = async (projectId: number, userId: number): Promise<Result<void, string>> => {
     try {
       memberLoading.value = true
       await removeProjectMember(projectId, userId)
@@ -292,7 +292,7 @@ export const useProjectStore = defineStore('project', () => {
   /**
    * 获取项目统计信息
    */
-  const fetchProjectStatistics = async (projectId: number): Promise<Result<ProjectStatistics>> => {
+  const fetchProjectStatistics = async (projectId: number): Promise<Result<ProjectStatistics, string>> => {
     try {
       const stats = await getProjectStatistics(projectId)
       projectStatistics.value = stats

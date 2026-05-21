@@ -8,6 +8,13 @@ import { message } from 'ant-design-vue'
 import type { TableColumnsType, TableProps } from 'ant-design-vue'
 import { useTestStore } from '@/stores/modules/test'
 import type { TestCase, TestCaseStatus, TestCasePriority, TestCaseType } from '@/types/test'
+import {
+  getTestCasePriorityColor as getPriorityColor,
+  getTestCasePriorityText as getPriorityText,
+  getTestCaseStatusColor as getStatusColor,
+  getTestCaseStatusText as getStatusText,
+  getTestCaseTypeText as getTypeText
+} from '@/utils/display'
 
 export function useTestCaseView() {
   const testStore = useTestStore()
@@ -45,32 +52,6 @@ export function useTestCaseView() {
     { title: '通过率', key: 'passRate', width: 150 },
     { title: '操作', key: 'actions', width: 240, fixed: 'right' }
   ]
-
-  // Display utilities
-  const getPriorityColor = (priority: TestCasePriority) => {
-    const colors = { CRITICAL: 'red', HIGH: 'orange', MEDIUM: 'blue', LOW: 'default' }
-    return colors[priority]
-  }
-
-  const getPriorityText = (priority: TestCasePriority) => {
-    const texts = { CRITICAL: '紧急', HIGH: '高', MEDIUM: '中', LOW: '低' }
-    return texts[priority]
-  }
-
-  const getStatusColor = (status: TestCaseStatus) => {
-    const colors = { DRAFT: 'default', READY: 'blue', PASSED: 'green', FAILED: 'red', BLOCKED: 'orange', SKIPPED: 'purple' }
-    return colors[status]
-  }
-
-  const getStatusText = (status: TestCaseStatus) => {
-    const texts = { DRAFT: '草稿', READY: '就绪', PASSED: '通过', FAILED: '失败', BLOCKED: '阻塞', SKIPPED: '跳过' }
-    return texts[status]
-  }
-
-  const getTypeText = (type: TestCaseType) => {
-    const texts = { FUNCTIONAL: '功能', PERFORMANCE: '性能', SECURITY: '安全', INTEGRATION: '集成', UNIT: '单元' }
-    return texts[type]
-  }
 
   const getPassRate = (record: TestCase) => {
     if (record.executionCount === 0) return 0

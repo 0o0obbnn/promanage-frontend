@@ -3,14 +3,14 @@
     :open="visible"
     title="新建文档"
     :confirm-loading="confirmLoading"
+    :width="800"
     @ok="handleOk"
     @cancel="handleCancel"
-    :width="800"
   >
     <a-form
+      ref="formRef"
       :model="formState"
       :rules="rules"
-      ref="formRef"
       layout="vertical"
     >
       <a-row :gutter="16">

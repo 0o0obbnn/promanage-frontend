@@ -144,6 +144,7 @@ describe('Notification Store', () => {
     it('fetches notifications', async () => {
       const store = useNotificationStore();
       vi.mocked(notificationApi.notificationApi.getNotifications).mockResolvedValue(mockNotifs as any);
+      vi.mocked(notificationApi.notificationApi.getUnreadCount).mockResolvedValue(mockCount as any);
       await store.fetchNotifications();
       expect(notificationApi.notificationApi.getNotifications).toHaveBeenCalled();
       expect(store.notifications).toEqual(mockNotifs.list);

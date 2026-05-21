@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ProManage PM Workbench</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Lexend:wght@600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#ffb86e",
+                        "on-primary-container": "#003751",
+                        "accent-warning": "#f59e0b",
+                        "primary-container": "#0ea5e9",
+                        "surface-dim": "#d6dae0",
+                        "border-default": "rgba(15, 23, 42, 0.12)",
+                        "accent-success": "#16a34a",
+                        "outline-variant": "#bec8d2",
+                        "error": "#ba1a1a",
+                        "on-tertiary": "#ffffff",
+                        "on-surface-variant": "#3e4850",
+                        "surface-container-low": "#f0f4fa",
+                        "outline": "#6e7881",
+                        "surface-container-high": "#e4e8ee",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed": "#3e0022",
+                        "tertiary": "#8a5100",
+                        "surface-bright": "#f6faff",
+                        "surface-container": "#eaeef4",
+                        "accent-info": "#22d3ee",
+                        "primary-fixed-dim": "#89ceff",
+                        "inverse-primary": "#89ceff",
+                        "primary": "#006591",
+                        "on-surface": "#171c20",
+                        "on-primary-fixed": "#001e2f",
+                        "secondary-fixed": "#ffd9e4",
+                        "primary-fixed": "#c9e6ff",
+                        "tertiary-fixed": "#ffdcbd",
+                        "on-tertiary-fixed": "#2c1600",
+                        "surface-container-highest": "#dee3e9",
+                        "inverse-on-surface": "#edf1f7",
+                        "on-background": "#171c20",
+                        "text-primary": "#0f172a",
+                        "text-secondary": "#475569",
+                        "bg-base": "#f6f7fb",
+                        "surface-tint": "#006591",
+                        "text-tertiary": "#64748b",
+                        "surface": "#ffffff",
+                        "on-tertiary-container": "#4d2b00",
+                        "secondary": "#b4136d",
+                        "on-tertiary-fixed-variant": "#693c00",
+                        "surface-variant": "#dee3e9",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#fd56a7",
+                        "background": "#f6faff",
+                        "on-secondary-fixed-variant": "#8c0053",
+                        "error-container": "#ffdad6",
+                        "border-subtle": "rgba(15, 23, 42, 0.06)",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#2c3135",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#ffb0cd",
+                        "on-secondary-container": "#600037",
+                        "on-primary-fixed-variant": "#004c6e",
+                        "tertiary-container": "#de8712"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "cell-padding": "24px",
+                        "unit": "4px",
+                        "margin-mobile": "16px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-h2": ["lexend"],
+                        "body-md": ["inter"],
+                        "headline-h1": ["lexend"],
+                        "body-sm": ["inter"],
+                        "label-mono": ["jetbrainsMono"],
+                        "display-lg": ["lexend"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #f6f7fb; }
+        .bento-cell {
+            background-color: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            border-radius: 0.25rem;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .accent-magenta-tint { background-color: rgba(236, 72, 153, 0.08); }
+        .accent-cyan-tint { background-color: rgba(14, 165, 233, 0.08); }
+    </style>
+</head>
+<body class="font-body-md text-text-primary antialiased">
+<!-- Sidebar Navigation Shell -->
+<aside class="fixed left-0 top-0 h-screen w-64 border-r border-default bg-surface flex flex-col py-8 z-50">
+<div class="px-6 mb-10">
+<h1 class="font-label-mono text-headline-h2 font-black tracking-tighter text-primary">OP-CENTER</h1>
+<p class="font-label-mono text-[10px] text-text-tertiary mt-1">V-0.9.4 Status: Nominal</p>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-primary font-bold border-r-2 border-primary bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-body-md">Command Deck</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="rocket_launch">rocket_launch</span>
+<span class="font-body-md">Fleet Operations</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="conveyor_belt">conveyor_belt</span>
+<span class="font-body-md">Supply Chain</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="font-body-md">Personnel</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="font-body-md">Telemetry</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-body-md">System Config</span>
+</a>
+</nav>
+<div class="px-4 mt-auto space-y-4">
+<button class="w-full bg-primary text-on-primary py-2.5 rounded-lg font-body-md font-semibold hover:opacity-90 transition-opacity">
+                New Mission
+            </button>
+<div class="pt-4 border-t border-default space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="menu_book">menu_book</span>
+<span class="font-body-sm">Documentation</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="terminal">terminal</span>
+<span class="font-body-sm">Terminal</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 right-0 left-64 h-16 border-b border-default bg-surface/80 backdrop-blur-xl z-40 flex justify-between items-center px-8">
+<div class="flex items-center gap-8">
+<span class="font-label-mono text-headline-h2 font-bold text-primary">OPS_COMMAND</span>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-primary border-b-2 border-primary pb-1 font-label-mono text-body-sm" href="#">Global Status</a>
+<a class="text-on-surface-variant hover:text-primary transition-all font-label-mono text-body-sm" href="#">Fleet View</a>
+<a class="text-on-surface-variant hover:text-primary transition-all font-label-mono text-body-sm" href="#">Logistics</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" data-icon="search">search</span>
+<input class="bg-surface-container-low border border-default rounded-lg pl-10 pr-4 py-1.5 text-body-sm w-64 focus:outline-none focus:border-primary transition-all" placeholder="Search systems..." type="text"/>
+</div>
+<div class="flex items-center gap-2 border-l border-default pl-4">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined" data-icon="dns">dns</span>
+</button>
+<button class="flex items-center gap-2 ml-2">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center border border-default overflow-hidden">
+<img alt="User Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0iqpNUa3M6ZnC8Ltgf4_BDu5VYTn0KDcdIkLKoZODh7STbenLB_4sjJVNZUQDwFWGK5IJbFFuYIsxwJI-lCo9mdRjwnGpt7oXpuN9aCIjheyDQ56gFQyhF49RgpQKlc8MG0rXO8-rs291zs_hE_BU25LVUGzHqQMtXH7sX5PJzYJcvG3TJ4nRITvI9Ms9JQqolJF7bTDrQtmyiqk_OG7GA78sgAfRqqFw603iLufNp0CRH3tWOoBK_DVo9U9P-KfrK6z440rqaEI"/>
+</div>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-64 mt-16 p-8 pb-32">
+<!-- Hero Section -->
+<section class="flex justify-between items-end mb-8">
+<div>
+<h2 class="font-headline-h1 text-headline-h1 text-text-primary tracking-tight">Good afternoon, Yibin</h2>
+<p class="text-text-secondary mt-1">Here is your operational snapshot for October 24, 2023.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-mono text-text-tertiary text-label-mono mr-2">CONTEXT:</span>
+<div class="flex bg-surface-container-low border border-default rounded-lg p-1">
+<button class="px-4 py-1.5 rounded-lg text-primary bg-surface border border-primary/20 shadow-sm font-body-sm font-medium">Global Admin</button>
+<button class="px-4 py-1.5 rounded-lg text-text-secondary hover:text-text-primary transition-colors font-body-sm">Team Lead</button>
+<button class="px-4 py-1.5 rounded-lg text-text-secondary hover:text-text-primary transition-colors font-body-sm">Individual</button>
+</div>
+</div>
+</section>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Telemetry Strips (Full Width 12 cols) -->
+<div class="col-span-12 flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+<div class="flex-none bento-cell px-4 py-3 flex items-center gap-3 min-w-[200px]">
+<span class="w-2 h-2 rounded-full bg-accent-success shadow-[0_0_8px_rgba(22,163,74,0.4)]"></span>
+<div class="flex flex-col">
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">API LATENCY</span>
+<span class="font-body-md font-bold">24ms <span class="text-accent-success font-normal">(-2%)</span></span>
+</div>
+</div>
+<div class="flex-none bento-cell px-4 py-3 flex items-center gap-3 min-w-[200px]">
+<span class="w-2 h-2 rounded-full bg-accent-warning shadow-[0_0_8px_rgba(245,158,11,0.4)]"></span>
+<div class="flex flex-col">
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">INFRA LOAD</span>
+<span class="font-body-md font-bold">78.2% <span class="text-accent-warning font-normal">(+5%)</span></span>
+</div>
+</div>
+<div class="flex-none bento-cell px-4 py-3 flex items-center gap-3 min-w-[200px]">
+<span class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(0,101,145,0.4)]"></span>
+<div class="flex flex-col">
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">ACTIVE NODES</span>
+<span class="font-body-md font-bold">142/150</span>
+</div>
+</div>
+<div class="flex-none bento-cell px-4 py-3 flex items-center gap-3 min-w-[200px]">
+<span class="w-2 h-2 rounded-full bg-accent-success shadow-[0_0_8px_rgba(22,163,74,0.4)]"></span>
+<div class="flex flex-col">
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">SECURITY</span>
+<span class="font-body-md font-bold">ENCRYPTED</span>
+</div>
+</div>
+</div>
+<!-- Main Velocity Graph (8 cols) -->
+<div class="col-span-12 lg:col-span-8 bento-cell p-cell-padding relative overflow-hidden h-[340px]">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">SYSTEM VELOCITY</span>
+<h3 class="font-headline-h2 text-headline-h2 mt-1">42.8 Tasks / Day</h3>
+</div>
+<div class="flex gap-2">
+<button class="p-1 text-text-tertiary hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="fullscreen">fullscreen</span>
+</button>
+</div>
+</div>
+<!-- Sparkline Placeholder -->
+<div class="w-full h-48 mt-4 flex items-end justify-between gap-1">
+<div class="flex-1 bg-surface-container rounded-t-[2px] h-[40%]"></div>
+<div class="flex-1 bg-surface-container rounded-t-[2px] h-[55%]"></div>
+<div class="flex-1 bg-surface-container rounded-t-[2px] h-[45%]"></div>
+<div class="flex-1 bg-surface-container rounded-t-[2px] h-[70%]"></div>
+<div class="flex-1 bg-surface-container rounded-t-[2px] h-[65%]"></div>
+<div class="flex-1 bg-accent-success rounded-t-[2px] h-[85%]"></div>
+<div class="flex-1 bg-accent-success rounded-t-[2px] h-[75%]"></div>
+<div class="flex-1 bg-accent-success rounded-t-[2px] h-[90%]"></div>
+<div class="flex-1 bg-accent-success rounded-t-[2px] h-[95%]"></div>
+<div class="flex-1 bg-accent-success rounded-t-[2px] h-[80%]"></div>
+<div class="flex-1 bg-accent-success rounded-t-[2px] h-[100%]"></div>
+<div class="flex-1 bg-accent-success rounded-t-[2px] h-[85%]"></div>
+</div>
+<div class="mt-6 flex justify-between border-t border-default pt-4 font-label-mono text-text-tertiary text-label-mono">
+<span>OCT 01</span>
+<span>OCT 12</span>
+<span>OCT 24 (CURRENT)</span>
+</div>
+</div>
+<!-- AI Copilot Cell (4 cols) -->
+<div class="col-span-12 lg:col-span-4 bento-cell overflow-hidden flex flex-col h-[340px]">
+<div class="h-1 bg-accent-info w-full"></div>
+<div class="p-cell-padding flex flex-col h-full">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-accent-info" data-icon="smart_toy">smart_toy</span>
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">AI COPILOT</span>
+</div>
+<p class="font-headline-h2 text-headline-h2 leading-tight">Project "Xenon" is at risk of 2-day slippage due to dependency bottlenecks.</p>
+<div class="mt-4 flex-1">
+<div class="bg-surface-container-low rounded-lg p-3 border border-default text-body-sm text-text-secondary">
+                            Suggested Action: Reassign 2 engineers from Project "Argon" to resolve blockers in Xenon sprint 4.
+                        </div>
+</div>
+<button class="mt-6 w-full py-2.5 bg-text-primary text-white rounded-lg font-body-sm font-semibold hover:opacity-90 transition-opacity">
+                        Automate Resolution
+                    </button>
+</div>
+</div>
+<!-- Project Risk Cards (4 cols each) -->
+<!-- Project 1 -->
+<div class="col-span-12 md:col-span-4 bento-cell overflow-hidden">
+<div class="h-1 bg-secondary w-full"></div>
+<div class="p-cell-padding">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">CRITICAL RISK</span>
+<h4 class="font-headline-h2 text-headline-h2 mt-1">Project Xenon</h4>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center border border-default">
+<span class="material-symbols-outlined text-secondary" data-icon="warning">warning</span>
+</div>
+</div>
+<div class="space-y-3 mt-6">
+<div class="flex justify-between text-body-sm">
+<span class="text-text-secondary">Completion</span>
+<span class="text-text-primary font-bold">64%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-secondary h-full" style="width: 64%"></div>
+</div>
+<div class="flex items-center gap-2 mt-4">
+<div class="flex -space-x-2">
+<img alt="Member" class="w-6 h-6 rounded-full border border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNAfjovPDo9xHX9auY8Pqza-kESJGaAkC2MrhkUHOu5YICiIdxDjwN4pTqpgHM9kXNyc96-pXfbopTOMSgX5dcc6ALILO-SE3nNtMKuM37ytFRWiD9f3js29C50y9DcPI1yZaltzu8iRvvGlnp3x3sei2vq-shXvHqMqRm1klk7fV5vYzajD_SX9z1V8OY7I_e-3ujadD8v22AGuQqwXkom1Bfod0nEzFkFPi1BF-iA9rdBFDSSwR5yAZYXKyF_zmHbltz3Z-jyq8"/>
+<img alt="Member" class="w-6 h-6 rounded-full border border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_YNjFXjFvPi4HvqpVCytKnmrR6WZ_UqXrJxO2K2l4zwytCQ5mwFUIXy0sYlxvgg7XY3hR5czFIbZrmUBpEyRBxrkOiEFw5ODe2lfBQ080XfpKTxp3y4ATVl21leP07-7yY-bKg9wRPB4vJloKYJsjWwfn5U19bzkXaJ8P5bt1OZ1Uc4esr9DdGvTyPRvIzOJysRgw257pTy9a_b4WR8Z0JsPFniL27KJmM-ywh2IFUenwfUsGE7Rn-ezDlC-Ez50_pb8rmwBMiDk"/>
+<div class="w-6 h-6 rounded-full bg-surface-container-high border border-white flex items-center justify-center text-[8px] font-bold">+4</div>
+</div>
+<span class="text-text-tertiary text-[11px] font-label-mono">UPDATED 4m AGO</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Project 2 -->
+<div class="col-span-12 md:col-span-4 bento-cell overflow-hidden">
+<div class="h-1 bg-accent-warning w-full"></div>
+<div class="p-cell-padding">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">MODERATE RISK</span>
+<h4 class="font-headline-h2 text-headline-h2 mt-1">Quantum Leap</h4>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center border border-default">
+<span class="material-symbols-outlined text-accent-warning" data-icon="error">error</span>
+</div>
+</div>
+<div class="space-y-3 mt-6">
+<div class="flex justify-between text-body-sm">
+<span class="text-text-secondary">Completion</span>
+<span class="text-text-primary font-bold">88%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-accent-warning h-full" style="width: 88%"></div>
+</div>
+<div class="flex items-center gap-2 mt-4">
+<div class="flex -space-x-2">
+<img alt="Member" class="w-6 h-6 rounded-full border border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDQ8fIveXmsk8hWtB-LF5qpoeiiy5YLTuFhPzXRgV1Nloj3wp4CUoFpLqfHXrrIl3CLGF6kAJUjdBL1evnDW-hlE-PqPKVO0sK999q8SEHpwGkVHLOAr970vC87CTB8dJ_9D-MMEfA12Jgxlrq4tAb-6wit813vduW2-FL24EF9TDbKknJmY97d5q5YSpHZAfawG1L7X0LY3AEpMT3y30uLnFoSGXlkkC7UF2OUfXNDeUQ8LWUiQ85mBWkhU5Wd8s7qqLWzsL5RD4"/>
+<img alt="Member" class="w-6 h-6 rounded-full border border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCloEAUheRuN-QVZgrnB4BFuUnWI_j6fB6pmBmHdmG5ZubGCymDMmkwvx3LbsLSUUQrGhjf6R9xFvgD2_x4kCtzC1U4q1sMVfX8soncPLMtvUIPGNxQ38_NvBaGOQoKdhlmMPTJbZ_TzBRWCR9nKAIY63EWNkeAOyVMCAgDIcFeSf71zo5GHigBy80NpCjTUp04dERI8jVaMyH4VF9mu242F_tB4Y3FJ3dT77VF8oKLaSAT9iUCJBiYs-sLlIIWEbSdI03sCmiVlSE"/>
+</div>
+<span class="text-text-tertiary text-[11px] font-label-mono">UPDATED 1h AGO</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Project 3 -->
+<div class="col-span-12 md:col-span-4 bento-cell overflow-hidden">
+<div class="h-1 bg-accent-success w-full"></div>
+<div class="p-cell-padding">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">STABLE</span>
+<h4 class="font-headline-h2 text-headline-h2 mt-1">Project Argon</h4>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center border border-default">
+<span class="material-symbols-outlined text-accent-success" data-icon="check_circle">check_circle</span>
+</div>
+</div>
+<div class="space-y-3 mt-6">
+<div class="flex justify-between text-body-sm">
+<span class="text-text-secondary">Completion</span>
+<span class="text-text-primary font-bold">42%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-accent-success h-full" style="width: 42%"></div>
+</div>
+<div class="flex items-center gap-2 mt-4">
+<div class="flex -space-x-2">
+<img alt="Member" class="w-6 h-6 rounded-full border border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTphkCw7glal91hZfvJ-4pHxETmvQGBUIXyAcZJL2K4N8pBHKwkWrbUE3m1gpFRmIR1EnNjIjdp1as0MaHVdlPLrpjIz1S9dHbwfLkzGcrvMsX37zffog6Thy6bfq_5emWeTR9dz_0NodcdnuJ4F9u_ljkYxy7sXZ7Rs8pV2p8lud991mzlW4w0k8VUCnBZXHWclGeUEAQR50XpygMtksj8lZTUe8kPH0UXiQizp_lpN2lXHQ46vwlH6kgmZb2idy3mSbfmZB_NoI"/>
+</div>
+<span class="text-text-tertiary text-[11px] font-label-mono">UPDATED 2h AGO</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Pending Approvals (6 cols) -->
+<div class="col-span-12 lg:col-span-6 bento-cell p-0 overflow-hidden">
+<div class="px-6 py-4 border-b border-default flex justify-between items-center bg-surface">
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">PENDING APPROVALS</span>
+<button class="text-primary font-body-sm font-semibold">Review All (12)</button>
+</div>
+<div class="divide-y divide-default">
+<!-- Attention Required Row -->
+<div class="px-6 py-4 flex items-center justify-between accent-magenta-tint">
+<div class="flex items-center gap-4">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<div>
+<h5 class="text-body-md font-semibold">Budget Revision: Xenon Q4</h5>
+<p class="text-body-sm text-text-secondary">Requested by Marcus Aurelius • 2h ago</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1 bg-surface border border-default text-body-sm font-medium rounded hover:bg-surface-container-low">Deny</button>
+<button class="px-3 py-1 bg-secondary text-white text-body-sm font-medium rounded shadow-sm hover:opacity-90">Approve</button>
+</div>
+</div>
+<!-- Normal Row -->
+<div class="px-6 py-4 flex items-center justify-between hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-2 h-2 rounded-full bg-border-default"></div>
+<div>
+<h5 class="text-body-md font-semibold">Resource Allocation: Cloud Ops</h5>
+<p class="text-body-sm text-text-secondary">Requested by Sarah Chen • 5h ago</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1 bg-surface border border-default text-body-sm font-medium rounded hover:bg-surface-container-low">View</button>
+</div>
+</div>
+<div class="px-6 py-4 flex items-center justify-between hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-2 h-2 rounded-full bg-border-default"></div>
+<div>
+<h5 class="text-body-md font-semibold">Architecture Sign-off: Core v2</h5>
+<p class="text-body-sm text-text-secondary">Requested by Tech Review Board • 8h ago</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1 bg-surface border border-default text-body-sm font-medium rounded hover:bg-surface-container-low">View</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Operational Activity (6 cols) -->
+<div class="col-span-12 lg:col-span-6 bento-cell p-0 overflow-hidden">
+<div class="px-6 py-4 border-b border-default bg-surface">
+<span class="font-label-mono text-text-tertiary text-label-mono uppercase">REAL-TIME TELEMETRY</span>
+</div>
+<div class="p-6">
+<div class="space-y-6">
+<div class="flex gap-4">
+<div class="flex-none pt-1">
+<div class="w-8 h-8 rounded bg-accent-cyan-tint border border-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="cloud_sync">cloud_sync</span>
+</div>
+</div>
+<div>
+<h6 class="text-body-md font-bold">Mainframe Sync Completed</h6>
+<p class="text-body-sm text-text-secondary">Global database clusters in AP-SOUTH-1 successfully synchronized with zero parity errors.</p>
+<span class="text-[10px] font-label-mono text-text-tertiary mt-2 inline-block">12:44:02 GMT+0</span>
+</div>
+</div>
+<div class="flex gap-4">
+<div class="flex-none pt-1">
+<div class="w-8 h-8 rounded bg-surface-container-low border border-default flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px] text-text-tertiary" data-icon="vpn_key">vpn_key</span>
+</div>
+</div>
+<div>
+<h6 class="text-body-md font-bold">Credential Rotation Initiated</h6>
+<p class="text-body-sm text-text-secondary">Automated security protocols started for high-clearance access tokens across all VPCs.</p>
+<span class="text-[10px] font-label-mono text-text-tertiary mt-2 inline-block">11:15:20 GMT+0</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Command Dock (Fixed Shell) -->
+<div class="fixed bottom-0 right-0 left-64 bg-surface border-t border-default px-8 py-4 flex items-center justify-between z-40 backdrop-blur-md bg-surface/90">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-accent-success animate-pulse"></span>
+<span class="font-label-mono text-[10px] text-text-secondary">SYS_ACTIVE</span>
+</div>
+<div class="h-4 w-px bg-default"></div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 text-text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="keyboard">keyboard</span>
+<span class="font-label-mono text-label-mono">Terminal</span>
+</button>
+<button class="flex items-center gap-2 text-text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="bar_chart">bar_chart</span>
+<span class="font-label-mono text-label-mono">Metrics</span>
+</button>
+<button class="flex items-center gap-2 text-text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="warning">warning</span>
+<span class="font-label-mono text-label-mono">Incidents</span>
+</button>
+</div>
+</div>
+<div class="flex-1 max-w-xl mx-8 relative">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary font-label-mono">/</span>
+<input class="w-full bg-surface-container-lowest border border-default rounded-lg pl-8 pr-12 py-2 text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all shadow-sm" placeholder="Type a command (e.g. /deploy-xenon)" type="text"/>
+<span class="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded border border-default bg-surface-container text-[10px] font-label-mono text-text-tertiary">⌘K</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 text-text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="admin_panel_settings">admin_panel_settings</span>
+<span class="font-label-mono text-label-mono">Admin</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-text-primary text-white flex items-center justify-center cursor-pointer">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+</div>
+</div>
+</div>
+</body></html>
