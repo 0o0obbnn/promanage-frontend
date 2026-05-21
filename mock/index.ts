@@ -8,6 +8,9 @@ import analyticsMocks from './analytics'
 import changeMocks from './change'
 import documentMocks from './document'
 import testMocks from './test'
+import workspaceMocks from './workspace'
+import searchMocks from './search'
+import feedMocks from './feed'
 
 export default [
   ...authMocks,
@@ -19,5 +22,8 @@ export default [
   ...analyticsMocks,
   ...changeMocks,
   ...documentMocks,
-  ...testMocks
+  ...testMocks,
+  ...workspaceMocks,
+  ...searchMocks,
+  ...feedMocks
 ]

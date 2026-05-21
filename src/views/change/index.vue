@@ -156,7 +156,7 @@
             <span class="impact-label">审批进度</span>
             <div class="approval-track">
               <div
-                v-for="(approval, idx) in change.approvals"
+                v-for="approval in change.approvals"
                 :key="approval.id"
                 class="approval-dot"
                 :class="`approval-dot--${approval.status.toLowerCase()}`"
@@ -264,9 +264,27 @@
           <h4>影响分析</h4>
           <div class="detail-grid">
             <div class="detail-item detail-item--full">
-              <span class="detail-item__label">影响模块</span>
-              <div class="impact-tags">
-                <span v-for="mod in selectedChange.impact.modules" :key="mod" class="impact-tag">{{ mod }}</span>
+              <span class="detail-item__label">影响模块及文件树</span>
+              <div class="impact-tree">
+                <div v-for="modName in selectedChange.impact.modules" :key="modName" class="impact-tree__module">
+                  <div class="impact-tree__node impact-tree__node--module">
+                    <FolderOpenOutlined class="icon-folder" />
+                    <span class="module-title">{{ modName }}</span>
+                  </div>
+                  <div class="impact-tree__children">
+                    <div v-for="file in (moduleFileMap[modName] || [])" :key="file.path" class="impact-tree__node impact-tree__node--file">
+                      <FileTextOutlined class="icon-file" />
+                      <span class="file-path">{{ file.path }}</span>
+                      <span class="file-desc">— {{ file.desc }}</span>
+                      <span :class="`risk-tag risk-tag--${file.risk.toLowerCase()}`">
+                        {{ file.risk === 'HIGH' ? '高风险' : file.risk === 'MEDIUM' ? '中风险' : '低风险' }}
+                      </span>
+                    </div>
+                    <div v-if="!(moduleFileMap[modName] || []).length" class="impact-tree__node impact-tree__node--empty">
+                      <span class="empty-text">无直接受影响的文件</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="detail-item detail-item--full">
@@ -287,21 +305,104 @@
         </div>
 
         <div class="detail-section">
-          <h4>审批记录</h4>
+          <h4>审批时间线</h4>
           <div v-if="selectedChange.approvals.length === 0" class="detail-empty">暂无审批记录</div>
-          <div v-else class="approval-list">
-            <div v-for="approval in selectedChange.approvals" :key="approval.id" class="approval-item">
-              <div class="approval-avatar">{{ approval.approverName.charAt(0) }}</div>
-              <div class="approval-info">
-                <span class="approval-name">{{ approval.approverName }}</span>
-                <span class="approval-status" :class="`approval-status--${approval.status.toLowerCase()}`">
-                  {{ approval.status === 'PENDING' ? '待审批' : approval.status === 'APPROVED' ? '已批准' : '已拒绝' }}
-                </span>
+          <div v-else class="cyber-timeline">
+            <div
+              v-for="approval in selectedChange.approvals"
+              :key="approval.id"
+              class="cyber-timeline__item"
+              :class="`cyber-timeline__item--${approval.status.toLowerCase()}`"
+            >
+              <div class="cyber-timeline__badge">
+                <div class="cyber-timeline__dot">
+                  <CheckOutlined v-if="approval.status === 'APPROVED'" />
+                  <CloseOutlined v-else-if="approval.status === 'REJECTED'" />
+                  <ClockCircleOutlined v-else />
+                </div>
               </div>
-              <span v-if="approval.comment" class="approval-comment">{{ approval.comment }}</span>
+              <div class="cyber-timeline__card">
+                <div class="cyber-timeline__card-header">
+                  <div class="approver-info-row">
+                    <span class="approver-name">{{ approval.approverName }}</span>
+                    <span class="approver-role">{{ approval.approverId === 99 ? '最终审批人' : '技术评审' }}</span>
+                  </div>
+                  <span class="approval-time">{{ formatDate(approval.updatedAt || approval.createdAt) }}</span>
+                </div>
+                <div class="cyber-timeline__card-body">
+                  <div class="status-indicator">
+                    <span class="status-label">审批动作:</span>
+                    <span class="status-value" :class="`status-value--${approval.status.toLowerCase()}`">
+                      {{ approval.status === 'PENDING' ? '等待审批' : approval.status === 'APPROVED' ? '同意批准' : '拒绝变更' }}
+                    </span>
+                  </div>
+                  <p v-if="approval.comment" class="approver-comment">“ {{ approval.comment }} ”</p>
+                  <p v-else class="approver-comment approver-comment--empty">未填写具体意见</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
+
+        <!-- Detail Actions inside Modal -->
+        <div class="detail-actions">
+          <button
+            v-if="selectedChange.status === 'PENDING' || selectedChange.status === 'REVIEWING'"
+            class="action-btn action-btn--primary"
+            @click="handleApprove(selectedChange)"
+          >
+            <CheckOutlined />
+            审批变更
+          </button>
+          <button
+            v-if="selectedChange.status === 'APPROVED'"
+            class="action-btn action-btn--primary"
+            @click="handleImplement(selectedChange)"
+          >
+            <PlayCircleOutlined />
+            开始实施
+          </button>
+          <button
+            v-if="selectedChange.status === 'IMPLEMENTING'"
+            class="action-btn action-btn--success"
+            @click="handleComplete(selectedChange)"
+          >
+            <CheckCircleOutlined />
+            完成变更
+          </button>
+        </div>
+      </div>
+    </a-modal>
+
+    <!-- Approval Dialog Modal -->
+    <a-modal
+      v-model:open="approvalModalVisible"
+      title="变更请求审批"
+      width="480px"
+      :confirm-loading="submittingApproval"
+      ok-text="确认提交"
+      cancel-text="取消"
+      class="change-approval-modal"
+      @ok="submitApproval"
+    >
+      <div class="approval-form">
+        <a-form layout="vertical">
+          <a-form-item label="审批结果" required>
+            <a-radio-group v-model:value="approvalStatus" button-style="solid">
+              <a-radio-button value="APPROVED" class="approval-radio--approve">同意</a-radio-button>
+              <a-radio-button value="REJECTED" class="approval-radio--reject">拒绝</a-radio-button>
+            </a-radio-group>
+          </a-form-item>
+          <a-form-item label="意见与反馈">
+            <a-textarea
+              v-model:value="approvalComment"
+              placeholder="请输入审批意见..."
+              :rows="4"
+              maxlength="200"
+              show-count
+            />
+          </a-form-item>
+        </a-form>
       </div>
     </a-modal>
   </div>
@@ -312,8 +413,11 @@ import {
   PlusOutlined,
   SearchOutlined,
   FolderOutlined,
+  FolderOpenOutlined,
+  FileTextOutlined,
   ClockCircleOutlined,
   CheckOutlined,
+  CloseOutlined,
   PlayCircleOutlined,
   CheckCircleOutlined,
   EyeOutlined
@@ -344,8 +448,43 @@ const {
   priorityText,
   typeText,
   truncate,
-  formatDate
+  formatDate,
+  approvalModalVisible,
+  approvalStatus,
+  approvalComment,
+  submittingApproval,
+  submitApproval
 } = useChangeView()
+
+const moduleFileMap: Record<string, Array<{ path: string; desc: string; risk: 'HIGH' | 'MEDIUM' | 'LOW' }>> = {
+  '用户中心': [
+    { path: 'src/views/auth/Login.vue', desc: '更新认证与登录交互', risk: 'HIGH' },
+    { path: 'src/stores/modules/auth.ts', desc: '添加JWT Refresh Token逻辑', risk: 'MEDIUM' }
+  ],
+  '订单系统': [
+    { path: 'src/views/order/List.vue', desc: '优化多状态查询性能', risk: 'MEDIUM' },
+    { path: 'src/api/modules/order.ts', desc: '新增批量退款接口封装', risk: 'LOW' }
+  ],
+  '支付网关': [
+    { path: 'src/api/modules/payment.ts', desc: '修复回调签名校验漏洞', risk: 'HIGH' },
+    { path: 'mock/payment.ts', desc: '调整模拟支付响应结构', risk: 'LOW' }
+  ],
+  '商品管理': [
+    { path: 'src/views/product/Detail.vue', desc: '新增规格属性动态编辑', risk: 'MEDIUM' }
+  ],
+  '消息推送': [
+    { path: 'src/utils/notification.ts', desc: '重构站内信推送核心类', risk: 'MEDIUM' }
+  ],
+  '数据分析': [
+    { path: 'src/views/analytics/Dashboard.vue', desc: '升级ECharts图表动态渲染', risk: 'LOW' }
+  ],
+  '权限管理': [
+    { path: 'src/directives/permission.ts', desc: '优化按钮级别权限校验指令', risk: 'HIGH' }
+  ],
+  '日志系统': [
+    { path: 'src/utils/logger.ts', desc: '调整默认日志输出格式', risk: 'LOW' }
+  ]
+}
 </script>
 
 <style lang="scss" scoped>
@@ -825,60 +964,295 @@ const {
     }
   }
 
-  .approval-list {
+  .impact-tree {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .approval-item {
-    display: flex;
-    align-items: center;
     gap: var(--space-3);
+    margin-top: var(--space-2);
     padding: var(--space-3);
     background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
     border-radius: var(--radius-md);
+
+    &__module {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    &__node {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--font-size-sm);
+
+      &--module {
+        color: var(--text-primary);
+        font-weight: var(--font-weight-semibold);
+        
+        .icon-folder {
+          color: var(--accent-primary);
+        }
+      }
+
+      &--file {
+        padding-left: var(--space-5);
+        color: var(--text-secondary);
+        position: relative;
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: 10px;
+          top: -8px;
+          bottom: 10px;
+          width: 1px;
+          background: var(--outline-variant);
+        }
+
+        &::after {
+          content: '';
+          position: absolute;
+          left: 10px;
+          top: 10px;
+          width: 8px;
+          height: 1px;
+          background: var(--outline-variant);
+        }
+
+        .icon-file {
+          color: var(--text-muted);
+        }
+
+        .file-path {
+          font-family: var(--font-mono);
+          font-size: var(--font-size-xs);
+        }
+
+        .file-desc {
+          color: var(--text-muted);
+          font-size: var(--font-size-xs);
+        }
+      }
+
+      &--empty {
+        padding-left: var(--space-5);
+        color: var(--text-muted);
+        font-style: italic;
+      }
+    }
+
+    .risk-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 2px;
+      margin-left: auto;
+      font-weight: var(--font-weight-medium);
+
+      &--high {
+        background: rgba(248, 113, 113, 0.12);
+        color: #f87171;
+        border: 1px solid rgba(248, 113, 113, 0.2);
+      }
+
+      &--medium {
+        background: rgba(251, 191, 36, 0.12);
+        color: #fbbf24;
+        border: 1px solid rgba(251, 191, 36, 0.2);
+      }
+
+      &--low {
+        background: rgba(52, 211, 153, 0.12);
+        color: #34d399;
+        border: 1px solid rgba(52, 211, 153, 0.2);
+      }
+    }
   }
 
-  .approval-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--accent-primary);
-    color: #0f0f12;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: var(--font-weight-bold);
-    flex-shrink: 0;
-  }
-
-  .approval-info {
+  .cyber-timeline {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    flex: 1;
+    gap: var(--space-4);
+    padding-left: 20px;
+    margin-top: var(--space-3);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: var(--outline-variant);
+    }
+
+    &__item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+
+      &--approved {
+        .cyber-timeline__dot {
+          background: rgba(52, 211, 153, 0.2);
+          border-color: #34d399;
+          color: #34d399;
+          box-shadow: 0 0 8px rgba(52, 211, 153, 0.3);
+        }
+        .cyber-timeline__card {
+          border-left: 3px solid #34d399;
+        }
+      }
+
+      &--rejected {
+        .cyber-timeline__dot {
+          background: rgba(248, 113, 113, 0.2);
+          border-color: #f87171;
+          color: #f87171;
+          box-shadow: 0 0 8px rgba(248, 113, 113, 0.3);
+        }
+        .cyber-timeline__card {
+          border-left: 3px solid #f87171;
+        }
+      }
+
+      &--pending {
+        .cyber-timeline__dot {
+          background: rgba(251, 191, 36, 0.2);
+          border-color: #fbbf24;
+          color: #fbbf24;
+          box-shadow: 0 0 8px rgba(251, 191, 36, 0.3);
+        }
+        .cyber-timeline__card {
+          border-left: 3px solid #fbbf24;
+        }
+      }
+    }
+
+    &__badge {
+      position: absolute;
+      left: -20px;
+      top: 12px;
+      transform: translateX(-50%);
+      z-index: 1;
+    }
+
+    &__dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--outline-variant);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+    }
+
+    &__card {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      transition: all 0.2s ease;
+
+      &:hover {
+        border-color: var(--text-muted);
+      }
+    }
+
+    &__card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-2);
+      border-bottom: 1px dashed var(--outline-variant);
+      padding-bottom: var(--space-2);
+    }
+
+    .approver-info-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .approver-name {
+      font-weight: var(--font-weight-semibold);
+      font-size: var(--font-size-sm);
+      color: var(--text-primary);
+    }
+
+    .approver-role {
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+
+    .approval-time {
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+    }
+
+    &__card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--font-size-xs);
+
+      .status-label {
+        color: var(--text-muted);
+      }
+
+      .status-value {
+        font-weight: var(--font-weight-medium);
+
+        &--approved { color: #34d399; }
+        &--rejected { color: #f87171; }
+        &--pending { color: #fbbf24; }
+      }
+    }
+
+    .approver-comment {
+      margin: 0;
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.02);
+      padding: var(--space-2);
+      border-radius: var(--radius-sm);
+      border-left: 2px solid var(--outline-variant);
+
+      &--empty {
+        color: var(--text-muted);
+        font-style: italic;
+        border-left-style: dashed;
+      }
+    }
   }
 
-  .approval-name {
-    font-size: var(--font-size-sm);
-    color: var(--text-primary);
-    font-weight: var(--font-weight-medium);
-  }
+  .detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--outline-variant);
 
-  .approval-status {
-    font-size: var(--font-size-xs);
-
-    &--approved { color: #34d399; }
-    &--rejected { color: #f87171; }
-    &--pending { color: #fbbf24; }
-  }
-
-  .approval-comment {
-    font-size: var(--font-size-xs);
-    color: var(--text-tertiary);
-    font-style: italic;
+    .action-btn {
+      padding: 8px 18px;
+      font-size: var(--font-size-sm);
+      border-radius: var(--radius-md);
+    }
   }
 }
 
@@ -899,5 +1273,61 @@ const {
 
 :deep(.change-detail-modal .ant-modal-close) {
   color: var(--text-tertiary);
+}
+
+/* Approval Modal overrides */
+:deep(.change-approval-modal .ant-modal-content) {
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+:deep(.change-approval-modal .ant-modal-header) {
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+:deep(.change-approval-modal .ant-modal-title) {
+  color: var(--text-primary);
+  font-family: var(--font-display);
+}
+
+:deep(.change-approval-modal .ant-modal-close) {
+  color: var(--text-tertiary);
+}
+
+:deep(.change-approval-modal .ant-form-item-label > label) {
+  color: var(--text-secondary);
+}
+
+:deep(.change-approval-modal .ant-input) {
+  background: var(--surface-container);
+  border-color: var(--outline-variant);
+  color: var(--text-primary);
+
+  &:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.2);
+  }
+}
+
+.approval-form {
+  padding-top: var(--space-3);
+
+  .approval-radio--approve {
+    &.ant-radio-button-wrapper-checked {
+      background: #34d399 !important;
+      border-color: #34d399 !important;
+      color: #0f0f12 !important;
+    }
+  }
+  .approval-radio--reject {
+    &.ant-radio-button-wrapper-checked {
+      background: #f87171 !important;
+      border-color: #f87171 !important;
+      color: #0f0f12 !important;
+    }
+  }
 }
 </style>

@@ -4,54 +4,83 @@
       <h3 class="pod-title">DEV_POD_01: AGILE_HEALING_BAY</h3>
     </div>
 
-    <!-- METRIC_GRID -->
-    <div class="pod-grid">
-      <div class="glass-card-cyber metric-node">
-        <span class="node-label">PENDING_TASKS</span>
-        <div class="node-val text-primary">05_UNITS</div>
-        <div class="node-desc">NEW_INCOMING: 02</div>
-      </div>
-      <div class="glass-card-cyber metric-node">
-        <span class="node-label">ACTIVE_BUGS</span>
-        <div class="node-val text-danger">02_CRITICAL</div>
-        <div class="node-desc">HEALING_REQUIRED</div>
-      </div>
-      <div class="glass-card-cyber metric-node">
-        <span class="node-label">PULL_REQUESTS</span>
-        <div class="node-val text-success">01_ACTIVE</div>
-        <div class="node-desc">WAITING_FOR_CI</div>
-      </div>
-    </div>
+    <!-- DYNAMIC_CARDS_GRID -->
+    <div ref="cardsContainer" class="pod-grid-dynamic">
+      <div
+        v-for="card in cards"
+        :key="card.id"
+        :data-id="card.id"
+        class="card-wrapper"
+        :class="card.size === 'large' ? 'col-span-3' : 'col-span-1'"
+      >
+        <!-- Render dev-tasks -->
+        <template v-if="card.id === 'dev-tasks'">
+          <div class="glass-card-cyber metric-node draggable-item">
+            <span class="node-label">PENDING_TASKS</span>
+            <div class="node-val text-primary">{{ card.config?.value || '05_UNITS' }}</div>
+            <div class="node-desc">{{ card.config?.desc || 'NEW_INCOMING: 02' }}</div>
+          </div>
+        </template>
 
-    <!-- HEALING_MATRIX -->
-    <div class="glass-card-cyber healing-matrix">
-      <div class="matrix-title">CRITICAL_DEFECT_QUEUE [AI_SANDBOX_READY]</div>
-      <div v-for="bug in bugs" :key="bug.id" class="defect-row">
-        <div class="defect-info">
-          <span class="badge-danger">FATAL</span>
-          <span class="id-tag">#{{ bug.id }}</span>
-          <span class="defect-title">{{ bug.title }}</span>
-        </div>
-        <button 
-          class="btn-neon-danger"
-          :class="{ 'is-loading': agentStore.currentContext?.id === bug.id && agentStore.copilotState === 'thinking' }"
-          @click="handleHeal(bug)"
-        >
-          <ThunderboltOutlined v-if="!(agentStore.currentContext?.id === bug.id && agentStore.copilotState === 'thinking')" />
-          <span v-else class="material-symbols-outlined spin">autorenew</span>
-          AUTO_HEAL
-        </button>
+        <!-- Render dev-bugs -->
+        <template v-else-if="card.id === 'dev-bugs'">
+          <div class="glass-card-cyber metric-node draggable-item">
+            <span class="node-label">ACTIVE_BUGS</span>
+            <div class="node-val text-danger">{{ card.config?.value || '02_CRITICAL' }}</div>
+            <div class="node-desc">{{ card.config?.desc || 'HEALING_REQUIRED' }}</div>
+          </div>
+        </template>
+
+        <!-- Render dev-prs -->
+        <template v-else-if="card.id === 'dev-prs'">
+          <div class="glass-card-cyber metric-node draggable-item">
+            <span class="node-label">PULL_REQUESTS</span>
+            <div class="node-val text-success">{{ card.config?.value || '01_ACTIVE' }}</div>
+            <div class="node-desc">{{ card.config?.desc || 'WAITING_FOR_CI' }}</div>
+          </div>
+        </template>
+
+        <!-- Render dev-defects -->
+        <template v-else-if="card.id === 'dev-defects'">
+          <div class="glass-card-cyber healing-matrix draggable-item">
+            <div class="matrix-title">CRITICAL_DEFECT_QUEUE [AI_SANDBOX_READY]</div>
+            <div v-for="bug in bugs" :key="bug.id" class="defect-row">
+              <div class="defect-info">
+                <span class="badge-danger">FATAL</span>
+                <span class="id-tag">#{{ bug.id }}</span>
+                <span class="defect-title">{{ bug.title }}</span>
+              </div>
+              <button
+                class="btn-neon-danger"
+                :class="{ 'is-loading': agentStore.currentContext?.id === bug.id && agentStore.copilotState === 'thinking' }"
+                @click.stop="handleHeal(bug)"
+              >
+                <ThunderboltOutlined v-if="!(agentStore.currentContext?.id === bug.id && agentStore.copilotState === 'thinking')" />
+                <span v-else class="material-symbols-outlined spin">autorenew</span>
+                AUTO_HEAL
+              </button>
+            </div>
+          </div>
+        </template>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, nextTick } from 'vue'
 import { ThunderboltOutlined } from '@ant-design/icons-vue'
 import { useAgentStore } from '@/stores/modules/agent'
+import { useWorkspaceStore } from '@/stores/modules/workspace'
+import Sortable from 'sortablejs'
 
 const agentStore = useAgentStore()
+const workspaceStore = useWorkspaceStore()
+
+const cardsContainer = ref<HTMLElement | null>(null)
+let sortableInstance: Sortable | null = null
+
+const cards = computed(() => workspaceStore.cards)
 
 const bugs = ref([
   { id: 'BUG-104', title: 'Layout overflow on mobile viewports' },
@@ -61,6 +90,38 @@ const bugs = ref([
 const handleHeal = (bug: any) => {
   agentStore.triggerSelfHeal(bug.id, bug.title)
 }
+
+const initSortable = () => {
+  if (cardsContainer.value) {
+    sortableInstance = new Sortable(cardsContainer.value, {
+      animation: 150,
+      draggable: '.card-wrapper',
+      ghostClass: 'sortable-ghost',
+      chosenClass: 'sortable-chosen',
+      onEnd: async () => {
+        const parentEl = cardsContainer.value
+        if (!parentEl) return
+        const children = Array.from(parentEl.children) as HTMLElement[]
+        const newOrder = children.map(el => el.getAttribute('data-id')).filter(Boolean) as string[]
+        await workspaceStore.saveCardOrder(newOrder)
+      }
+    })
+  }
+}
+
+onMounted(async () => {
+  await workspaceStore.fetchPersonalizedCards()
+  nextTick(() => {
+    initSortable()
+  })
+})
+
+onBeforeUnmount(() => {
+  if (sortableInstance) {
+    sortableInstance.destroy()
+    sortableInstance = null
+  }
+})
 </script>
 
 <style scoped lang="scss">
@@ -68,6 +129,7 @@ const handleHeal = (bug: any) => {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+  grid-column: span 12;
 }
 
 .pod-title {
@@ -79,13 +141,23 @@ const handleHeal = (bug: any) => {
   letter-spacing: 0.1em;
 }
 
-.pod-grid {
+.pod-grid-dynamic {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-md);
 }
 
+.card-wrapper {
+  &.col-span-1 {
+    grid-column: span 1;
+  }
+  &.col-span-3 {
+    grid-column: span 3;
+  }
+}
+
 .metric-node {
+  height: 100%;
   .node-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
   .node-val { font-size: var(--font-size-xl); font-weight: bold; margin: 8px 0; font-family: var(--font-display); }
   .node-desc { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); opacity: 0.8; }
@@ -174,5 +246,24 @@ const handleHeal = (bug: any) => {
     border-left: 2px solid var(--accent-primary);
     opacity: 0.5;
   }
+}
+
+.draggable-item {
+  cursor: grab;
+  user-select: none;
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.sortable-ghost {
+  opacity: 0.4;
+  background: rgba(14, 165, 233, 0.1) !important;
+  border: 1px dashed var(--accent-primary) !important;
+}
+
+.sortable-chosen {
+  transform: scale(1.02);
+  box-shadow: var(--shadow-glow-primary);
 }
 </style>

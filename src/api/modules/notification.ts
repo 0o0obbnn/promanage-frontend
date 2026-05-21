@@ -7,7 +7,8 @@ import type {
   Notification,
   NotificationQueryParams,
   UnreadCount,
-  NotificationSettings
+  NotificationSettings,
+  NotificationRule
 } from '@/types/notification'
 
 /**
@@ -81,6 +82,34 @@ export function updateNotificationSettings(settings: Partial<NotificationSetting
 }
 
 /**
+ * 获取通知规则列表
+ */
+export function getNotificationRules() {
+  return get<NotificationRule[]>('/api/v1/notifications/rules')
+}
+
+/**
+ * 创建通知规则
+ */
+export function createNotificationRule(rule: Omit<NotificationRule, 'id'>) {
+  return post<NotificationRule>('/api/v1/notifications/rules', rule)
+}
+
+/**
+ * 更新通知规则
+ */
+export function updateNotificationRule(id: string, rule: Partial<NotificationRule>) {
+  return put<NotificationRule>(`/api/v1/notifications/rules/${id}`, rule)
+}
+
+/**
+ * 删除通知规则
+ */
+export function deleteNotificationRule(id: string) {
+  return del(`/api/v1/notifications/rules/${id}`)
+}
+
+/**
  * 导出通知API
  */
 export const notificationApi = {
@@ -93,7 +122,11 @@ export const notificationApi = {
   batchDeleteNotifications,
   clearReadNotifications,
   getNotificationSettings,
-  updateNotificationSettings
+  updateNotificationSettings,
+  getNotificationRules,
+  createNotificationRule,
+  updateNotificationRule,
+  deleteNotificationRule
 }
 
 export default notificationApi

@@ -379,7 +379,11 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import { useTaskStore } from '@/stores/modules/task'
 import type { Task, SubTask, TaskActivity, TaskAttachment } from '@/types/task'
-import type { UploadProps, InputRef } from 'ant-design-vue'
+import type { UploadProps } from 'ant-design-vue'
+
+interface InputRef {
+  focus: () => void
+}
 import {
   EditOutlined,
   CopyOutlined,

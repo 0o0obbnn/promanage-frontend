@@ -595,7 +595,7 @@ onUnmounted(() => {
     color: var(--text-secondary);
     font-size: 12px;
 
-    &-checked {
+    &.ant-radio-button-wrapper-checked {
       background: var(--info);
       border-color: var(--info);
       color: var(--on-info, #fff);

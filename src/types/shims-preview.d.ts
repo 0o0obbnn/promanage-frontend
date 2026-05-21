@@ -20,3 +20,22 @@ declare module 'xlsx' {
   export const read: any;
   export const utils: any;
 }
+
+declare module 'sortablejs' {
+  export interface SortableEvent {
+    oldIndex?: number;
+    newIndex?: number;
+    [key: string]: any;
+  }
+  export interface Options {
+    animation?: number;
+    draggable?: string;
+    ghostClass?: string;
+    chosenClass?: string;
+    onEnd?: (evt: SortableEvent) => void | Promise<void>;
+  }
+  export default class Sortable {
+    constructor(element: HTMLElement, options?: Options);
+  }
+}
+

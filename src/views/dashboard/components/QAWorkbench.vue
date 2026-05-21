@@ -4,54 +4,83 @@
       <h3 class="pod-title">QA_POD_04: DIAGNOSTIC_TERMINAL</h3>
     </div>
 
-    <!-- METRIC_GRID -->
-    <div class="pod-grid">
-      <div class="glass-card-cyber metric-node">
-        <span class="node-label">UNIT_COVERAGE</span>
-        <div class="node-val text-success">94.8%</div>
-        <div class="node-desc">282/282_PASSED</div>
-      </div>
-      <div class="glass-card-cyber metric-node">
-        <span class="node-label">OPEN_DEFECTS</span>
-        <div class="node-val text-info">08_UNITS</div>
-        <div class="node-desc">DELTA_PREV_DAY: -05</div>
-      </div>
-      <div class="glass-card-cyber metric-node">
-        <span class="node-label">E2E_REGRESSION</span>
-        <div class="node-val text-warning">01_FAILED</div>
-        <div class="node-desc">BLOCKER_DETECTED</div>
-      </div>
-    </div>
+    <!-- DYNAMIC_CARDS_GRID -->
+    <div ref="cardsContainer" class="pod-grid-dynamic">
+      <div
+        v-for="card in cards"
+        :key="card.id"
+        :data-id="card.id"
+        class="card-wrapper"
+        :class="card.size === 'large' ? 'col-span-3' : 'col-span-1'"
+      >
+        <!-- Render qa-cases -->
+        <template v-if="card.id === 'qa-cases'">
+          <div class="glass-card-cyber metric-node draggable-item">
+            <span class="node-label">UNIT_COVERAGE</span>
+            <div class="node-val text-success">{{ card.config?.value || '94.8%' }}</div>
+            <div class="node-desc">{{ card.config?.desc || '282/282_PASSED' }}</div>
+          </div>
+        </template>
 
-    <!-- DIAGNOSTIC_MATRIX -->
-    <div class="glass-card-cyber diagnostic-matrix">
-      <div class="matrix-title">FAILED_PIPELINES_LOG [ROOT_CAUSE_ANALYSIS_READY]</div>
-      <div v-for="pipe in pipelines" :key="pipe.id" class="pipe-row">
-        <div class="pipe-info">
-          <span class="badge-warning">TIMEOUT</span>
-          <span class="id-tag">#{{ pipe.id }}</span>
-          <span class="pipe-title">{{ pipe.title }}</span>
-        </div>
-        <button 
-          class="btn-neon-info"
-          :class="{ 'is-loading': agentStore.currentContext?.id === pipe.id && agentStore.copilotState === 'thinking' }"
-          @click="handleDiagnose(pipe)"
-        >
-          <EyeOutlined v-if="!(agentStore.currentContext?.id === pipe.id && agentStore.copilotState === 'thinking')" />
-          <span v-else class="material-symbols-outlined spin">autorenew</span>
-          ANALYZE_ROOT
-        </button>
+        <!-- Render qa-executions -->
+        <template v-else-if="card.id === 'qa-executions'">
+          <div class="glass-card-cyber metric-node draggable-item">
+            <span class="node-label">TEST_EXECUTIONS</span>
+            <div class="node-val text-info">{{ card.config?.value || '102_PASSED' }}</div>
+            <div class="node-desc">{{ card.config?.desc || 'FAILED: 14' }}</div>
+          </div>
+        </template>
+
+        <!-- Render qa-pipelines -->
+        <template v-else-if="card.id === 'qa-pipelines'">
+          <div class="glass-card-cyber metric-node draggable-item">
+            <span class="node-label">PIPELINE_STATUS</span>
+            <div class="node-val text-warning">{{ card.config?.value || 'CI_STABLE' }}</div>
+            <div class="node-desc">{{ card.config?.desc || 'LAST_RUN: 20m_ago' }}</div>
+          </div>
+        </template>
+
+        <!-- Render qa-queue -->
+        <template v-else-if="card.id === 'qa-queue'">
+          <div class="glass-card-cyber diagnostic-matrix draggable-item">
+            <div class="matrix-title">FAILED_PIPELINES_LOG [ROOT_CAUSE_ANALYSIS_READY]</div>
+            <div v-for="pipe in (card.config?.runs || pipelines)" :key="pipe.id" class="pipe-row">
+              <div class="pipe-info">
+                <span class="badge-warning">TIMEOUT</span>
+                <span class="id-tag">#{{ pipe.id }}</span>
+                <span class="pipe-title">{{ pipe.pipeline || pipe.title }}</span>
+              </div>
+              <button
+                class="btn-neon-info"
+                :class="{ 'is-loading': agentStore.currentContext?.id === pipe.id && agentStore.copilotState === 'thinking' }"
+                @click.stop="handleDiagnose(pipe)"
+              >
+                <EyeOutlined v-if="!(agentStore.currentContext?.id === pipe.id && agentStore.copilotState === 'thinking')" />
+                <span v-else class="material-symbols-outlined spin">autorenew</span>
+                ANALYZE_ROOT
+              </button>
+            </div>
+          </div>
+        </template>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, nextTick } from 'vue'
 import { EyeOutlined } from '@ant-design/icons-vue'
 import { useAgentStore } from '@/stores/modules/agent'
+import { useWorkspaceStore } from '@/stores/modules/workspace'
+import Sortable from 'sortablejs'
 
 const agentStore = useAgentStore()
+const workspaceStore = useWorkspaceStore()
+
+const cardsContainer = ref<HTMLElement | null>(null)
+let sortableInstance: Sortable | null = null
+
+const cards = computed(() => workspaceStore.cards)
 
 const pipelines = ref([
   { id: 'E2E-708', title: 'Playwright: Project board card drag regression' }
@@ -60,11 +89,46 @@ const pipelines = ref([
 const handleDiagnose = (pipe: any) => {
   agentStore.triggerPipelineScan(pipe.id, pipe.title)
 }
+
+const initSortable = () => {
+  if (cardsContainer.value) {
+    sortableInstance = new Sortable(cardsContainer.value, {
+      animation: 150,
+      draggable: '.card-wrapper',
+      ghostClass: 'sortable-ghost',
+      chosenClass: 'sortable-chosen',
+      onEnd: async () => {
+        const parentEl = cardsContainer.value
+        if (!parentEl) return
+        const children = Array.from(parentEl.children) as HTMLElement[]
+        const newOrder = children.map(el => el.getAttribute('data-id')).filter(Boolean) as string[]
+        await workspaceStore.saveCardOrder(newOrder)
+      }
+    })
+  }
+}
+
+onMounted(async () => {
+  await workspaceStore.fetchPersonalizedCards()
+  nextTick(() => {
+    initSortable()
+  })
+})
+
+onBeforeUnmount(() => {
+  if (sortableInstance) {
+    sortableInstance.destroy()
+    sortableInstance = null
+  }
+})
 </script>
 
 <style scoped lang="scss">
 .qa-pod {
-  display: flex; flex-direction: column; gap: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  grid-column: span 12;
 }
 
 .pod-title {
@@ -76,11 +140,23 @@ const handleDiagnose = (pipe: any) => {
   letter-spacing: 0.1em;
 }
 
-.pod-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md);
+.pod-grid-dynamic {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+}
+
+.card-wrapper {
+  &.col-span-1 {
+    grid-column: span 1;
+  }
+  &.col-span-3 {
+    grid-column: span 3;
+  }
 }
 
 .metric-node {
+  height: 100%;
   .node-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
   .node-val { font-size: var(--font-size-xl); font-weight: bold; margin: 8px 0; font-family: var(--font-display); }
   .node-desc { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); opacity: 0.8; }
@@ -146,5 +222,24 @@ const handleDiagnose = (pipe: any) => {
     border-left: 2px solid var(--accent-primary);
     opacity: 0.5;
   }
+}
+
+.draggable-item {
+  cursor: grab;
+  user-select: none;
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.sortable-ghost {
+  opacity: 0.4;
+  background: rgba(14, 165, 233, 0.1) !important;
+  border: 1px dashed var(--accent-primary) !important;
+}
+
+.sortable-chosen {
+  transform: scale(1.02);
+  box-shadow: var(--shadow-glow-primary);
 }
 </style>

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { MockMethod } from 'vite-plugin-mock'
 
 const mockDocuments = [
@@ -98,8 +99,46 @@ export default [
         code: 200, message: 'success',
         data: [
           { id: 1, documentId: did, version: '1.0', title: '初始版本', size: 102400, url: '#', changes: '创建文档', contentType: 'word', isCurrent: false, author: { id: 1, name: '管理员', avatar: '' }, createdAt: '2024-06-01T00:00:00Z' },
-          { id: 2, documentId: did, version: '2.0', title: '修订版', size: 112400, url: '#', changes: '补充接口说明', contentType: 'word', isCurrent: true, author: { id: 2, name: '张三', avatar: '' }, createdAt: '2024-06-10T00:00:00Z' }
+          { id: 2, documentId: did, version: '2.0', title: '修订版', size: 112400, url: '#', changes: '补充接口说明', contentType: 'word', isCurrent: true, author: { id: 2, name: '张三', avatar: '' }, createdAt: '2024-06-10T00:00:00Z' },
+          { id: 3, documentId: did, version: '3.0', title: '最终版', size: 122400, url: '#', changes: '完成所有功能说明', contentType: 'word', isCurrent: false, author: { id: 4, name: '王五', avatar: '' }, createdAt: '2024-06-15T00:00:00Z' }
         ],
+        timestamp: Date.now()
+      }
+    }
+  },
+  {
+    url: '/documents/:id/versions/diff',
+    method: 'get',
+    response: ({ params, query }: any) => {
+      const did = params?.id ? Number(params.id) : 1
+      const fromVersionId = query?.fromVersionId ? Number(query.fromVersionId) : 1
+      const toVersionId = query?.toVersionId ? Number(query.toVersionId) : 2
+
+      const versions = [
+        { id: 1, documentId: did, version: '1.0', title: '初始版本', size: 102400, url: '#', changes: '创建文档', contentType: 'word', isCurrent: false, author: { id: 1, name: '管理员', avatar: '' }, createdAt: '2024-06-01T00:00:00Z' },
+        { id: 2, documentId: did, version: '2.0', title: '修订版', size: 112400, url: '#', changes: '补充接口说明', contentType: 'word', isCurrent: true, author: { id: 2, name: '张三', avatar: '' }, createdAt: '2024-06-10T00:00:00Z' },
+        { id: 3, documentId: did, version: '3.0', title: '最终版', size: 122400, url: '#', changes: '完成所有功能说明', contentType: 'word', isCurrent: false, author: { id: 4, name: '王五', avatar: '' }, createdAt: '2024-06-15T00:00:00Z' }
+      ]
+
+      const fromVer = versions.find(v => v.id === fromVersionId) || versions[0]
+      const toVer = versions.find(v => v.id === toVersionId) || versions[1]
+
+      const mockContents: Record<number, string> = {
+        1: `# API 接口文档 v1.0\n\n## 接口列表\n\n### 1. 获取用户列表\n- 接口地址: /users\n- 请求方式: GET\n- 请求参数: 无\n- 返回数据: 用户列表数组\n\n### 2. 创建用户\n- 接口地址: /users\n- 请求方式: POST\n- 请求参数: username, email\n- 返回数据: 创建成功的用户信息\n`,
+        2: `# API 接口文档 v2.0\n\n## 接口列表\n\n### 1. 获取用户列表\n- 接口地址: /api/v1/users\n- 请求方式: GET\n- 请求参数: page, limit\n- 返回数据: { list: [], total: 0 }\n\n### 2. 创建用户\n- 接口地址: /api/v1/users\n- 请求方式: POST\n- 请求参数: username, email, password\n- 返回数据: { success: true, data: User }\n\n### 3. 删除用户\n- 接口地址: /api/v1/users/:id\n- 请求方式: DELETE\n`,
+        3: `# API 接口文档 v3.0 (最终版)\n\n## 接口列表\n\n### 1. 获取用户列表\n- 接口地址: /api/v1/users\n- 请求方式: GET\n- 请求参数: page, limit, keyword\n- 返回数据: { list: [], total: 0 }\n\n### 2. 创建用户\n- 接口地址: /api/v1/users\n- 请求方式: POST\n- 请求参数: username, email, password, role\n- 返回数据: { success: true, data: User }\n\n### 3. 删除用户\n- 接口地址: /api/v1/users/:id\n- 请求方式: DELETE\n- 返回数据: { success: true }\n`
+      }
+
+      return {
+        code: 200,
+        message: 'success',
+        data: {
+          documentId: did,
+          fromVersion: fromVer,
+          toVersion: toVer,
+          fromContent: mockContents[fromVersionId] || mockContents[1],
+          toContent: mockContents[toVersionId] || mockContents[2]
+        },
         timestamp: Date.now()
       }
     }

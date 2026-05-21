@@ -6,34 +6,37 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 // 路由配置
 const routes: RouteRecordRaw[] = [
   {
-    path: '/login',
-    name: 'Login',
-    component: () => import('@/views/auth/Login.vue'),
-    meta: {
-      title: '登录',
-      requiresAuth: false,
-      layout: 'blank'
-    }
-  },
-  {
-    path: '/forgot-password',
-    name: 'ForgotPassword',
-    component: () => import('@/views/auth/ForgotPassword.vue'),
-    meta: {
-      title: '忘记密码',
-      requiresAuth: false,
-      layout: 'blank'
-    }
-  },
-  {
-    path: '/register',
-    name: 'Register',
-    component: () => import('@/views/auth/Register.vue'),
-    meta: {
-      title: '注册',
-      requiresAuth: false,
-      layout: 'blank'
-    }
+    path: '/',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [
+      {
+        path: 'login',
+        name: 'Login',
+        component: () => import('@/views/auth/Login.vue'),
+        meta: {
+          title: '登录',
+          requiresAuth: false
+        }
+      },
+      {
+        path: 'forgot-password',
+        name: 'ForgotPassword',
+        component: () => import('@/views/auth/ForgotPassword.vue'),
+        meta: {
+          title: '忘记密码',
+          requiresAuth: false
+        }
+      },
+      {
+        path: 'register',
+        name: 'Register',
+        component: () => import('@/views/auth/Register.vue'),
+        meta: {
+          title: '注册',
+          requiresAuth: false
+        }
+      }
+    ]
   },
   {
     path: '/',
@@ -100,6 +103,16 @@ const routes: RouteRecordRaw[] = [
           title: '编辑文档',
           requiresAuth: true,
           permissions: ['document:edit']
+        }
+      },
+      {
+        path: 'documents/:id/versions/diff',
+        name: 'DocumentDiff',
+        component: () => import('@/views/document/Diff.vue'),
+        meta: {
+          title: '文档版本对比',
+          requiresAuth: true,
+          permissions: ['document:view']
         }
       },
       {
@@ -190,6 +203,24 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/notification/Settings.vue'),
         meta: {
           title: '通知设置',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'search',
+        name: 'Search',
+        component: () => import('@/views/search/index.vue'),
+        meta: {
+          title: '全局搜索',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'feed',
+        name: 'Feed',
+        component: () => import('@/views/feed/index.vue'),
+        meta: {
+          title: '订阅动态',
           requiresAuth: true
         }
       }

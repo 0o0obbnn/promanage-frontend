@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { MockMethod } from 'vite-plugin-mock'
 
 const mockNotifications = [
@@ -7,6 +8,31 @@ const mockNotifications = [
   { id: 4, type: 'MENTION', priority: 'HIGH', title: '有人@了您', content: '张三在任务"开发任务看板"的评论中@了您', isRead: false, createdAt: new Date(Date.now() - 1800000).toISOString(), link: '/tasks/4', relatedId: 4, relatedType: 'TASK' },
   { id: 5, type: 'SYSTEM', priority: 'LOW', title: '系统维护通知', content: '系统将于本周日凌晨2点进行例行维护', isRead: true, createdAt: new Date(Date.now() - 172800000).toISOString(), link: null, relatedId: null, relatedType: null },
   { id: 6, type: 'TASK', priority: 'URGENT', title: '紧急 bug 修复', content: '生产环境发现一个严重 bug，需要立即处理', isRead: false, createdAt: new Date(Date.now() - 300000).toISOString(), link: '/tasks/6', relatedId: 6, relatedType: 'TASK' }
+]
+
+let mockRules = [
+  {
+    id: 'rule-1',
+    name: '紧急变更邮件通知',
+    trigger: {
+      field: 'priority',
+      operator: 'EQUALS',
+      value: 'CRITICAL'
+    },
+    channels: ['email', 'push'],
+    enabled: true
+  },
+  {
+    id: 'rule-2',
+    name: '用户中心模块通知',
+    trigger: {
+      field: 'projectName',
+      operator: 'CONTAINS',
+      value: '用户中心'
+    },
+    channels: ['push', 'desktop'],
+    enabled: false
+  }
 ]
 
 export default [
@@ -99,6 +125,47 @@ export default [
     method: 'put',
     response: ({ body }: any) => {
       return { code: 200, message: '更新成功', data: body, timestamp: Date.now() }
+    }
+  },
+  {
+    url: '/api/v1/notifications/rules',
+    method: 'get',
+    response: () => {
+      return { code: 200, message: 'success', data: mockRules, timestamp: Date.now() }
+    }
+  },
+  {
+    url: '/api/v1/notifications/rules',
+    method: 'post',
+    response: ({ body }: any) => {
+      const newRule = {
+        id: `rule-${Date.now()}`,
+        ...body
+      }
+      mockRules.push(newRule)
+      return { code: 200, message: '创建成功', data: newRule, timestamp: Date.now() }
+    }
+  },
+  {
+    url: '/api/v1/notifications/rules/:id',
+    method: 'put',
+    response: ({ params, body }: any) => {
+      const { id } = params
+      const index = mockRules.findIndex(r => r.id === id)
+      if (index > -1) {
+        mockRules[index] = { ...mockRules[index], ...body }
+        return { code: 200, message: '更新成功', data: mockRules[index], timestamp: Date.now() }
+      }
+      return { code: 404, message: '规则不存在', data: null, timestamp: Date.now() }
+    }
+  },
+  {
+    url: '/api/v1/notifications/rules/:id',
+    method: 'delete',
+    response: ({ params }: any) => {
+      const { id } = params
+      mockRules = mockRules.filter(r => r.id !== id)
+      return { code: 200, message: '删除成功', data: null, timestamp: Date.now() }
     }
   }
 ] as MockMethod[]

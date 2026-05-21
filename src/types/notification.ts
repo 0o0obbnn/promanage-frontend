@@ -81,3 +81,19 @@ export interface NotificationSettings {
   }
 }
 
+/**
+ * 通知过滤与转发规则
+ */
+export interface NotificationRule {
+  id: string
+  name: string
+  trigger: {
+    field: 'priority' | 'type' | 'projectName'
+    operator: 'EQUALS' | 'CONTAINS'
+    value: string
+  }
+  channels: Array<'email' | 'push' | 'desktop'>
+  enabled: boolean
+}
+
+

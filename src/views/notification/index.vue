@@ -145,7 +145,7 @@
         :total="pagination.total"
         :show-size-changer="true"
         :page-size-options="['10', '20', '50']"
-        :show-total="(total) => `共 ${total} 条`"
+        :show-total="(total: number) => `共 ${total} 条`"
         @change="handlePageChange"
         @show-size-change="handlePageSizeChange"
       />

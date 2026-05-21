@@ -7,7 +7,7 @@ import { notification as notificationMsg } from '@/services/notificationService'
 import { WebSocketClient, WebSocketMessageType, createWebSocketClient } from '@/utils/websocket-client'
 import type { WebSocketMessage } from '@/types/websocket'
 import { notificationApi } from '@/api/modules/notification'
-import type { Notification, NotificationQueryParams, NotificationSettings } from '@/types/notification'
+import { NotificationType, NotificationPriority, type Notification, type NotificationQueryParams, type NotificationSettings, type NotificationRule } from '@/types/notification'
 import type { TaskUpdateContent, DocumentUpdateContent, ChangeUpdateContent, CommentContent, MentionContent } from '@/types/websocket'
 import { useCrudStore } from '@/composables/useCrudStore'
 import { ok, err, type Result } from '@/types/result'
@@ -37,6 +37,7 @@ export const useNotificationStore = defineStore('notification', () => {
   const isConnected = ref(false)
   const audioEnabled = ref(true)
   const desktopNotificationEnabled = ref(false)
+  const rules = ref<NotificationRule[]>([])
 
   /**
    * 计算属性
@@ -134,8 +135,8 @@ export const useNotificationStore = defineStore('notification', () => {
     // Convert comment to notification format
     const notification: Notification = {
       id: msg.data.commentId,
-      type: 'COMMENT' as any,
-      priority: 'NORMAL' as any,
+      type: NotificationType.COMMENT,
+      priority: NotificationPriority.NORMAL,
       title: '新评论',
       content: msg.data.content,
       isRead: false,
@@ -154,8 +155,8 @@ export const useNotificationStore = defineStore('notification', () => {
     // Convert mention to notification format
     const notification: Notification = {
       id: msg.data.mentionId,
-      type: 'MENTION' as any,
-      priority: 'HIGH' as any,
+      type: NotificationType.MENTION,
+      priority: NotificationPriority.HIGH,
       title: '有人@了你',
       content: msg.data.context,
       isRead: false,
@@ -442,6 +443,69 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   }
 
+  /**
+   * 获取通知规则
+   */
+  const fetchRules = async (): Promise<Result<NotificationRule[], string>> => {
+    try {
+      const res = await notificationApi.getNotificationRules()
+      rules.value = res
+      return ok(res)
+    } catch (error) {
+      const msg = '获取通知规则失败'
+      console.error(msg, error)
+      return err(msg)
+    }
+  }
+
+  /**
+   * 创建通知规则
+   */
+  const createRule = async (rule: Omit<NotificationRule, 'id'>): Promise<Result<NotificationRule, string>> => {
+    try {
+      const res = await notificationApi.createNotificationRule(rule)
+      rules.value.push(res)
+      return ok(res)
+    } catch (error) {
+      const msg = '创建通知规则失败'
+      console.error(msg, error)
+      return err(msg)
+    }
+  }
+
+  /**
+   * 更新通知规则
+   */
+  const updateRule = async (id: string, rule: Partial<NotificationRule>): Promise<Result<NotificationRule, string>> => {
+    try {
+      const res = await notificationApi.updateNotificationRule(id, rule)
+      const idx = rules.value.findIndex(r => r.id === id)
+      if (idx > -1) {
+        rules.value[idx] = res
+      }
+      return ok(res)
+    } catch (error) {
+      const msg = '更新通知规则失败'
+      console.error(msg, error)
+      return err(msg)
+    }
+  }
+
+  /**
+   * 删除通知规则
+   */
+  const deleteRule = async (id: string): Promise<Result<void, string>> => {
+    try {
+      await notificationApi.deleteNotificationRule(id)
+      rules.value = rules.value.filter(r => r.id !== id)
+      return ok(undefined)
+    } catch (error) {
+      const msg = '删除通知规则失败'
+      console.error(msg, error)
+      return err(msg)
+    }
+  }
+
   // 初始化
   init()
 
@@ -485,6 +549,11 @@ export const useNotificationStore = defineStore('notification', () => {
     toggleDesktopNotification,
     requestNotificationPermission,
     fetchPreferences,
-    updatePreferences
+    updatePreferences,
+    rules,
+    fetchRules,
+    createRule,
+    updateRule,
+    deleteRule
   }
 })

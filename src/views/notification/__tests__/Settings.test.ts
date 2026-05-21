@@ -6,6 +6,20 @@ import NotificationSettingsView from '../Settings.vue'
 
 // Mock api/modules/notification
 vi.mock('@/api/modules/notification', () => {
+  const mockRules = [
+    {
+      id: 'rule-1',
+      name: '测试过滤规则',
+      trigger: {
+        field: 'priority',
+        operator: 'EQUALS',
+        value: 'URGENT'
+      },
+      channels: ['push', 'email'],
+      enabled: true
+    }
+  ]
+
   return {
     notificationApi: {
       getNotifications: vi.fn().mockResolvedValue({
@@ -34,7 +48,11 @@ vi.mock('@/api/modules/notification', () => {
           SYSTEM: true,
           TASK: true
         }
-      })
+      }),
+      getNotificationRules: vi.fn().mockResolvedValue(mockRules),
+      createNotificationRule: vi.fn().mockImplementation((rule) => Promise.resolve({ ...rule, id: 'new-rule-id' })),
+      updateNotificationRule: vi.fn().mockImplementation((id, rule) => Promise.resolve({ id, ...rule })),
+      deleteNotificationRule: vi.fn().mockResolvedValue(undefined)
     },
     default: {
       getNotifications: vi.fn().mockResolvedValue({
@@ -63,7 +81,11 @@ vi.mock('@/api/modules/notification', () => {
           SYSTEM: true,
           TASK: true
         }
-      })
+      }),
+      getNotificationRules: vi.fn().mockResolvedValue(mockRules),
+      createNotificationRule: vi.fn().mockImplementation((rule) => Promise.resolve({ ...rule, id: 'new-rule-id' })),
+      updateNotificationRule: vi.fn().mockImplementation((id, rule) => Promise.resolve({ id, ...rule })),
+      deleteNotificationRule: vi.fn().mockResolvedValue(undefined)
     }
   }
 })
@@ -109,5 +131,36 @@ describe('Notification Settings', () => {
     expect(wrapper.text()).toContain('通知设置')
     expect(wrapper.text()).toContain('接收通道')
     expect(wrapper.text()).toContain('关注的事件')
+  })
+
+  it('renders customized notification rules', async () => {
+    const wrapper = mount(NotificationSettingsView, {
+      global: {
+        plugins: [createPinia(), i18n],
+        stubs: {
+          'a-button': true,
+          'a-switch': true,
+          'a-form': true,
+          'a-form-item': true,
+          'a-spin': true,
+          'a-modal': true,
+          'a-select': true,
+          'a-select-option': true,
+          'a-input': true,
+          'a-checkbox': true,
+          'a-checkbox-group': true,
+          'a-row': true,
+          'a-col': true
+        }
+      }
+    })
+    await wrapper.vm.$nextTick()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.text()).toContain('过滤与转发规则')
+    expect(wrapper.text()).toContain('测试过滤规则')
+    expect(wrapper.text()).toContain('当满足条件')
+    expect(wrapper.text()).toContain('分发至通道')
   })
 })

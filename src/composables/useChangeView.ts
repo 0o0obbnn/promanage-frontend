@@ -21,6 +21,13 @@ export function useChangeView() {
   const detailVisible = ref(false)
   const selectedChange = ref<ChangeRequest | null>(null)
 
+  // Approval Dialog State
+  const approvalModalVisible = ref(false)
+  const approvalStatus = ref<'APPROVED' | 'REJECTED'>('APPROVED')
+  const approvalComment = ref('')
+  const submittingApproval = ref(false)
+  const approvingChange = ref<ChangeRequest | null>(null)
+
   const pagination = reactive({
     page: 1,
     pageSize: 12,
@@ -75,19 +82,39 @@ export function useChangeView() {
   }
 
   function handleApprove(change: ChangeRequest) {
-    Modal.confirm({
-      title: '审批变更',
-      content: `确定批准变更 "${change.title}" 吗？`,
-      onOk: async () => {
-        const result = await changeStore.approveChange(change.id, 'APPROVED')
-        if (result.success) {
-          message.success('变更已批准')
-          fetchData()
-        } else {
-          message.error(result.error)
+    approvingChange.value = change
+    approvalStatus.value = 'APPROVED'
+    approvalComment.value = ''
+    approvalModalVisible.value = true
+  }
+
+  async function submitApproval() {
+    if (!approvingChange.value) return
+    submittingApproval.value = true
+    try {
+      const result = await changeStore.approveChange(
+        approvingChange.value.id,
+        approvalStatus.value,
+        approvalComment.value
+      )
+      if (result.success) {
+        message.success('审批提交成功')
+        approvalModalVisible.value = false
+        await fetchData()
+        
+        // Update selectedChange in details view if it's the one being approved
+        if (selectedChange.value && selectedChange.value.id === approvingChange.value.id) {
+          const updated = changes.value.find(c => c.id === approvingChange.value!.id)
+          if (updated) {
+            selectedChange.value = updated
+          }
         }
+      } else {
+        message.error(result.error)
       }
-    })
+    } finally {
+      submittingApproval.value = false
+    }
   }
 
   function handleImplement(change: ChangeRequest) {
@@ -164,6 +191,12 @@ export function useChangeView() {
     changes,
     stats,
     loading,
+    // Approval state
+    approvalModalVisible,
+    approvalStatus,
+    approvalComment,
+    submittingApproval,
+    approvingChange,
     // Actions
     fetchData,
     handleSearch,
@@ -172,6 +205,7 @@ export function useChangeView() {
     handlePageSizeChange,
     openDetail,
     handleApprove,
+    submitApproval,
     handleImplement,
     handleComplete,
     // Utilities

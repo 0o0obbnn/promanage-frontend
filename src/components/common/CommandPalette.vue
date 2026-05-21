@@ -35,9 +35,20 @@ const commands = computed<Command[]>(() => [
 ])
 
 const filtered = computed(() => {
-  if (!query.value.trim()) return commands.value
+  const list = [...commands.value]
+  if (!query.value.trim()) return list
+  
   const q = query.value.toLowerCase()
-  return commands.value.filter(c => c.name.toLowerCase().includes(q))
+  const matched = list.filter(c => c.name.toLowerCase().includes(q))
+  
+  matched.push({
+    id: 'global-search',
+    name: `在全局搜索中查找: "${query.value}"`,
+    shortcut: 'Enter ↵',
+    action: () => router.push({ path: '/search', query: { q: query.value.trim() } })
+  })
+  
+  return matched
 })
 
 watch(filtered, () => {

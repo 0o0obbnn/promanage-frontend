@@ -81,6 +81,65 @@
       </div>
     </div>
 
+    <!-- Dynamic Sortable Cards Section -->
+    <div class="dynamic-cards-container span-12">
+      <div class="section-header-cyber">
+        <h4 class="section-title-cyber">PERSONALIZED_WIDGETS</h4>
+      </div>
+      <div ref="cardsContainer" class="pod-grid-dynamic">
+        <div
+          v-for="card in cards"
+          :key="card.id"
+          :data-id="card.id"
+          class="card-wrapper"
+          :class="card.size === 'large' ? 'col-span-3' : 'col-span-1'"
+        >
+          <!-- Render pm-projects -->
+          <template v-if="card.id === 'pm-projects'">
+            <div class="glass-card-cyber metric-node draggable-item">
+              <span class="node-label">ACTIVE_PROJECTS</span>
+              <div class="node-val text-primary">{{ card.config?.value || '08_ACTIVE' }}</div>
+              <div class="node-desc">{{ card.config?.desc || 'TOTAL_PROJECTS: 12' }}</div>
+            </div>
+          </template>
+
+          <!-- Render pm-health -->
+          <template v-else-if="card.id === 'pm-health'">
+            <div class="glass-card-cyber metric-node draggable-item">
+              <span class="node-label">PROJECT_HEALTH</span>
+              <div class="node-val text-success">{{ card.config?.value || '94%' }}</div>
+              <div class="node-desc">{{ card.config?.desc || 'STABLE_STATUS' }}</div>
+            </div>
+          </template>
+
+          <!-- Render pm-changes -->
+          <template v-else-if="card.id === 'pm-changes'">
+            <div class="glass-card-cyber metric-node draggable-item">
+              <span class="node-label">PENDING_CHANGES</span>
+              <div class="node-val text-warning">{{ card.config?.value || '05_PENDING' }}</div>
+              <div class="node-desc">{{ card.config?.desc || 'WAITING_APPROVAL' }}</div>
+            </div>
+          </template>
+
+          <!-- Render pm-activities -->
+          <template v-else-if="card.id === 'pm-activities'">
+            <div class="glass-card-cyber activities-matrix draggable-item">
+              <div class="matrix-title">RECENT_PROJECT_ACTIVITIES</div>
+              <div v-for="act in (card.config?.activities || activities)" :key="act.id" class="activity-row">
+                <div class="activity-info">
+                  <span class="badge-info" :class="act.type">{{ act.type.toUpperCase() }}</span>
+                  <span class="user-tag">{{ act.user }}</span>
+                  <span class="action-tag">{{ act.action }}</span>
+                  <span class="target-tag">{{ act.target }}</span>
+                </div>
+                <span class="time-tag">{{ act.time }}</span>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
     <!-- Project Risk Cards (4 cols each) -->
     <div class="bento-cell project-card">
       <div class="project-stripe critical"></div>
@@ -285,9 +344,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useAgentStore } from '@/stores/modules/agent'
+import { useWorkspaceStore } from '@/stores/modules/workspace'
 import { message } from 'ant-design-vue'
+import Sortable from 'sortablejs'
 import {
   FullscreenOutlined,
   RobotOutlined,
@@ -303,7 +364,50 @@ import {
 } from '@ant-design/icons-vue'
 
 const agentStore = useAgentStore()
+const workspaceStore = useWorkspaceStore()
 const agentInput = ref('')
+
+const cardsContainer = ref<HTMLElement | null>(null)
+let sortableInstance: Sortable | null = null
+
+const cards = computed(() => workspaceStore.cards)
+
+const activities = ref([
+  { id: 1, type: 'task', user: '李四', action: '完成了任务', target: '设计系统架构', time: '30分钟前' },
+  { id: 2, type: 'project', user: '管理员', action: '创建了项目', target: '移动端 App 开发', time: '1小时前' }
+])
+
+const initSortable = () => {
+  if (cardsContainer.value) {
+    sortableInstance = new Sortable(cardsContainer.value, {
+      animation: 150,
+      draggable: '.card-wrapper',
+      ghostClass: 'sortable-ghost',
+      chosenClass: 'sortable-chosen',
+      onEnd: async () => {
+        const parentEl = cardsContainer.value
+        if (!parentEl) return
+        const children = Array.from(parentEl.children) as HTMLElement[]
+        const newOrder = children.map(el => el.getAttribute('data-id')).filter(Boolean) as string[]
+        await workspaceStore.saveCardOrder(newOrder)
+      }
+    })
+  }
+}
+
+onMounted(async () => {
+  await workspaceStore.fetchPersonalizedCards()
+  nextTick(() => {
+    initSortable()
+  })
+})
+
+onBeforeUnmount(() => {
+  if (sortableInstance) {
+    sortableInstance.destroy()
+    sortableInstance = null
+  }
+})
 
 const sparklineHeights = ['40%', '55%', '45%', '70%', '65%', '85%', '75%', '90%', '95%', '80%', '100%', '85%']
 
@@ -371,6 +475,145 @@ const sendToAgent = () => {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 24px;
+}
+
+.dynamic-cards-container {
+  grid-column: span 12;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.section-header-cyber {
+  border-left: 2px solid var(--accent-primary);
+  padding-left: var(--space-sm);
+}
+
+.section-title-cyber {
+  font-family: var(--font-display);
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  letter-spacing: 0.1em;
+  margin: 0;
+}
+
+.pod-grid-dynamic {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+}
+
+.card-wrapper {
+  &.col-span-1 {
+    grid-column: span 1;
+  }
+  &.col-span-3 {
+    grid-column: span 3;
+  }
+}
+
+.draggable-item {
+  cursor: grab;
+  user-select: none;
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.sortable-ghost {
+  opacity: 0.4;
+  background: rgba(14, 165, 233, 0.1) !important;
+  border: 1px dashed var(--accent-primary) !important;
+}
+
+.sortable-chosen {
+  transform: scale(1.02);
+  box-shadow: var(--shadow-glow-primary);
+}
+
+.metric-node {
+  height: 100%;
+  .node-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+  .node-val { font-size: var(--font-size-xl); font-weight: bold; margin: 8px 0; font-family: var(--font-display); }
+  .node-desc { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); opacity: 0.8; }
+  .text-primary { color: var(--accent-secondary); text-shadow: var(--shadow-glow-secondary); }
+  .text-success { color: var(--accent-primary); text-shadow: var(--shadow-glow-primary); }
+  .text-warning { color: var(--accent-warning); text-shadow: 0 0 10px rgba(245, 158, 11, 0.2); }
+}
+
+.glass-card-cyber {
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-xs);
+  padding: var(--space-md);
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; width: 10px; height: 10px;
+    border-top: 2px solid var(--accent-primary);
+    border-left: 2px solid var(--accent-primary);
+    opacity: 0.5;
+  }
+}
+
+.activities-matrix {
+  background: rgba(14, 165, 233, 0.03) !important;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-xs);
+  padding: var(--space-md);
+  
+  .matrix-title { 
+    font-family: var(--font-mono); 
+    font-size: 12px; 
+    color: var(--text-secondary); 
+    margin-bottom: var(--space-md);
+    letter-spacing: 0.05em;
+  }
+}
+
+.activity-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--outline-variant);
+  &:last-child { border-bottom: none; }
+  
+  .activity-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    font-size: 13px;
+    
+    .badge-info { 
+      background: var(--surface-container-high); 
+      color: var(--text-secondary); 
+      padding: 2px 6px; 
+      font-size: 10px; 
+      font-weight: bold;
+      font-family: var(--font-mono);
+      &.project {
+        background: rgba(14, 165, 233, 0.2);
+        color: #0ea5e9;
+      }
+      &.task {
+        background: rgba(236, 72, 153, 0.2);
+        color: var(--accent-error);
+      }
+    }
+    .user-tag { color: var(--text-primary); font-weight: 500; }
+    .action-tag { color: var(--text-muted); }
+    .target-tag { color: var(--text-secondary); }
+  }
+  .time-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
 }
 
 .bento-cell {

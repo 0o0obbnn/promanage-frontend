@@ -29,7 +29,7 @@
 
         <!-- Toolbar -->
         <KbToolbar
-          :view-mode="currentViewMode"
+          :view-mode="currentViewMode === 'grid' ? 'grid' : 'list'"
           :total="pagination.total"
           sort="最近编辑"
           @view-change="handleViewModeChange"

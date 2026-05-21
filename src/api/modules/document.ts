@@ -201,3 +201,16 @@ export function shareDocument(id: number, data: { expireAt?: string; password?: 
 export function copyDocument(id: number, data: { projectId?: number; folderId?: number }) {
   return post<Document>(`/documents/${id}/copy`, data)
 }
+
+/**
+ * 对比文档的两个版本内容
+ */
+export function diffDocumentVersions(id: number, fromVersionId: number, toVersionId: number) {
+  return get<{
+    documentId: number
+    fromVersion: DocumentVersion
+    toVersion: DocumentVersion
+    fromContent: string
+    toContent: string
+  }>(`/documents/${id}/versions/diff`, { params: { fromVersionId, toVersionId } })
+}

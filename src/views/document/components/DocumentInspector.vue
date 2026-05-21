@@ -167,16 +167,20 @@ const outline = computed<OutlineSection[]>(() => {
     for (const raw of lines) {
       const match = /^(#{1,3})\s+(.+?)\s*$/.exec(raw)
       if (match) {
-        const text = match[2].trim()
-        sections.push({ text, level: match[1].length, anchor: slugify(text) })
+        const hashSymbol = match[1] ?? ''
+        const headingText = match[2] ?? ''
+        const text = headingText.trim()
+        sections.push({ text, level: hashSymbol.length, anchor: slugify(text) })
       }
     }
   } else {
     const re = /<h([1-3])[^>]*>([\s\S]*?)<\/h\1>/gi
     let m: RegExpExecArray | null
     while ((m = re.exec(props.content))) {
-      const text = stripHtml(m[2]).trim()
-      if (text) sections.push({ text, level: Number(m[1]), anchor: slugify(text) })
+      const headingLevel = m[1] ?? '1'
+      const headingText = m[2] ?? ''
+      const text = stripHtml(headingText).trim()
+      if (text) sections.push({ text, level: Number(headingLevel), anchor: slugify(text) })
     }
   }
   return sections

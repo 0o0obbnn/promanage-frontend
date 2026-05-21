@@ -1,168 +1,112 @@
 <template>
-  <div class="register-shell">
-    <div class="lang-toggle-container">
-      <LanguageToggle />
-    </div>
-    <!-- Ambient bg same as Login (deep space + 2 blurred orbs) -->
-    <div class="ambient-bg">
-      <div class="decoration-circle circle-1" />
-      <div class="decoration-circle circle-2" />
+  <main class="form-card">
+    <div class="form-header">
+      <span class="mono-label--accent">{{ t('views.auth.register.step') }}</span>
+      <h1>{{ t('views.auth.register.title') }}</h1>
+      <p>{{ t('views.auth.register.subtitle') }}</p>
     </div>
 
-    <div class="register-grid">
-      <!-- Editorial side panel (hidden < 1024px) -->
-      <aside class="editorial-panel">
-        <header>
-          <span class="mono-label--muted">{{ t('views.auth.register.bannerSub1') }}</span>
-          <span class="mono-label--muted">{{ t('views.auth.register.bannerSub2') }}</span>
-        </header>
-        <section class="what-you-get">
-          <span class="mono-label--muted">{{ t('views.auth.register.bannerGetTitle') }}</span>
-          <ul>
-            <li>
-              <span class="mono-data">{{ t('views.auth.register.bannerGetItems.identity.title') }}</span>
-              <p>{{ t('views.auth.register.bannerGetItems.identity.desc') }}</p>
-            </li>
-            <li>
-              <span class="mono-data">{{ t('views.auth.register.bannerGetItems.workspace.title') }}</span>
-              <p>{{ t('views.auth.register.bannerGetItems.workspace.desc') }}</p>
-            </li>
-            <li>
-              <span class="mono-data">{{ t('views.auth.register.bannerGetItems.hermes.title') }}</span>
-              <p>{{ t('views.auth.register.bannerGetItems.hermes.desc') }}</p>
-            </li>
-          </ul>
-        </section>
-        <footer class="operator-stats">
-          <span class="mono-label--muted">{{ t('views.auth.register.bannerStatsTitle') }}</span>
-          <div class="stats-grid">
-            <div>
-              <span class="mono-label">{{ t('views.auth.register.bannerStats.workspaces') }}</span>
-              <span class="metric-numeral--sm">12</span>
-            </div>
-            <div>
-              <span class="mono-label">{{ t('views.auth.register.bannerStats.agents') }}</span>
-              <span class="metric-numeral--sm">47</span>
-            </div>
-            <div>
-              <span class="mono-label">{{ t('views.auth.register.bannerStats.avgOnboard') }}</span>
-              <span class="metric-numeral--sm">2.4m</span>
-            </div>
-          </div>
-        </footer>
-      </aside>
-
-      <!-- Form card -->
-      <main class="form-card">
-        <div class="form-header">
-          <span class="mono-label--accent">{{ t('views.auth.register.step') }}</span>
-          <h1>{{ t('views.auth.register.title') }}</h1>
-          <p>{{ t('views.auth.register.subtitle') }}</p>
-        </div>
-
-        <a-form
-          ref="formRef"
-          :model="formData"
-          :rules="rules"
-          layout="vertical"
-          class="register-form"
-          @finish="handleSubmit"
+    <a-form
+      ref="formRef"
+      :model="formData"
+      :rules="rules"
+      layout="vertical"
+      class="register-form"
+      @finish="handleSubmit"
+    >
+      <a-form-item name="username" :label="t('views.auth.register.username')">
+        <a-input
+          v-model:value="formData.username"
+          size="large"
+          :placeholder="t('views.auth.register.usernamePlaceholder')"
         >
-          <a-form-item name="username" :label="t('views.auth.register.username')">
-            <a-input
-              v-model:value="formData.username"
-              size="large"
-              :placeholder="t('views.auth.register.usernamePlaceholder')"
-            >
-              <template #prefix>
-                <UserOutlined />
-              </template>
-            </a-input>
-          </a-form-item>
+          <template #prefix>
+            <UserOutlined />
+          </template>
+        </a-input>
+      </a-form-item>
 
-          <a-form-item name="email" :label="t('views.auth.register.email')">
-            <a-input
-              v-model:value="formData.email"
-              size="large"
-              :placeholder="t('views.auth.register.emailPlaceholder')"
-            >
-              <template #prefix>
-                <MailOutlined />
-              </template>
-            </a-input>
-          </a-form-item>
+      <a-form-item name="email" :label="t('views.auth.register.email')">
+        <a-input
+          v-model:value="formData.email"
+          size="large"
+          :placeholder="t('views.auth.register.emailPlaceholder')"
+        >
+          <template #prefix>
+            <MailOutlined />
+          </template>
+        </a-input>
+      </a-form-item>
 
-          <a-form-item name="password" :label="t('views.auth.register.password')">
-            <a-input-password
-              v-model:value="formData.password"
-              size="large"
-              :placeholder="t('views.auth.register.passwordPlaceholder')"
-            >
-              <template #prefix>
-                <LockOutlined />
-              </template>
-            </a-input-password>
-            <div v-if="formData.password" class="strength-meter-container">
-              <div class="strength-label-row">
-                <span class="strength-label" :class="strengthClass">
-                  {{ strengthLabel }}
-                </span>
-              </div>
-              <div class="strength-meter">
-                <div
-                  v-for="n in 4"
-                  :key="n"
-                  class="strength-segment"
-                  :class="{ active: n <= passwordStrength }"
-                ></div>
-              </div>
-            </div>
-          </a-form-item>
-
-          <a-form-item name="confirmPassword" :label="t('views.auth.register.confirmPassword')">
-            <a-input-password
-              v-model:value="formData.confirmPassword"
-              size="large"
-              :placeholder="t('views.auth.register.confirmPasswordPlaceholder')"
-            >
-              <template #prefix>
-                <SafetyCertificateOutlined />
-              </template>
-            </a-input-password>
-          </a-form-item>
-
-          <a-form-item name="agreement" class="agreement-item">
-            <a-checkbox v-model:checked="formData.agreement">
-              <span class="agreement-text">
-                {{ t('common.agreement') }}
-                <a href="#" @click.prevent="showTerms">{{ t('common.terms') }}</a>
-                {{ t('common.and') }}
-                <a href="#" @click.prevent="showPrivacy">{{ t('common.privacy') }}</a>
-              </span>
-            </a-checkbox>
-          </a-form-item>
-
-          <a-form-item class="submit-item">
-            <a-button
-              type="primary"
-              html-type="submit"
-              size="large"
-              block
-              :loading="loading"
-              class="submit-btn"
-            >
-              {{ t('views.auth.register.submit') }}
-            </a-button>
-          </a-form-item>
-        </a-form>
-
-        <div class="form-footer">
-          {{ t('views.auth.register.hasAccount') }}
-          <router-link to="/login">{{ t('views.auth.register.loginNow') }}</router-link>
+      <a-form-item name="password" :label="t('views.auth.register.password')">
+        <a-input-password
+          v-model:value="formData.password"
+          size="large"
+          :placeholder="t('views.auth.register.passwordPlaceholder')"
+        >
+          <template #prefix>
+            <LockOutlined />
+          </template>
+        </a-input-password>
+        <div v-if="formData.password" class="strength-meter-container">
+          <div class="strength-label-row">
+            <span class="strength-label" :class="strengthClass">
+              {{ strengthLabel }}
+            </span>
+          </div>
+          <div class="strength-meter">
+            <div
+              v-for="n in 4"
+              :key="n"
+              class="strength-segment"
+              :class="{ active: n <= passwordStrength }"
+            ></div>
+          </div>
         </div>
-      </main>
+      </a-form-item>
+
+      <a-form-item name="confirmPassword" :label="t('views.auth.register.confirmPassword')">
+        <a-input-password
+          v-model:value="formData.confirmPassword"
+          size="large"
+          :placeholder="t('views.auth.register.confirmPasswordPlaceholder')"
+        >
+          <template #prefix>
+            <SafetyCertificateOutlined />
+          </template>
+        </a-input-password>
+      </a-form-item>
+
+      <a-form-item name="agreement" class="agreement-item">
+        <a-checkbox v-model:checked="formData.agreement">
+          <span class="agreement-text">
+            {{ t('common.agreement') }}
+            <a href="#" @click.prevent="showTerms">{{ t('common.terms') }}</a>
+            {{ t('common.and') }}
+            <a href="#" @click.prevent="showPrivacy">{{ t('common.privacy') }}</a>
+          </span>
+        </a-checkbox>
+      </a-form-item>
+
+      <a-form-item class="submit-item">
+        <a-button
+          type="primary"
+          html-type="submit"
+          size="large"
+          block
+          :loading="loading"
+          class="submit-btn"
+        >
+          {{ t('views.auth.register.submit') }}
+        </a-button>
+      </a-form-item>
+    </a-form>
+
+    <div class="form-footer">
+      {{ t('views.auth.register.hasAccount') }}
+      <router-link to="/login">{{ t('views.auth.register.loginNow') }}</router-link>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
@@ -170,7 +114,6 @@ import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import LanguageToggle from '@/components/common/LanguageToggle.vue'
 import {
   UserOutlined,
   MailOutlined,
@@ -266,22 +209,17 @@ const rules = computed(() => ({
   ]
 }))
 
-// 提交注册
 const handleSubmit = async () => {
   try {
     loading.value = true
-
-    // 调用注册API
     await authApi.register({
       username: formData.username,
       email: formData.email,
       password: formData.password,
       confirmPassword: formData.confirmPassword
     })
-
+    
     message.success(t('views.auth.register.success'))
-
-    // 跳转到登录页面
     router.push('/login')
   } catch (error: unknown) {
     const errorMsg = error instanceof Error ? error.message : t('views.auth.register.error')
@@ -291,216 +229,17 @@ const handleSubmit = async () => {
   }
 }
 
-// 显示服务条款
 const showTerms = () => {
-  message.info(t('views.auth.register.termsDev'))
+  message.info(t('common.terms') + ' functionality coming soon')
 }
 
-// 显示隐私政策
 const showPrivacy = () => {
-  message.info(t('views.auth.register.privacyDev'))
+  message.info(t('common.privacy') + ' functionality coming soon')
 }
 </script>
 
 <style lang="scss" scoped>
 @use "@/assets/styles/variables.scss" as *;
-
-.lang-toggle-container {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  z-index: 100;
-}
-
-/* ==================== Styling Design Tokens ==================== */
-$surface: var(--surface);
-$surface-container: var(--surface-container);
-$surface-container-low: var(--surface-container-low);
-$surface-container-lowest: var(--surface-container-lowest);
-$surface-container-high: var(--surface-container-high);
-$text-primary: var(--text-primary);
-$text-secondary: var(--text-secondary);
-$text-muted: var(--text-muted);
-$outline: var(--outline);
-$outline-variant: var(--outline-variant);
-$accent-primary: var(--accent-primary);
-$accent-primary-dim: var(--accent-primary-dim);
-
-.register-shell {
-  min-height: 100vh;
-  background: var(--bg-base);
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-8);
-  overflow: hidden;
-}
-
-.ambient-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-
-  .decoration-circle {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(120px);
-    opacity: 0.25;
-
-    &.circle-1 {
-      width: 600px;
-      height: 600px;
-      background: #1e3a8a;
-      top: -200px;
-      left: -100px;
-      animation: float 20s ease-in-out infinite;
-    }
-    &.circle-2 {
-      width: 500px;
-      height: 500px;
-      background: #312e81;
-      bottom: -150px;
-      right: -100px;
-      animation: float 25s ease-in-out infinite reverse;
-    }
-  }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-30px) scale(1.05); }
-}
-
-.register-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: 5fr 7fr;
-  width: 100%;
-  max-width: 1120px;
-
-  @media (max-width: 1024px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.editorial-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-10);
-  color: var(--text-secondary);
-  padding-right: 48px;
-
-  @media (max-width: 1024px) {
-    display: none;
-  }
-
-  header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-
-    .mono-label--muted {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-  }
-
-  .what-you-get {
-    .mono-label--muted {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    ul {
-      list-style: none;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      margin-top: var(--space-4);
-    }
-
-    li {
-      padding: var(--space-4);
-      border-radius: var(--radius-lg);
-      background: var(--surface-container-low);
-      border: 1px solid var(--outline-variant);
-    }
-
-    .mono-data {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      color: var(--electric-blue);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-    }
-
-    p {
-      margin: 4px 0 0;
-      font-size: 14px;
-      color: var(--text-tertiary);
-    }
-  }
-
-  .operator-stats {
-    .mono-label--muted {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-3);
-      margin-top: var(--space-3);
-
-      > div {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        padding: var(--space-3);
-        background: var(--surface-container-low);
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--outline-variant);
-
-        .mono-label {
-          font-family: var(--font-mono);
-          font-size: 9px;
-          font-weight: 500;
-          letter-spacing: 0.1em;
-          color: var(--text-muted);
-        }
-
-        .metric-numeral--sm {
-          font-family: var(--font-display);
-          font-size: 24px;
-          font-weight: 600;
-          color: var(--text-primary);
-        }
-      }
-    }
-  }
-}
 
 .form-card {
   background: var(--surface);
@@ -509,6 +248,7 @@ $accent-primary-dim: var(--accent-primary-dim);
   padding: 48px;
   box-shadow: var(--shadow-md);
   width: 100%;
+  max-width: 460px;
 
   @media (max-width: 640px) {
     padding: 32px 24px;

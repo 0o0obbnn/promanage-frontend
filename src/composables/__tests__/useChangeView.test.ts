@@ -134,28 +134,49 @@ describe('useChangeView', () => {
     expect(view.detailVisible.value).toBe(true)
   })
 
-  it('handleApprove should call store and show success message on approval', async () => {
+  it('handleApprove should open modal and setup initial state', () => {
+    const view = useChangeView()
+    const change = { id: 1, title: 'Approve Me' } as ChangeRequest
+
+    view.handleApprove(change)
+
+    expect(view.approvingChange.value).toEqual(change)
+    expect(view.approvalStatus.value).toBe('APPROVED')
+    expect(view.approvalComment.value).toBe('')
+    expect(view.approvalModalVisible.value).toBe(true)
+  })
+
+  it('submitApproval should call store and show success message on approval success', async () => {
     mockStore.approveChange.mockResolvedValue({ success: true })
     const view = useChangeView()
     const change = { id: 1, title: 'Approve Me' } as ChangeRequest
 
-    await view.handleApprove(change)
+    view.handleApprove(change)
+    view.approvalStatus.value = 'APPROVED'
+    view.approvalComment.value = 'Looks good'
 
-    expect(Modal.confirm).toHaveBeenCalled()
-    expect(mockStore.approveChange).toHaveBeenCalledWith(1, 'APPROVED')
-    expect(message.success).toHaveBeenCalledWith('变更已批准')
+    await view.submitApproval()
+
+    expect(mockStore.approveChange).toHaveBeenCalledWith(1, 'APPROVED', 'Looks good')
+    expect(message.success).toHaveBeenCalledWith('审批提交成功')
+    expect(view.approvalModalVisible.value).toBe(false)
     expect(mockStore.fetchChanges).toHaveBeenCalled()
   })
 
-  it('handleApprove should show error message on failure', async () => {
+  it('submitApproval should show error message on failure', async () => {
     mockStore.approveChange.mockResolvedValue({ success: false, error: '审批失败' })
     const view = useChangeView()
     const change = { id: 1, title: 'Approve Me' } as ChangeRequest
 
-    await view.handleApprove(change)
+    view.handleApprove(change)
+    view.approvalStatus.value = 'REJECTED'
+    view.approvalComment.value = 'Not good'
 
-    expect(mockStore.approveChange).toHaveBeenCalledWith(1, 'APPROVED')
+    await view.submitApproval()
+
+    expect(mockStore.approveChange).toHaveBeenCalledWith(1, 'REJECTED', 'Not good')
     expect(message.error).toHaveBeenCalledWith('审批失败')
+    expect(view.approvalModalVisible.value).toBe(true)
   })
 
   it('handleImplement should call store and show success message', async () => {

@@ -237,9 +237,14 @@
           <div class="side-section">
             <a-card title="版本历史" size="small">
               <template #extra>
-                <a-button type="link" size="small" @click="handleUploadVersion">
-                  上传新版本
-                </a-button>
+                <div style="display: flex; gap: 8px;">
+                  <a-button type="link" size="small" @click="handleDiffVersions">
+                    版本对比
+                  </a-button>
+                  <a-button type="link" size="small" @click="handleUploadVersion">
+                    上传新版本
+                  </a-button>
+                </div>
               </template>
               <a-timeline>
                 <a-timeline-item v-for="version in versions" :key="version.id" color="blue">
@@ -277,7 +282,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { Modal, message } from 'ant-design-vue'
 import {
@@ -553,6 +558,86 @@ const handleRollback = (version: any) => {
   })
 }
 
+// 版本对比页跳转
+const handleDiffVersions = () => {
+  if (route.params.id) {
+    router.push(`/documents/${route.params.id}/versions/diff`)
+  }
+}
+
+// Anchor/Heading Deep Link Scrolling
+const scrollToAnchor = () => {
+  const hash = route.hash
+  if (!hash) return
+
+  let targetText = ''
+  if (hash.startsWith('#anchor=')) {
+    targetText = decodeURIComponent(hash.substring(8))
+  } else if (hash.startsWith('#heading=')) {
+    targetText = decodeURIComponent(hash.substring(9))
+  } else if (hash.startsWith('#')) {
+    targetText = decodeURIComponent(hash.substring(1))
+  }
+
+  if (!targetText) return
+
+  nextTick(() => {
+    let element: HTMLElement | null = null
+
+    // 1. Try finding by ID
+    element = window.document.getElementById(targetText)
+
+    // 2. Try finding by heading / text match within document-content
+    if (!element) {
+      const container = window.document.querySelector('.document-content')
+      if (container) {
+        // Look for element matching targetText in text content
+        const elements = container.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, span, pre')
+        for (const el of Array.from(elements)) {
+          const htmlEl = el as HTMLElement
+          if (htmlEl.textContent?.trim().toLowerCase().includes(targetText.toLowerCase())) {
+            element = htmlEl
+            break
+          }
+        }
+      }
+    }
+
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      
+      // Clear existing highlights
+      window.document.querySelectorAll('.cyber-flash-highlight').forEach(el => {
+        el.classList.remove('cyber-flash-highlight')
+      })
+      
+      element.classList.add('cyber-flash-highlight')
+      
+      // Auto-clean up highlight class after animation finishes
+      setTimeout(() => {
+        element?.classList.remove('cyber-flash-highlight')
+      }, 3000)
+    }
+  })
+}
+
+// Watchers for hash and document changes
+watch(
+  () => route.hash,
+  () => {
+    scrollToAnchor()
+  }
+)
+
+watch(
+  () => document.value,
+  (newDoc) => {
+    if (newDoc) {
+      scrollToAnchor()
+    }
+  }
+)
+
 // 初始化
 onMounted(async () => {
   const documentId = Number(route.params.id)
@@ -560,6 +645,7 @@ onMounted(async () => {
     await documentStore.fetchDocumentDetail(documentId)
     await documentStore.fetchVersions(documentId)
     await documentStore.fetchComments(documentId)
+    scrollToAnchor()
   }
 })
 </script>
@@ -817,6 +903,28 @@ onMounted(async () => {
       .ant-avatar {
         border: 1px solid rgba(255, 255, 255, 0.1);
         background: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Cyber Flash Highlight for Anchor Deep Links */
+      .cyber-flash-highlight {
+        animation: cyber-flash 2.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        border-radius: 4px;
+        padding: 2px 6px;
+      }
+    }
+
+    @keyframes cyber-flash {
+      0% {
+        background-color: rgba(24, 144, 255, 0.35);
+        box-shadow: 0 0 12px rgba(24, 144, 255, 0.5);
+      }
+      50% {
+        background-color: rgba(24, 144, 255, 0.15);
+        box-shadow: 0 0 6px rgba(24, 144, 255, 0.25);
+      }
+      100% {
+        background-color: transparent;
+        box-shadow: none;
       }
     }
 

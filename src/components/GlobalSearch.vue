@@ -269,10 +269,7 @@ const handleInput = () => {
   debouncedFetchSuggestions(keyword.value)
 }
 
-/**
- * 处理搜索
- */
-const handleSearch = async () => {
+const handleSearch = () => {
   if (!keyword.value.trim()) {
     message.warning('请输入搜索关键词')
     return
@@ -281,13 +278,12 @@ const handleSearch = async () => {
   // 添加到搜索历史
   addToHistory(keyword.value)
 
-  // 隐藏建议和历史
-  showSuggestions.value = false
-  showHistory.value = false
-  showResults.value = true
-
-  // 执行搜索
-  await performSearch()
+  // 关闭模态框并跳转
+  showModal.value = false
+  router.push({
+    path: '/search',
+    query: { q: keyword.value }
+  })
 }
 
 /**

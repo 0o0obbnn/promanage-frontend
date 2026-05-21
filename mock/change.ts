@@ -178,7 +178,7 @@ export default [
   {
     url: '/api/v1/projects/:projectId/change-requests',
     method: 'post',
-    response: ({ body, query }: { body: any, query: { projectId: string } }) => {
+    response: ({ body, query }: { body: Partial<ChangeRequest>, query: { projectId: string } }) => {
       const newChange: ChangeRequest = {
         id: allChanges.length + 1,
         ...body,
@@ -195,13 +195,34 @@ export default [
   {
     url: '/api/v1/change-requests/:id/approve',
     method: 'post',
-    response: ({ query, body }: { query: { id: string }, body: any }) => {
+    response: ({ query, body }: { query: { id: string }, body: { status?: string } }) => {
       const change = allChanges.find(c => c.id === Number(query.id))
       if (!change) {
         return { code: 404, message: '变更请求不存在', data: null }
       }
       change.status = body.status === 'APPROVED' ? 'APPROVED' : 'REJECTED'
       change.updatedAt = new Date().toISOString()
+
+      // Update or add approval record
+      const currentApproverName = '当前用户 (管理员)'
+      const existingApproval = change.approvals.find(a => a.approverName === currentApproverName)
+      if (existingApproval) {
+        existingApproval.status = body.status
+        existingApproval.comment = body.comment || ''
+        existingApproval.updatedAt = new Date().toISOString()
+      } else {
+        change.approvals.push({
+          id: change.approvals.length + 1,
+          changeId: change.id,
+          approverId: 99,
+          approverName: currentApproverName,
+          status: body.status,
+          comment: body.comment || '',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        })
+      }
+
       return { code: 200, message: 'success', data: change }
     }
   },
