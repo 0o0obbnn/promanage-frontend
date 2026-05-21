@@ -36,6 +36,7 @@ declare module 'sortablejs' {
   }
   export default class Sortable {
     constructor(element: HTMLElement, options?: Options);
+    destroy(): void;
   }
 }
 
