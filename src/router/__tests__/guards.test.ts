@@ -137,4 +137,20 @@ describe('setupRouterGuards - retry counter isolation', () => {
     const wasRedirectedToLogin = next4.mock.calls.some((c: any[]) => c[0]?.name === 'Login')
     expect(wasRedirectedToLogin).toBe(false)
   })
+
+  it('redirects to Forbidden when route permission check fails', async () => {
+    mockHasPermission.mockReturnValue(false)
+    mockFetchUserInfo.mockResolvedValueOnce({ success: true, data: { id: 1, name: 'Alice' } })
+
+    const { setupRouterGuards } = await import('../guards')
+    const { router, navigate } = createMockRouter()
+    setupRouterGuards(router as any)
+
+    const next = await navigate({
+      name: 'AdminAudit',
+      meta: { requiresAuth: true, permissions: ['audit:view'] }
+    })
+
+    expect(next).toHaveBeenCalledWith({ name: 'Forbidden' })
+  })
 })

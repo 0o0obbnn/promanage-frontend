@@ -1,0 +1,75 @@
+openapi: 3.0.3
+info:
+  title: ProManage API
+  version: 1.0.0
+  description: AI Agent 智能项目管理系统接口草案
+servers:
+  - url: /api/v1
+paths:
+  /auth/login:
+    post:
+      summary: 登录
+      responses:
+        '200': { description: OK }
+  /projects:
+    get:
+      summary: 项目列表
+      responses:
+        '200': { description: OK }
+    post:
+      summary: 创建项目
+      responses:
+        '200': { description: OK }
+  /tasks:
+    get:
+      summary: 任务列表
+      responses:
+        '200': { description: OK }
+  /documents:
+    get:
+      summary: 文档列表
+      responses:
+        '200': { description: OK }
+  /change-requests:
+    get:
+      summary: 变更请求列表
+      responses:
+        '200': { description: OK }
+  /notifications:
+    get:
+      summary: 通知列表
+      responses:
+        '200': { description: OK }
+  /search:
+    get:
+      summary: 全局搜索
+      responses:
+        '200': { description: OK }
+  /feed:
+    get:
+      summary: 订阅动态
+      responses:
+        '200': { description: OK }
+  /agent/jobs:
+    post:
+      summary: 创建 Agent 任务
+      responses:
+        '200': { description: OK }
+  /agent/jobs/{id}/approve:
+    post:
+      summary: 审批 Agent 任务
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []

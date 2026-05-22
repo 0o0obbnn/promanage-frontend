@@ -2,6 +2,8 @@
 
 This directory contains frontend-specific ProManage development documents. It now follows the same lifecycle granularity used by the backend docs, while keeping the existing frontend file layout intact.
 
+See [DOCUMENT_SOURCE_OF_TRUTH.md](./DOCUMENT_SOURCE_OF_TRUTH.md) for canonical ownership and conflict-handling rules.
+
 See [DOCUMENTATION_GRANULARITY_ALIGNMENT.md](./DOCUMENTATION_GRANULARITY_ALIGNMENT.md) for the shared frontend/backend alignment matrix.
 
 ## Documentation Structure
@@ -13,6 +15,7 @@ Product intent is shared with the backend repository and should not be forked he
 | Source | Description |
 |---|---|
 | `../../promanage-backend/docs/00-product/` | Product vision, users, metrics, and competitive context |
+| [00-product/](./00-product/) | Frontend execution snapshot (non-canonical, must trace back to backend source) |
 
 ### 01 Requirements
 
@@ -21,6 +24,8 @@ Frontend requirement refinements must trace back to shared PRD pages, roles, wor
 | Document | Description |
 |---|---|
 | `../../promanage-backend/docs/01-requirements/` | Shared PRD, page list, roles, workflows, and acceptance criteria |
+| [01-requirements/](./01-requirements/) | Frontend implementation-ready requirement slice (non-canonical source mirror) |
+| [01-requirements/PRD-系统管理台与协作收件箱.md](./01-requirements/PRD-系统管理台与协作收件箱.md) | Development-ready slice for system admin + collaboration inbox |
 | [design/](./design/) | UI-facing requirement refinements and page-level interaction design |
 | [notes/](./notes/) | Focused integration notes for documents, RBAC, and joint debugging |
 
@@ -40,12 +45,15 @@ The frontend does not own database source-of-truth documents. Persisted concepts
 | Source | Description |
 |---|---|
 | `../../promanage-backend/docs/03-database/` | Shared database design and migration references |
+| [03-database/](./03-database/) | Frontend data-model notes (non-canonical, for FE mapping only) |
 
 ### 04 API
 
 | Document | Description |
 |---|---|
 | `../../promanage-backend/docs/04-api/` | Backend-owned OpenAPI, error code, and permission contract |
+| [04-api/](./04-api/) | Frontend integration checklist and draft mirrors (non-canonical) |
+| [04-api/API清单-系统管理台与协作收件箱.md](./04-api/API清单-系统管理台与协作收件箱.md) | Frontend API checklist for system admin + collaboration inbox |
 | [guides/API_INTEGRATION_GUIDE.md](./guides/API_INTEGRATION_GUIDE.md) | Frontend API consumption, request handling, and integration rules |
 | [guides/STATE_MANAGEMENT.md](./guides/STATE_MANAGEMENT.md) | Frontend state model and API data flow |
 
