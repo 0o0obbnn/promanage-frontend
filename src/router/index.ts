@@ -6,29 +6,41 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 // 路由配置
 const routes: RouteRecordRaw[] = [
   {
-    path: '/',
+    path: '/login',
     component: () => import('@/layouts/AuthLayout.vue'),
     children: [
       {
-        path: 'login',
+        path: '',
         name: 'Login',
         component: () => import('@/views/auth/Login.vue'),
         meta: {
           title: '登录',
           requiresAuth: false
         }
-      },
+      }
+    ]
+  },
+  {
+    path: '/forgot-password',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [
       {
-        path: 'forgot-password',
+        path: '',
         name: 'ForgotPassword',
         component: () => import('@/views/auth/ForgotPassword.vue'),
         meta: {
           title: '忘记密码',
           requiresAuth: false
         }
-      },
+      }
+    ]
+  },
+  {
+    path: '/register',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [
       {
-        path: 'register',
+        path: '',
         name: 'Register',
         component: () => import('@/views/auth/Register.vue'),
         meta: {
@@ -222,6 +234,76 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: '订阅动态',
           requiresAuth: true
+        }
+      },
+      {
+        path: 'admin',
+        name: 'Admin',
+        component: () => import('@/views/admin/index.vue'),
+        meta: {
+          title: '系统管理台',
+          requiresAuth: true,
+          permissions: ['system:view']
+        }
+      },
+      {
+        path: 'admin/organization',
+        name: 'AdminOrganization',
+        component: () => import('@/views/admin/Organization.vue'),
+        meta: {
+          title: '组织与成员',
+          requiresAuth: true,
+          permissions: ['org:view']
+        }
+      },
+      {
+        path: 'admin/roles',
+        name: 'AdminRoles',
+        component: () => import('@/views/admin/Roles.vue'),
+        meta: {
+          title: '角色与权限矩阵',
+          requiresAuth: true,
+          permissions: ['role:view']
+        }
+      },
+      {
+        path: 'admin/policies',
+        name: 'AdminPolicies',
+        component: () => import('@/views/admin/Policies.vue'),
+        meta: {
+          title: '策略中心',
+          requiresAuth: true,
+          permissions: ['policy:view']
+        }
+      },
+      {
+        path: 'admin/audit',
+        name: 'AdminAudit',
+        component: () => import('@/views/admin/Audit.vue'),
+        meta: {
+          title: '审计中心',
+          requiresAuth: true,
+          permissions: ['audit:view']
+        }
+      },
+      {
+        path: 'inbox',
+        name: 'Inbox',
+        component: () => import('@/views/inbox/index.vue'),
+        meta: {
+          title: '协作收件箱',
+          requiresAuth: true,
+          permissions: ['inbox:view']
+        }
+      },
+      {
+        path: 'inbox/approvals',
+        name: 'InboxApprovals',
+        component: () => import('@/views/inbox/Approvals.vue'),
+        meta: {
+          title: '审批处理台',
+          requiresAuth: true,
+          permissions: ['approval:view']
         }
       }
     ]
